@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b78">
+<title>Moris Self Learn AI — Tr. Moris</title>
+<style>
+:root{--blue:#1557b8;--navy:#102d55;--bg:#f3f7fd;--line:#dce6f3;--muted:#64748b;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#17243a;font:16px/1.55 Arial,sans-serif}
+header{background:linear-gradient(120deg,#102d55,#1768d5);color:#fff;padding:24px 18px}
+.top,main{max-width:1100px;margin:auto}.top{display:flex;align-items:center;gap:14px}.logo{width:50px;height:50px;border-radius:15px;background:#ffffff24;display:grid;place-items:center;font-size:27px}
+h1{font-size:clamp(22px,4vw,34px);margin:0}.tag{margin:2px 0 0;color:#dceaff}
+main{padding:20px 15px 45px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:17px}
+.stat,.panel,.card{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 8px 25px #18385b0b}
+.stat{padding:12px}.stat strong{display:block;font-size:23px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:17px;align-items:start}.panel{padding:18px;position:sticky;top:12px}.card{padding:20px;margin-bottom:16px}
+h2{font-size:19px;color:var(--navy);margin:0 0 12px}h3{color:var(--navy);margin:0 0 8px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd7e8;border-radius:10px;background:#fff;color:#17243a;font:inherit}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}button.secondary{background:#eaf1fc;color:#17457f}button.orange{background:#fff0dc;color:#8c500e}button.green{background:#e5f6ee;color:#126a49}
+.full{width:100%;margin-top:15px;padding:13px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.pill{display:inline-block;background:#eaf1fc;color:#24518b;padding:4px 9px;border-radius:99px;font-size:12px;margin:3px 4px 3px 0}
+.welcome{background:#edf4ff}.welcome p{margin:4px 0;color:#51637e}.step{background:#f7faff;border:1px solid #e1eaf7;border-left:5px solid var(--blue);border-radius:12px;padding:16px;margin:12px 0;white-space:pre-wrap}
+.teaching{display:flex;align-items:center;margin-top:8px;color:#274060}.caption{margin:10px 0 0;color:#51637e;font-size:15px}.bars{display:inline-flex;gap:3px;align-items:flex-end;height:20px;margin-right:10px}.bars i{display:block;width:4px;height:6px;background:var(--blue);border-radius:2px}.speaking .bars i{animation:morisbar .8s infinite ease-in-out}.bars i:nth-child(2){animation-delay:.15s}.bars i:nth-child(3){animation-delay:.3s}.bars i:nth-child(4){animation-delay:.45s}@keyframes morisbar{0%,100%{height:5px}50%{height:20px}}.board{max-height:none;overflow:visible}#boardContent{max-height:50vh;overflow-y:auto;padding-right:4px}.bgroup{border-bottom:1px dashed #ffffff30;padding:6px 0 10px}.bgroup.latest{background:#ffffff0d;border-radius:8px;padding:8px 10px}.blabel{font-size:11px;letter-spacing:.8px;color:#b9f2cf;font-weight:bold}
+.board{font-family:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS","Marker Felt",cursive,sans-serif;background:radial-gradient(circle at 30% 20%,#17404a,#0e2a32 70%)}
+.bline{font-size:17px;margin:8px 0;line-height:1.5;white-space:pre-wrap;color:#f3fff8}
+.bheading{font-size:21px;font-weight:bold;color:#ffe69a;border-bottom:2px solid #ffe69a66;padding-bottom:4px;margin-top:2px}
+.bterm{color:#9ff0c0;font-weight:bold}.bstep{color:#8fe3ff}.bex{color:#ffb3d1}
+.newline{animation:morisWrite .9s ease-out both}
+@keyframes morisWrite{from{clip-path:inset(0 100% 0 0);opacity:.35}to{clip-path:inset(0 0 0 0);opacity:1}}
+.pen{display:inline-block;margin-left:4px;font-size:20px;animation:morispen .5s infinite alternate}
+@keyframes morispen{from{transform:translate(0,0) rotate(-10deg)}to{transform:translate(8px,-3px) rotate(8deg)}}
+.avatar{font-size:34px;margin-right:10px;display:inline-block}.speaking .avatar{animation:morisTalk .5s infinite alternate}
+@keyframes morisTalk{from{transform:translateY(0) scale(1)}to{transform:translateY(-3px) scale(1.08)}}
+.classroom{grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr)!important}
+@media(max-width:780px){.classroom{grid-template-columns:1fr!important}.board{order:-1}}
+#boardFigure{margin:0 0 12px;padding:10px;border:1px solid #ffffff22;border-radius:12px;background:#0b2229}
+.figtitle{color:#ffe69a;font-weight:bold;margin-bottom:6px;font-size:15px}
+.figsvg svg{width:100%;height:auto;max-height:58vh;display:block;cursor:zoom-in}
+.figsvg.animate .dz{opacity:0;animation:dzIn .6s ease-out forwards;animation-delay:var(--d)}
+.figsvg.animate .dl{stroke-dasharray:1;stroke-dashoffset:1;animation:dzIn .4s ease-out forwards,dzDraw 1.1s ease-out forwards;animation-delay:var(--d),var(--d)}
+@keyframes dzIn{to{opacity:1}}@keyframes dzDraw{to{stroke-dashoffset:0}}
+.figbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.figbar:empty{display:none}
+.figbar button,.figbar span{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff14;color:#f3fff8;cursor:pointer}.figbar span{cursor:default}.figbar button.on{background:#ffe69a;color:#222}
+#figModal{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}#figModal.hidden{display:none}#figModal .box{background:#0e2a32;border-radius:14px;padding:14px;max-width:1100px;width:100%;max-height:94vh;overflow:auto}#figModal .figsvg svg{max-height:80vh;cursor:default}@media(max-width:900px){#figModal .figsvg svg{min-width:780px;max-height:none}}
+.classroom{display:block!important}
+.lessonhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.toolbar button{padding:9px 12px;font-size:13px;border-radius:10px}
+.panel2{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fbfdff}.panel2 textarea{min-height:60px}
+.boardbody{display:flex;flex-direction:column;gap:10px}
+.board .step{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 6px!important;color:#e8fff3}
+.board .stepno{color:#b9f2cf}.board .teaching{color:#f3fff8;margin-top:2px}.board .caption{color:#d9ecf0}.board .small{color:#aac8cf}
+.board .avatar{font-size:26px}.board .teaching b{font-size:14px}@media(max-width:780px){body.stage .board h3{display:none}body.stage .board{padding:10px 12px}}
+body.stage header,body.stage .stats,body.stage footer{display:none!important}
+body.stage main{max-width:none!important;padding:8px!important;margin:0!important}
+body.stage .layout{display:block!important}
+body.stage .layout>aside{display:none!important}
+body.stage .layout>section>*:not(#lessonCard){display:none!important}
+body.stage #lessonTitle,body.stage #lessonMeta,body.stage #stageBtn,body.stage .lessonhead{display:none!important}
+body.stage #lessonCard{height:calc(100vh - 16px);height:calc(100dvh - 16px);display:flex;flex-direction:column;padding:10px;margin:0;overflow:hidden}
+body.stage .progress{margin:2px 0 8px;height:6px;flex:0 0 auto}
+body.stage .classroom{flex:1;min-height:0;display:flex!important}
+body.stage .board{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 16px;border-width:6px}
+body.stage .board h3{margin:0 0 6px;font-size:17px;flex:0 0 auto}
+body.stage .boardbody{flex:1;min-height:0}
+body.stage #boardContent{flex:1;min-height:0;max-height:none}
+body.stage #boardFigure{flex:0 0 auto;max-height:52%;overflow:auto}
+body.stage .figsvg svg{max-height:38vh}
+body.stage .toolbar{flex:0 0 auto;margin-top:8px;gap:5px}
+body.stage .toolbar button{padding:8px 10px;font-size:12.5px}
+body.stage .panel2,body.stage .speech-note,body.stage #lessonStatus{flex:0 0 auto;margin-top:6px}
+body.stage .speech-note{font-size:11.5px}
+body.stage .bline{font-size:clamp(17px,2vw,26px)}body.stage .bheading{font-size:clamp(21px,2.5vw,32px)}body.stage .equation{font-size:clamp(18px,2.1vw,27px)}
+@media(min-width:1000px){body.stage .board.hasfig .boardbody{flex-direction:row}body.stage .board.hasfig #boardFigure{flex:1.3;max-height:none;overflow:auto}body.stage .board.hasfig #boardContent{flex:1}body.stage .board.hasfig .figsvg svg{max-height:calc(100dvh - 340px)}}
+@media print{body.stage #lessonCard{height:auto;overflow:visible}.board{height:auto!important}#boardContent{max-height:none!important;overflow:visible!important}}
+.stepno{font-size:11px;font-weight:bold;letter-spacing:.6px;color:var(--blue)}
+.classroom{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:14px;align-items:stretch}
+.board{background:#102d36;color:#f3fff8;border:8px solid #8b6541;border-radius:12px;padding:18px;min-height:300px;box-shadow:inset 0 0 0 2px #ffffff20}
+.board h3{color:#b9f2cf;font-size:19px;border-bottom:1px solid #ffffff35;padding-bottom:9px}
+.board .boardline{font-size:16px;margin:10px 0;white-space:pre-wrap;line-height:1.5}
+.board .equation{font-size:18px;font-weight:bold;color:#ffe69a;padding:8px 0;white-space:pre-wrap}
+.talkbox{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfdff}
+.talkbox textarea{min-height:74px;resize:vertical}
+.micbtn{background:#a12626}.micbtn.listening{background:#c05a00;animation:pulse .8s infinite alternate}
+.speech-note{font-size:12px;color:var(--muted);margin-top:7px}
+@media(max-width:780px){.classroom{grid-template-columns:1fr}.board{min-height:230px}}
+.progress{height:8px;background:#e9eef6;border-radius:20px;overflow:hidden;margin:12px 0}.progress div{height:100%;background:#16845b;width:0}
+.status{padding:11px 13px;border-radius:10px;background:#eef5ff;color:#244c83;font-size:13px;margin-top:12px}
+.status.error{background:#fff0ef;color:#9b2c24}.status.good{background:#e8f7ef;color:#126a49}
+.loading{display:flex;align-items:center;gap:9px;color:var(--blue);font-weight:bold}.dot{width:9px;height:9px;border-radius:50%;background:var(--blue);animation:pulse .8s infinite alternate}@keyframes pulse{to{opacity:.25;transform:scale(.7)}}
+.option{display:flex;gap:9px;align-items:flex-start;padding:9px;margin:7px 0;border:1px solid var(--line);border-radius:10px;font-weight:normal;cursor:pointer}.option input{width:auto;margin-top:4px}
+.quizq{padding:14px 0;border-bottom:1px solid var(--line)}.feedback{font-size:13px;margin-top:6px}
+.historyrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.muted,.small{color:var(--muted);font-size:12px}.hidden{display:none!important}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.panel{position:static}.card{padding:16px}.stats{gap:7px}}
+@media print{header,.panel,.no-print{display:none!important}body{background:white}.layout{display:block}main{padding:0}.card{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="logo">🎓</div><div><h1>MORIS SELF LEARN AI</h1><p class="tag">With Tr. Moris — The Funny Teacher</p></div></div></header>
+<main>
+ <section class="stats">
+  <div class="stat"><strong id="lessonsCount">0</strong><span>Lessons completed</span></div>
+  <div class="stat"><strong id="quizCount">0</strong><span>Quizzes attempted</span></div>
+  <div class="stat"><strong id="bestScore">—</strong><span>Best quiz score</span></div>
+ </section>
+ <div class="layout">
+  <aside class="panel">
+   <h2>📚 Create a lesson</h2>
+   <form id="lessonForm">
+    <label for="student">Student name (optional)</label><input id="student" maxlength="60" placeholder="Your name">
+    <label for="level">Level</label>
+    <select id="level"><option>Primary (P1–P7)</option><option>O-Level (S1–S4)</option><option>A-Level (S5–S6)</option><option>University</option></select>
+    <label for="subject">Subject</label>
+    <select id="subject"><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Mathematics</option><option>English</option><option>History</option><option>Geography</option><option>Agriculture</option><option>ICT</option><option>Economics</option><option>CRE/IRE</option><option>Kiswahili</option></select>
+    <label for="language">Teaching language</label>
+    <select id="language"><option value="English">English</option><option value="Kiswahili">Kiswahili</option><option value="Luganda">Luganda</option></select>
+    <label for="voiceSelectForm">Teacher voice</label>
+    <select id="voiceSelectForm" class="voiceSelect"><option value="">Automatic (male teacher voice)</option></select>
+    <label for="topic">Topic</label><input id="topic" maxlength="120" placeholder="e.g. Photosynthesis" required>
+    <button class="full" id="teachBtn" type="submit">Teach me, Tr. Moris 🎤</button>
+   </form>
+   <div id="setupStatus" class="status">To enable AI lessons, add your Supabase project URL and public anon key in Settings. The app can still open without them.</div>
+   <div class="actions"><button class="secondary" id="settingsBtn" type="button">⚙️ Settings</button><button class="secondary" id="sampleBtn" type="button">Try sample lesson</button></div>
+   <p class="small">Your lesson and quiz history are saved in this browser on this device.</p>
+  </aside>
+  <section>
+   <div class="card welcome"><h2>👋 Welcome, learner!</h2><p>Choose a subject and topic. Tr. Moris will explain it step by step, then test what you have learned.</p><p><b>Remember:</b> No fear of learning. Even a boda boda starts in first gear! 😂</p></div>
+   <div id="working" class="card hidden"><div class="loading"><span class="dot"></span><span id="workingText">Tr. Moris is preparing your lesson…</span></div></div>
+   <div id="lessonCard" class="card hidden">
+    <div class="lessonhead"><h2 id="lessonTitle">Your lesson</h2><button class="secondary no-print" id="stageBtn" type="button">⛶ Classroom view</button></div>
+    <div id="lessonMeta"></div><div class="progress"><div id="lessonProgress"></div></div>
+    <div class="classroom">
+     <aside class="board" aria-live="polite">
+      <h3><span id="boardTitle">Tr. Moris' teaching board</span></h3>
+      <div id="stepArea"></div>
+      <div id="figBar" class="figbar"></div>
+      <div class="boardbody"><div id="boardFigure" class="hidden"></div><div id="boardContent"><div class="boardline">Important words, examples and diagrams will appear here as the teacher explains.</div></div></div>
+     </aside>
+    </div>
+    <div class="actions toolbar no-print">
+     <button type="button" class="micbtn" id="micBtn">🎤 Start voice</button>
+     <button type="button" class="secondary" id="askTab">✍️ Ask typed question</button>
+     <button type="button" class="secondary" id="voiceTab">🗣 Change voice</button>
+     <button class="secondary" id="pauseBtn" type="button">⏸ Pause lesson</button>
+     <button class="secondary" id="prevBtn" type="button">⬅ Previous</button>
+     <button id="nextBtn" type="button">Next part ➜</button>
+     <button class="secondary" id="finishBtn" type="button">✅ Finish lesson</button>
+     <button class="orange" id="voiceBtn" type="button">🔊 Hear explanation</button>
+     <button class="orange" id="slowBtn" type="button">🐢 Explain slowly</button>
+     <button class="secondary" id="printBtn" type="button">🖨 Print lesson</button>
+     <button class="secondary" id="exitStageBtn" type="button">🏠 New lesson</button>
+    </div>
+    <div id="askPanel" class="panel2 hidden no-print"><textarea id="studentQuestion" placeholder="Type your question for Tr. Moris…"></textarea><div class="actions"><button type="button" id="sendQuestionBtn">Ask ➜</button></div></div>
+    <div id="voicePanel" class="panel2 hidden no-print"><label class="small" for="voiceSelectLesson"><b>Teacher voice</b></label><select id="voiceSelectLesson" class="voiceSelect"><option value="">Automatic (male teacher voice)</option></select><label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="captionsToggle" style="width:auto"> Show captions (what the teacher says)</label></div>
+    <div id="voiceStatus" class="speech-note no-print" aria-live="polite">The lesson plays on its own. Press Start voice to ask by voice, or use Ask typed question.</div>
+    <div id="lessonStatus" class="status hidden"></div>
+   </div>
+   <div id="quizCard" class="card hidden">
+    <h2>🧠 Check your understanding</h2><p class="muted">Choose one answer for each question, then submit.</p>
+    <form id="quizForm"><div id="quizArea"></div><button class="full" type="submit">Mark my answers</button></form>
+    <div id="quizResult" class="status hidden" aria-live="polite"></div>
+   </div>
+   <div class="card">
+    <h2>🏆 My learning record</h2><div id="history"><p class="muted">Your completed lessons and quiz results will appear here.</p></div>
+    <div class="actions no-print"><button class="secondary" id="clearHistoryBtn">Clear this device's history</button></div>
+   </div>
+  </section>
+ </div>
+</main>
+<footer>© <span id="year"></span> Moris Self Learn AI · Learn with curiosity and confidence.</footer>
+
+<dialog id="settingsDialog" style="border:1px solid #dce6f3;border-radius:16px;max-width:520px;width:calc(100% - 28px);padding:22px">
+ <h2>⚙️ Connect the AI teacher</h2>
+ <p class="small">Enter your Supabase project URL and public anon key. Never put your Gemini secret key here.</p>
+ <label for="supabaseUrl">Supabase project URL</label><input id="supabaseUrl" placeholder="https://YOUR-PROJECT.supabase.co">
+ <label for="supabaseKey">Supabase anon / publishable key</label><input id="supabaseKey" placeholder="Public anon key">
+ <div class="actions"><button id="saveSettingsBtn">Save settings</button><button class="secondary" id="closeSettingsBtn">Close</button></div>
+ <p class="small">These two public connection values are stored only in this browser. The Gemini API key belongs in Supabase Edge Function Secrets.</p>
+</dialog>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const STORE_KEY = "morisSelfLearnHistoryV1" + (new URLSearchParams(location.search).get("u") ? ":" + new URLSearchParams(location.search).get("u") : "");
+const CONFIG_KEY = "morisSelfLearnConfigV1";
+let lessonSteps = [], boardSteps = [], currentStep = 0, currentQuiz = [], activeLesson = null;
+let completedCurrent = false, recognition = null, isListening = false, conversation = [];
+let voiceModeEnabled = false, isSpeaking = false, isAsking = false, pendingVoiceText = "";
+let liveKind = "step", liveShown = Infinity;
+let figures = [], activeFig = -1, lessonCounter = 0;
+let extraBoard = [], paused = false, advanceTimer = null, windowTimer = null, questionWindow = false, heardSomething = false, speakToken = 0, voiceCache = [], showCaptions = false, currentSpoken = "", lastQuestion = "";
+/* ===== BUILT-IN AI CONNECTION (fill these two lines once; students then never need Settings) =====
+   Use your Supabase Project URL and the public anon/publishable key. NEVER put the Gemini key here. */
+const DEFAULT_SUPABASE_URL = "https://qkjkerajyxgasuntmzoo.supabase.co";   // e.g. https://abcdxyz.supabase.co
+const DEFAULT_SUPABASE_KEY = "sb_publishable_JiR06BUUTX9eQPlTqcqIjg_EFUL2Ise";
+function readConfig(){let c={};try{c=JSON.parse(localStorage.getItem(CONFIG_KEY)||"{}")}catch{}
+ const hasDefaults=DEFAULT_SUPABASE_URL.startsWith("https://")&&DEFAULT_SUPABASE_KEY.length>20&&!DEFAULT_SUPABASE_KEY.startsWith("PASTE_");
+ return {url:c.url||(hasDefaults?DEFAULT_SUPABASE_URL:""),key:c.key||(hasDefaults?DEFAULT_SUPABASE_KEY:"")}}
+function saveConfig(config){localStorage.setItem(CONFIG_KEY,JSON.stringify(config))}
+function readHistory(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||"[]")}catch{return []}}
+function writeHistory(items){localStorage.setItem(STORE_KEY,JSON.stringify(items));renderStats()}
+function showStatus(id,message,type=""){const el=$(id);el.textContent=message;el.className="status"+(type?" "+type:"");el.classList.remove("hidden")}
+function hide(id){$(id).classList.add("hidden")}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderStats(){const h=readHistory();$("lessonsCount").textContent=h.filter(x=>x.type==="lesson").length;$("quizCount").textContent=h.filter(x=>x.type==="quiz").length;const scores=h.filter(x=>x.type==="quiz").map(x=>x.score);$("bestScore").textContent=scores.length?Math.max(...scores)+"%":"—";renderHistory()}
+function renderHistory(){const h=readHistory().slice(-12).reverse();$("history").innerHTML=h.length?h.map(x=>`<div class="historyrow"><span><b>${escapeHtml(x.title)}</b><br><span class="muted">${escapeHtml(x.date)}</span></span><b>${x.type==="quiz"?x.score+"%":"Lesson"}</b></div>`).join(""):'<p class="muted">Your completed lessons and quiz results will appear here.</p>'}
+function record(type,title,score){const h=readHistory();h.push({type,title,score,date:new Date().toLocaleString()});writeHistory(h.slice(-100))}
+function setBusy(on,message="Tr. Moris is preparing your lesson…"){$("workingText").textContent=message;$("working").classList.toggle("hidden",!on);$("teachBtn").disabled=on}
+function updateSetup(){const c=readConfig();$("setupStatus").textContent=c.url&&c.key?"AI connection details saved. Make sure the Supabase Edge Function and Gemini secret are deployed.":"To enable AI lessons, add your Supabase project URL and public anon key in Settings. The app can still open without them.";$("setupStatus").className="status"+(c.url&&c.key?" good":"")}
+async function callTeacher(action,payload){
+ const c=readConfig();if(!c.url||!c.key)throw new Error("AI is not connected yet. Open Settings and add your Supabase project URL and public anon key.");
+ const base=c.url.replace(/\/+$/ ,"");let response;
+ try{response=await fetch(base+"/functions/v1/teach",{method:"POST",headers:{"Content-Type":"application/json","apikey":c.key,"Authorization":"Bearer "+c.key},body:JSON.stringify({action,...payload})})}
+ catch(e){throw new Error("Could not reach your Supabase function. Check your internet connection and Supabase URL.")}
+ let data={};try{data=await response.json()}catch{}
+ if(!response.ok)throw new Error(data.error||(data.message?`Supabase says: ${data.message} (HTTP ${response.status})`:`AI server returned HTTP ${response.status}. Check the Edge Function logs.`));
+ if(data.error)throw new Error(data.error);return data;
+}
+function normalizeLesson(data){const raw=data.steps;if(!Array.isArray(raw))throw new Error("The AI response did not contain lesson steps. Please try again.");const cleaned=raw.map(s=>typeof s==="string"?s:(s.text||JSON.stringify(s))).filter(s=>s.trim());if(!cleaned.length)throw new Error("The AI returned an empty lesson. Try another topic.");return cleaned.slice(0,14)}
+function languageCode(){const lang=activeLesson?.language||$("language").value;return lang==="Kiswahili"?"sw-KE":lang==="Luganda"?"lg-UG":"en-US"}
+/* ===== Continuous classroom: male voice, board-only display, auto-advance ===== */
+function loadVoices(){voiceCache=("speechSynthesis" in window)?window.speechSynthesis.getVoices():[];populateVoices()}
+const MALE_RE=/(guy|ryan|christopher|eric|davis|andrew|brian|roger|steffan|mark|david|george|james|richard|daniel|alex|fred|aaron|arthur|male|thomas|oliver|rishi|rafiki|jorge|diego|juan|paul|liam|connor|william|henry|ravi|prabhat|hemant)/i;
+const FEMALE_RE=/(female|woman|zira|hazel|susan|samantha|karen|moira|tessa|victoria|aria|jenny|sonia|libby|natasha|emma|michelle|\bana\b|\beva\b|heera|catherine|linda|zuri|fiona|veena|joanna|kendra|kimberly|salli|amy|ivy|olivia|elsa|helena|laura|paola|sabina|monica|nora)/i;
+const VOICE_KEY="morisVoiceV1";
+function savedVoice(){try{return localStorage.getItem(VOICE_KEY)||""}catch{return ""}}
+function populateVoices(){
+ const base=languageCode().toLowerCase().split("-")[0];
+ let pool=voiceCache.filter(v=>v.lang.toLowerCase().startsWith(base));
+ if(!pool.length)pool=voiceCache.filter(v=>v.lang.toLowerCase().startsWith("en"));
+ pool=pool.slice().sort((a,b)=>a.name.localeCompare(b.name));
+ const cur=savedVoice();
+ const opts='<option value="">Automatic (male teacher voice)</option>'+pool.map(v=>'<option value="'+escapeHtml(v.name)+'">'+escapeHtml(v.name.replace(/^Microsoft |^Google /,"").slice(0,50))+(FEMALE_RE.test(v.name)?" (female)":MALE_RE.test(v.name)?" (male)":"")+'</option>').join("");
+ document.querySelectorAll(".voiceSelect").forEach(sel=>{sel.innerHTML=opts;sel.value=pool.some(v=>v.name===cur)?cur:""});
+}
+function pickVoice(langCode){
+ const chosen=savedVoice();
+ if(chosen){const v=voiceCache.find(x=>x.name===chosen);if(v)return {voice:v,male:true}}
+ const base=langCode.toLowerCase().split("-")[0];
+ const rank=v=>{const n=v.name;let r=0;if(FEMALE_RE.test(n))r-=100;else if(MALE_RE.test(n))r+=50;if(/natural|online/i.test(n))r+=20;if(v.lang.toLowerCase()===langCode.toLowerCase())r+=10;return r};
+ let pool=voiceCache.filter(v=>v.lang.toLowerCase().startsWith(base));
+ if(!pool.length)pool=voiceCache.filter(v=>v.lang.toLowerCase().startsWith("en"));
+ pool=pool.slice().sort((a,b)=>rank(b)-rank(a));
+ const best=pool[0]||null;
+ return {voice:best,male:!!best&&!FEMALE_RE.test(best.name)&&MALE_RE.test(best.name)};
+}
+if("speechSynthesis" in window){loadVoices();window.speechSynthesis.onvoiceschanged=loadVoices}
+document.querySelectorAll(".voiceSelect").forEach(sel=>sel.addEventListener("change",e=>{
+ try{localStorage.setItem(VOICE_KEY,e.target.value)}catch{}
+ populateVoices();
+ if(activeLesson&&lessonSteps.length){paused=false;updatePauseBtn();speakText(lessonSteps[currentStep])}
+ else speakText("Hello, I am Tr. Moris. This is how my voice sounds.",false,"final");
+}));
+$("language").addEventListener("change",populateVoices);
+function cleanForSpeech(t){return String(t||"").replace(/[*_#`~^|]/g," ").replace(/\s+/g," ").trim()}
+function chunkText(t){const parts=t.match(/[^.!?…]+[.!?…]*\s*/g)||[t];const out=[];let cur="";for(const p of parts){if((cur+p).length>180&&cur){out.push(cur.trim());cur=p}else cur+=p}if(cur.trim())out.push(cur.trim());return out}
+
+function clearFlow(){clearTimeout(advanceTimer);clearTimeout(windowTimer);advanceTimer=null;windowTimer=null;questionWindow=false}
+function setSpeaking(on){isSpeaking=on;const a=$("stepArea");if(a)a.classList.toggle("speaking",on);const t=$("teachState");if(t)t.textContent=on?"Tr. Moris is teaching… watch the board":(paused?"Lesson paused":"Tr. Moris is getting ready for the next part…")}
+function resetMicLabel(){$("micBtn").classList.remove("listening");$("micBtn").textContent=voiceModeEnabled?"🎙️ Voice ON (tap to stop)":"🎤 Start voice"}
+function updatePauseBtn(){$("pauseBtn").textContent=paused?"▶ Resume lesson":"⏸ Pause lesson"}
+function showCaptionsOn(){showCaptions=true;$("captionsToggle").checked=true;refreshStepArea()}
+
+function revealTo(n){if(liveShown!==Infinity&&n>liveShown){liveShown=n;renderBoardLog()}}
+function revealForChunk(i,count){const total=liveGroupTotal();if(!total)return;revealTo(Math.max(1,Math.ceil((i+1)/count*total)))}
+function speakText(text,slow=false,kind="step"){
+ clearFlow();const token=++speakToken;
+ const clean=cleanForSpeech(text);if(!clean)return;
+ currentSpoken=clean;
+ if(kind==="step"||kind==="answer"){liveKind=kind==="answer"?"answer":"step";liveShown=1}else{liveShown=Infinity}
+ refreshStepArea();renderBoardLog();
+ const finishBoard=()=>{liveShown=Infinity;renderBoardLog()};
+ const chunks=chunkText(clean);
+ if(!("speechSynthesis" in window)){
+  showCaptionsOn();$("voiceStatus").textContent="Voice playback is not supported in this browser, so captions are shown. Try Chrome or Edge for the teacher's voice.";setSpeaking(true);
+  const dur=Math.max(4000,clean.split(" ").length*420);
+  chunks.forEach((c,k)=>setTimeout(()=>{if(token===speakToken)revealForChunk(k,chunks.length)},dur*k/chunks.length));
+  advanceTimer=setTimeout(()=>{setSpeaking(false);finishBoard();afterSpeech(kind)},dur);return}
+ window.speechSynthesis.cancel();setSpeaking(true);
+ const lang=languageCode();const {voice,male}=pickVoice(lang);
+ let i=0;
+ const next=()=>{
+  if(token!==speakToken)return;
+  if(i>=chunks.length){setSpeaking(false);finishBoard();afterSpeech(kind);return}
+  revealForChunk(i,chunks.length);
+  const u=new SpeechSynthesisUtterance(chunks[i++]);
+  u.lang=voice?voice.lang:lang;if(voice)u.voice=voice;
+  u.rate=slow?.8:.95;u.pitch=male?1:.7;
+  u.onend=next;
+  u.onerror=ev=>{if(token!==speakToken)return;if(ev.error==="canceled"||ev.error==="interrupted")return;setSpeaking(false);finishBoard();showCaptionsOn();$("voiceStatus").textContent="The voice could not play on this device, so captions are shown. The lesson will continue.";advanceTimer=setTimeout(()=>afterSpeech(kind),Math.max(3000,clean.split(" ").length*420))};
+  window.speechSynthesis.speak(u);
+ };
+ next();
+}
+function afterSpeech(kind){
+ if(paused||!activeLesson||kind==="final")return;
+ if(voiceModeEnabled)openQuestionWindow();
+ else scheduleAdvance(kind==="answer"?4000:1500);
+}
+function scheduleAdvance(ms){clearTimeout(advanceTimer);advanceTimer=setTimeout(()=>{if(!paused)nextStep(true)},ms)}
+function closeWindowIfIdle(){if(isAsking)return;questionWindow=false;stopRecognitionOnly();resetMicLabel();scheduleAdvance(200)}
+function openQuestionWindow(){
+ questionWindow=true;heardSomething=false;
+ $("voiceStatus").textContent="Any question? Speak now, or Tr. Moris will continue in a moment.";
+ listenForStudent();
+ if(!voiceModeEnabled){questionWindow=false;resetMicLabel();scheduleAdvance(800);return}
+ clearTimeout(windowTimer);
+ windowTimer=setTimeout(()=>{if(isAsking)return;if(heardSomething){windowTimer=setTimeout(closeWindowIfIdle,6000);return}closeWindowIfIdle()},5000);
+}
+
+function stepCardHtml(){
+ const total=lessonSteps.length;
+ const caption=showCaptions&&currentSpoken?`<p class="caption">${escapeHtml(currentSpoken)}</p>`:"";
+ const q=lastQuestion?`<p class="small">You asked: ${escapeHtml(lastQuestion)}</p>`:"";
+ return `<div class="step"><div class="stepno">TEACHING PART ${currentStep+1} OF ${total}</div><div class="teaching"><span class="avatar">🧑🏾‍🏫</span><span class="bars"><i></i><i></i><i></i><i></i></span><b id="teachState"></b></div>${q}${caption}</div>`;
+}
+function refreshStepArea(){if(!activeLesson||!lessonSteps.length)return;$("stepArea").innerHTML=stepCardHtml();setSpeaking(isSpeaking)}
+/* ===== Classroom (stage) mode: the board fills the screen, controls sit just below it ===== */
+function enterStage(){document.body.classList.add("stage");window.scrollTo(0,0)}
+function leaveStage(){document.body.classList.remove("stage")}
+function togglePanel(id){["askPanel","voicePanel"].forEach(p=>{const el=$(p);if(p===id)el.classList.toggle("hidden");else el.classList.add("hidden")});if(id==="askPanel"&&!$("askPanel").classList.contains("hidden"))$("studentQuestion").focus()}
+/* ===== Diagrams: Gemini draws SVG, page sanitises it and "draws" it on the board ===== */
+const SVG_TAGS=new Set(["svg","g","path","circle","ellipse","rect","line","polyline","polygon","text","tspan","defs","marker","lineargradient","radialgradient","stop","title"]);
+const SVG_ATTRS=new Set(["viewbox","x","y","x1","y1","x2","y2","cx","cy","r","rx","ry","d","points","transform","fill","stroke","stroke-width","stroke-linecap","stroke-linejoin","stroke-dasharray","stroke-opacity","fill-opacity","opacity","font-size","font-family","font-weight","font-style","text-anchor","dominant-baseline","id","marker-end","marker-start","markerwidth","markerheight","refx","refy","orient","markerunits","offset","stop-color","stop-opacity","gradientunits","gradienttransform","fx","fy","dx","dy","letter-spacing","preserveaspectratio","xmlns","rotate","textlength","lengthadjust"]);
+function cleanSvgAttrs(el,keepNs){
+ Array.from(el.attributes).forEach(a=>{
+  const n=a.name.toLowerCase(),v=a.value;
+  const bad=!SVG_ATTRS.has(n)||/javascript:|data:|<|@import|expression\(/i.test(v)||(/url\(/i.test(v)&&!/^url\(\s*#[\w-]+\s*\)$/.test(v.trim()));
+  if(bad)el.removeAttribute(a.name);
+ });
+}
+function sanitizeSvg(src){
+ try{
+  const doc=new DOMParser().parseFromString(String(src||""),"image/svg+xml");
+  if(doc.querySelector("parsererror"))return "";
+  const root=doc.documentElement;if(!root||root.localName.toLowerCase()!=="svg")return "";
+  let count=0;
+  cleanSvgAttrs(root,true);
+  const walk=el=>{Array.from(el.children).forEach(ch=>{
+   if(!SVG_TAGS.has(ch.localName.toLowerCase())){ch.remove();return}
+   count++;cleanSvgAttrs(ch,false);walk(ch);
+  })};
+  walk(root);
+  if(count<8)return "";
+  if(!root.getAttribute("viewBox"))root.setAttribute("viewBox","0 0 800 520");
+  root.setAttribute("preserveAspectRatio","xMidYMid meet");
+  const shapes=Array.from(root.querySelectorAll("path,line,polyline,polygon,circle,ellipse,rect,text"));
+  const step=Math.min(0.07,6/Math.max(1,shapes.length));
+  shapes.forEach((el,k)=>{
+   const tag=el.localName.toLowerCase();
+   el.setAttribute("class",(tag==="path"||tag==="line"||tag==="polyline")?"dz dl":"dz");
+   if(tag==="path"||tag==="line"||tag==="polyline")el.setAttribute("pathLength","1");
+   el.setAttribute("style","--d:"+(k*step).toFixed(2)+"s");
+  });
+  return new XMLSerializer().serializeToString(root);
+ }catch(e){return ""}
+}
+function renderFigureBar(){
+ const bar=$("figBar");if(!bar)return;
+ bar.innerHTML=figures.map((f,i)=>{
+  if(f.status==="ready")return '<button type="button" class="figbtn'+(i===activeFig?' on':'')+'" data-fig="'+i+'">Fig '+(i+1)+'</button>';
+  if(f.status==="loading")return '<span>⏳ Drawing fig '+(i+1)+'…</span>';
+  return '<button type="button" class="figbtn" data-retry="'+i+'">↻ Retry fig '+(i+1)+'</button>';
+ }).join("");
+}
+function hideFigure(){activeFig=-1;const bd=document.querySelector(".board");if(bd)bd.classList.remove("hasfig");const host=$("boardFigure");if(host){host.classList.add("hidden");host.innerHTML=""}renderFigureBar()}
+function showFigure(i,animate){
+ const f=figures[i];if(!f||f.status!=="ready")return;
+ activeFig=i;f.animated=true;document.querySelector(".board").classList.add("hasfig");
+ const host=$("boardFigure");host.classList.remove("hidden");
+ host.innerHTML='<div class="figtitle">🖼️ Figure '+(i+1)+': '+escapeHtml(f.title)+' <span class="small">(tap to enlarge)</span></div><div class="figsvg'+(animate?' animate':'')+'">'+f.svg+'</div>';
+ renderFigureBar();
+}
+function maybeShowFigure(){
+ if(!activeLesson||!figures.length)return;
+ const idx=figures.findIndex(f=>f.step===currentStep);
+ if(idx<0)return;
+ const f=figures[idx];
+ if(f.status!=="ready"||activeFig===idx)return;
+ const total=stepBoardLines(currentStep).length;
+ const thresh=Math.max(2,Math.ceil(total*0.5));
+ if(liveShown===Infinity||(liveKind==="step"&&liveShown>=thresh))showFigure(idx,!f.animated);
+}
+async function loadFigure(i,payload,id){
+ const f=figures[i];if(!f)return;
+ f.status="loading";renderFigureBar();
+ try{
+  const data=await callTeacher("diagram",{...payload,title:f.title,description:f.description});
+  if(id!==lessonCounter)return;
+  const svg=sanitizeSvg(data.svg);
+  if(!svg)throw new Error("empty");
+  f.svg=svg;f.status="ready";
+ }catch(e){if(id!==lessonCounter)return;f.status="failed"}
+ renderFigureBar();maybeShowFigure();
+}
+async function startDiagrams(payload,id){
+ const queue=figures.map((_,i)=>i);
+ const worker=async()=>{while(queue.length&&id===lessonCounter){const i=queue.shift();await loadFigure(i,payload,id)}};
+ await Promise.all([worker(),worker()]);
+}
+document.addEventListener("click",e=>{
+ const t=e.target;if(!(t instanceof Element))return;
+ const fb=t.closest("[data-fig]");if(fb){showFigure(Number(fb.getAttribute("data-fig")),false);return}
+ const rb=t.closest("[data-retry]");if(rb&&activeLesson){const i=Number(rb.getAttribute("data-retry"));loadFigure(i,{level:activeLesson.level,subject:activeLesson.subject,language:activeLesson.language,topic:activeLesson.topic},lessonCounter);return}
+ if(t.closest(".figsvg")){const f=figures[activeFig];if(f){$("figModalBody").innerHTML='<div class="figtitle">'+escapeHtml(f.title)+'</div><div class="figsvg">'+f.svg+'</div>';$("figModal").classList.remove("hidden")}return}
+ if(t.id==="figModal"||t.id==="figModalClose")$("figModal").classList.add("hidden");
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("figModal").classList.add("hidden")});
+function boardLineHtml(line,idx,isNew){
+ const t=String(line).trim().replace(/->/g,"→");let cls="bline";let inner=escapeHtml(t);
+ if(idx===0){cls+=" bheading"}
+ else if(/^(e\.g\.|eg\b|example|for example)/i.test(t)){cls+=" bex";inner="💡 "+inner}
+ else if(/^(\d+[.)]|step\s*\d)/i.test(t)){cls+=" bstep"}
+ else if(/[→=+]|equation|formula/i.test(t)){cls+=" equation"}
+ else{const m=t.match(/^([^:]{2,40}):\s+(.+)$/);if(m)inner='<span class="bterm">'+escapeHtml(m[1])+'</span>: '+escapeHtml(m[2])}
+ if(isNew)cls+=" newline";
+ return '<div class="'+cls+'">'+inner+'</div>';
+}
+function stepBoardLines(s){const l=(boardSteps[s]&&boardSteps[s].length)?boardSteps[s].filter(Boolean):[];return l.length?l:[lessonSteps[s].slice(0,140)]}
+function liveGroupTotal(){if(liveKind==="answer"){const e=extraBoard[extraBoard.length-1];return e?e.lines.filter(Boolean).length:0}return stepBoardLines(currentStep).length}
+function renderBoardLog(){
+ const list=[];
+ for(let s=0;s<=currentStep&&s<lessonSteps.length;s++){
+  list.push({label:"PART "+(s+1),lines:stepBoardLines(s),live:(s===currentStep&&liveKind==="step")});
+  extraBoard.forEach((e,idx)=>{if(e.step===s)list.push({label:e.label,lines:e.lines.filter(Boolean),live:(liveKind==="answer"&&idx===extraBoard.length-1)})});
+ }
+ const html=list.map((g,gi)=>{
+  const total=g.lines.length;const shown=g.live?Math.min(liveShown,total):total;
+  const inProgress=g.live&&shown<total;
+  const body=g.lines.slice(0,shown).map((l,j)=>boardLineHtml(l,j,g.live&&liveShown!==Infinity&&j===shown-1)).join("");
+  return '<div class="bgroup'+(gi===list.length-1?' latest':'')+'"><div class="blabel">'+escapeHtml(g.label)+'</div>'+body+(inProgress?'<span class="pen">✏️</span>':'')+'</div>';
+ }).join("");
+ $("boardContent").innerHTML=html||'<div class="boardline">Important words, examples and diagrams will appear here as the teacher explains.</div>';
+ const b=$("boardContent");if(b)b.scrollTop=b.scrollHeight;
+ maybeShowFigure();
+}
+function renderBoard(lines,title="Key ideas"){const items=Array.isArray(lines)?lines:[String(lines||"")];$("boardContent").innerHTML=`<div class="boardline"><b>${escapeHtml(title)}</b></div>`+items.filter(Boolean).map((l,i)=>boardLineHtml(l,i+1,false)).join("")}
+function renderLesson(autoSpeak=true){
+ const total=lessonSteps.length;
+ $("lessonTitle").textContent=activeLesson.topic;$("boardTitle").textContent=activeLesson.topic;$("finishBtn").classList.toggle("hidden",currentStep===total-1);
+ $("lessonMeta").innerHTML=[activeLesson.level,activeLesson.subject,activeLesson.language].map(x=>`<span class="pill">${escapeHtml(x)}</span>`).join("");
+ lastQuestion="";currentSpoken=lessonSteps[currentStep];
+ $("stepArea").innerHTML=stepCardHtml();setSpeaking(false);
+ $("lessonProgress").style.width=((currentStep+1)/total*100)+"%";
+ $("prevBtn").disabled=currentStep===0;
+ $("nextBtn").textContent=currentStep===total-1?"Finish lesson ✓":"Next part ➜";
+ updatePauseBtn();liveKind="step";liveShown=autoSpeak?1:Infinity;renderBoardLog();hide("lessonStatus");
+ if(autoSpeak)speakText(lessonSteps[currentStep]);
+}
+async function teach(event){
+ event?.preventDefault();const topic=$("topic").value.trim();
+ if(!topic){$("topic").focus();alert("Please type a topic first, my student!");return}
+ stopListening();clearFlow();speakToken++;window.speechSynthesis?.cancel();
+ const payload={level:$("level").value,subject:$("subject").value,language:$("language").value,topic,student:$("student").value.trim()};
+ setBusy(true);
+ try{
+  const data=await callTeacher("lesson",payload);
+  lessonSteps=normalizeLesson(data);boardSteps=Array.isArray(data.board)?data.board:[];currentQuiz=Array.isArray(data.quiz)?data.quiz:[];
+  activeLesson=payload;completedCurrent=false;currentStep=0;conversation=[];extraBoard=[];paused=false;lastQuestion="";
+  const lid=++lessonCounter;hideFigure();figures=(Array.isArray(data.diagrams)?data.diagrams:[]).map(d=>({step:Number(d.step)-1,title:String(d.title||"Diagram"),description:String(d.description||""),status:"loading",svg:"",animated:false}));renderFigureBar();
+  $("studentQuestion").value="";renderLesson(true);
+  $("lessonCard").classList.remove("hidden");hide("quizCard");
+  enterStage();
+  startDiagrams({level:payload.level,subject:payload.subject,language:payload.language,topic:payload.topic},lid);
+ }catch(e){showStatus("setupStatus",e.message,"error")}
+ finally{setBusy(false)}
+}
+function finishLesson(auto){
+ clearFlow();stopListening();speakToken++;window.speechSynthesis?.cancel();setSpeaking(false);liveShown=Infinity;renderBoardLog();leaveStage();
+ if(!completedCurrent){record("lesson",activeLesson.topic);completedCurrent=true}
+ if(!currentQuiz.length){showStatus("lessonStatus","Well done! You completed this lesson. Tr. Moris is proud of you! 🎉","good");speakText("Well done! You have completed this lesson. I am proud of you.",false,"final");return}
+ renderQuiz();$("quizCard").classList.remove("hidden");$("quizCard").scrollIntoView({behavior:"smooth",block:"start"});
+ if(auto)speakText("That is the end of the lesson. Now let us check what you have learned. Answer the questions below.",false,"final");
+}
+function nextStep(auto){
+ if(!lessonSteps.length)return;clearFlow();
+ if(!auto){paused=false}
+ if(currentStep<lessonSteps.length-1){currentStep++;renderLesson(true)}else finishLesson(auto===true);
+}
+function previousStep(){if(currentStep>0){clearFlow();paused=false;currentStep--;renderLesson(true)}}
+function pausePlayback(message){
+ paused=true;clearFlow();speakToken++;window.speechSynthesis?.cancel();setSpeaking(false);stopListening();resetMicLabel();updatePauseBtn();liveShown=Infinity;renderBoardLog();
+ $("voiceStatus").textContent=message||"Lesson paused. Press Resume lesson to continue.";
+}
+function resumePlayback(){paused=false;updatePauseBtn();$("voiceStatus").textContent="Continuing the lesson…";speakText(lessonSteps[currentStep])}
+async function askTeacher(question){
+ const q=String(question||$("studentQuestion").value).trim();if(!q)return;
+ if(!activeLesson){$("voiceStatus").textContent="Start a lesson first, then ask Tr. Moris a question.";return}
+ clearFlow();speakToken++;stopRecognitionOnly();window.speechSynthesis?.cancel();setSpeaking(false);isAsking=true;$("askPanel").classList.add("hidden");
+ $("studentQuestion").value=q;$("sendQuestionBtn").disabled=true;$("micBtn").disabled=true;$("voiceStatus").textContent="Tr. Moris is thinking about your question…";
+ try{
+  const data=await callTeacher("ask",{...activeLesson,question:q,currentStep:lessonSteps[currentStep],conversation:conversation.slice(-8)});
+  const answer=String(data.answer||"").trim();if(!answer)throw new Error("The teacher returned an empty answer. Please ask again.");
+  conversation.push({role:"student",text:q},{role:"teacher",text:answer});
+  const lines=Array.isArray(data.board)&&data.board.length?data.board:[answer.slice(0,140)];
+  extraBoard.push({step:currentStep,label:"YOUR QUESTION: "+q.slice(0,60),lines});
+  lastQuestion=q;
+  $("studentQuestion").value="";paused=false;updatePauseBtn();
+  $("voiceStatus").textContent="Tr. Moris is answering. Watch the board.";
+  isAsking=false;speakText(answer,false,"answer");
+ }catch(e){isAsking=false;$("voiceStatus").textContent=e.message;resetMicLabel();if(!paused)scheduleAdvance(3500)}
+ finally{$("sendQuestionBtn").disabled=false;$("micBtn").disabled=false}
+}
+function stopRecognitionOnly(){if(recognition){const old=recognition;recognition=null;try{old.onend=null;old.stop()}catch{}}isListening=false;$("micBtn").classList.remove("listening")}
+function stopListening(){voiceModeEnabled=false;pendingVoiceText="";stopRecognitionOnly();$("micBtn").textContent="🎤 Start voice"}
+function listenForStudent(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!voiceModeEnabled||isListening||isSpeaking||isAsking)return;
+ if(!SR){$("voiceStatus").textContent="Voice input is not supported here. Use Chrome or Edge, or type your question.";voiceModeEnabled=false;return}
+ const rec=new SR();recognition=rec;rec.lang=languageCode();rec.interimResults=true;rec.continuous=false;let finalText="";
+ rec.onstart=()=>{isListening=true;$("micBtn").classList.add("listening");$("micBtn").textContent="🎙️ Listening…"};
+ rec.onresult=e=>{heardSomething=true;let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t;else interim+=t}$("studentQuestion").value=(finalText+" "+interim).trim()};
+ rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){voiceModeEnabled=false;questionWindow=false;$("voiceStatus").textContent="Microphone permission was denied. Allow microphone access in your browser site settings. You can still type questions."}else if(e.error!=="no-speech"&&e.error!=="aborted"){$("voiceStatus").textContent="I couldn't hear clearly. You can also type your question."}};
+ rec.onend=()=>{
+  if(recognition===rec)recognition=null;isListening=false;$("micBtn").classList.remove("listening");
+  const q=finalText.trim();
+  if(q&&voiceModeEnabled){clearTimeout(windowTimer);questionWindow=false;pendingVoiceText=q;askTeacher(pendingVoiceText)}
+  else if(voiceModeEnabled&&questionWindow&&!isSpeaking&&!isAsking){window.setTimeout(listenForStudent,400)}
+  else resetMicLabel();
+ };
+ try{rec.start()}catch(e){if(recognition===rec)recognition=null;isListening=false;if(voiceModeEnabled&&questionWindow){window.setTimeout(listenForStudent,900)}}
+}
+function startListening(){
+ if(!activeLesson){$("voiceStatus").textContent="Start a lesson first, then enable the voice classroom.";return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$("voiceStatus").textContent="Voice input is not supported in this browser. Use current Chrome or Edge, or type your question.";return}
+ if(voiceModeEnabled){stopListening();clearTimeout(windowTimer);questionWindow=false;$("voiceStatus").textContent="Voice questions are off. The lesson will continue on its own. Press Start voice to turn them on again.";if(!isSpeaking&&!paused)scheduleAdvance(800);return}
+ voiceModeEnabled=true;resetMicLabel();
+ if(isSpeaking||paused){$("voiceStatus").textContent=paused?"Voice questions are on. Resume the lesson to continue.":"Voice questions are on. After this part, Tr. Moris will pause so you can ask."}
+ else{clearTimeout(advanceTimer);openQuestionWindow()}
+}
+function renderQuiz(){$("quizResult").classList.add("hidden");$("quizArea").innerHTML=currentQuiz.map((q,i)=>`<div class="quizq"><b>${i+1}. ${escapeHtml(q.question)}</b>${(q.options||[]).map((op,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}" required><span>${escapeHtml(op)}</span></label>`).join("")}<div class="feedback muted" id="feedback${i}"></div></div>`).join("")}
+function markQuiz(e){e.preventDefault();if(!currentQuiz.length)return;let score=0;currentQuiz.forEach((q,i)=>{const selected=document.querySelector(`input[name="q${i}"]:checked`);const chosen=selected?Number(selected.value):-1;const correct=Number(q.answer);const ok=chosen===correct;if(ok)score++;$("feedback"+i).textContent=(ok?"Correct! ":"Not quite. ")+(q.explanation||"");$("feedback"+i).style.color=ok?"#126a49":"#9b2c24"});const percent=Math.round(score/currentQuiz.length*100);record("quiz",activeLesson.topic,percent);showStatus("quizResult",`You scored ${score} out of ${currentQuiz.length} (${percent}%). ${percent>=80?"Excellent work! 🎉":percent>=50?"Good effort. Review the lesson and keep practising!":"Keep practising. You can do it!"}`,"good")}
+function sampleLesson(){activeLesson={level:"O-Level (S1–S4)",subject:"Biology",language:"English",topic:"Photosynthesis"};lessonSteps=["Imagine a leaf as a tiny kitchen. It uses sunlight as energy to prepare food for the plant. This process is called photosynthesis.","The roots take in water from the soil. The leaves take in carbon dioxide from the air. A green substance called chlorophyll catches the sunlight.","Using light energy, the plant changes water and carbon dioxide into glucose, a kind of sugar. Oxygen is released into the air.","The word equation is carbon dioxide + water → glucose + oxygen. Light and chlorophyll help the process happen.","So remember: sunlight provides energy, water and carbon dioxide are the raw materials, glucose is the food, and oxygen is released. You have got this!"];boardSteps=[["PHOTOSYNTHESIS","Plants make their own food using light energy."],["RAW MATERIALS","Water: absorbed by roots","Carbon dioxide: enters through leaf stomata","Chlorophyll: traps light energy"],["WHAT IS MADE?","Glucose: used for energy and growth","Oxygen: released into the air"],["WORD EQUATION","Carbon dioxide + Water → Glucose + Oxygen","Light and chlorophyll are required"],["REMEMBER","Light + water + carbon dioxide → glucose + oxygen"]];currentQuiz=[{question:"Which green pigment absorbs light?",options:["Haemoglobin","Chlorophyll","Melanin","Iodine"],answer:1,explanation:"Chlorophyll absorbs light energy."},{question:"Which gas do plants take in for photosynthesis?",options:["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],answer:2,explanation:"Plants use carbon dioxide and water to make glucose."}];currentStep=0;completedCurrent=false;conversation=[];extraBoard=[];paused=false;lessonCounter++;figures=[];hideFigure();stopListening();clearFlow();renderLesson(true);$("lessonCard").classList.remove("hidden");hide("quizCard");enterStage();showStatus("lessonStatus","Sample lesson loaded. Connect Supabase for live AI teaching and student questions.","good")}
+$("lessonForm").addEventListener("submit",teach);$("nextBtn").addEventListener("click",()=>nextStep(false));$("prevBtn").addEventListener("click",previousStep);$("voiceBtn").addEventListener("click",()=>{if(!lessonSteps.length)return;paused=false;updatePauseBtn();speakText(lessonSteps[currentStep])});$("slowBtn").addEventListener("click",()=>{if(!lessonSteps.length)return;paused=false;updatePauseBtn();speakText(lessonSteps[currentStep],true)});$("askTab").addEventListener("click",()=>togglePanel("askPanel"));$("voiceTab").addEventListener("click",()=>togglePanel("voicePanel"));$("finishBtn").addEventListener("click",()=>{if(activeLesson)finishLesson(false)});$("stageBtn").addEventListener("click",enterStage);$("exitStageBtn").addEventListener("click",()=>{leaveStage();pausePlayback("Lesson paused.");window.scrollTo(0,0)});$("pauseBtn").addEventListener("click",()=>{if(!lessonSteps.length)return;paused?resumePlayback():pausePlayback()});$("captionsToggle").addEventListener("change",e=>{showCaptions=e.target.checked;refreshStepArea()});$("studentQuestion").addEventListener("input",e=>{if(!paused&&activeLesson&&e.target.value.length===1)pausePlayback("Paused while you type. Press Ask, or Resume lesson to continue.")});$("micBtn").addEventListener("click",startListening);$("sendQuestionBtn").addEventListener("click",()=>askTeacher());$("studentQuestion").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();askTeacher()}});$("printBtn").addEventListener("click",()=>window.print());$("quizForm").addEventListener("submit",markQuiz);$("sampleBtn").addEventListener("click",sampleLesson);
+$("settingsBtn").addEventListener("click",()=>{const c=readConfig();$("supabaseUrl").value=c.url||"";$("supabaseKey").value=c.key||"";$("settingsDialog").showModal()});$("closeSettingsBtn").addEventListener("click",()=>$("settingsDialog").close());
+$("saveSettingsBtn").addEventListener("click",()=>{const url=$("supabaseUrl").value.trim().replace(/\/+$/ ,"");const key=$("supabaseKey").value.trim();if(url&&!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)){alert("Enter a valid Supabase project URL, for example https://your-project.supabase.co");return}if(Boolean(url)!==Boolean(key)){alert("Enter both the Supabase URL and anon key, or leave both blank.");return}saveConfig({url,key});updateSetup();$("settingsDialog").close()});
+$("clearHistoryBtn").addEventListener("click",()=>{if(confirm("Clear all lesson and quiz history saved on this device?")){localStorage.removeItem(STORE_KEY);renderStats()}});
+$("year").textContent=new Date().getFullYear();updateSetup();renderStats();
+</script>
+<div id="figModal" class="hidden" role="dialog" aria-label="Diagram"><div class="box"><div id="figModalBody"></div><button type="button" class="secondary" id="figModalClose" style="margin-top:10px">Close</button></div></div>
+</body></html>

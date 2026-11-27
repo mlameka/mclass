@@ -1,0 +1,565 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f172a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MClass"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png"><title>MCLASS V54 - EXAM MARKS AWARD</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script><style>*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,system-ui,sans-serif}body{background:#f8fafc}.login{height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a,#3b82f6)}.box{background:#fff;padding:30px;border-radius:20px;width:92%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.box input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:10px}.box button{width:100%;padding:13px;background:#0f172a;color:#fff;border:none;border-radius:10px;font-weight:900}.app{display:none}.header{background:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #3b82f6;position:sticky;top:0;z-index:50}.hamburger{display:none;font-size:28px;background:#0f172a;color:#fff;border:none;width:42px;height:42px;border-radius:8px;cursor:pointer;font-weight:900}.layout{display:flex;min-height:calc(100vh - 57px)}.sidebar{width:270px;background:#fff;border-right:1px solid #e2e8f0;padding:10px;overflow-y:auto;transition:.3s ease;z-index:40}.sidebar button{width:100%;text-align:left;padding:13px 14px;background:#fff;border:none;border-left:4px solid #e2e8f0;margin-bottom:5px;border-radius:10px;cursor:pointer;font-weight:700;font-size:13px}.sidebar button.active{background:linear-gradient(90deg,#3b82f6,#0ea5e9);color:#fff}.content{flex:1;padding:18px;overflow-x:hidden;min-width:0}.card{background:#fff;padding:18px;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:14px;overflow:hidden}.btn{padding:9px 14px;border:none;border-radius:8px;font-weight:800;color:#fff;cursor:pointer}.btn-blue{background:#3b82f6}.btn-green{background:#10b981}.btn-red{background:#ef4444}.btn-yellow{background:#f59e0b}.file-box{border:2px dashed #3b82f6;padding:14px;border-radius:10px;text-align:center;background:#f0f9ff;margin:10px 0}table{display:block;width:100%;max-width:100%;overflow-x:auto;white-space:nowrap;border-collapse:collapse;margin-top:10px;-webkit-overflow-scrolling:touch}th,td{border:1px solid #e2e8f0;padding:7px;font-size:11px;white-space:nowrap;word-break:normal;overflow-wrap:normal}th{background:#f1f5f9}table::-webkit-scrollbar{height:6px}table::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:6px}table::-webkit-scrollbar-track{background:#f1f5f9}.module-item{border:1px solid #e2e8f0;border-left:4px solid #3b82f6;padding:10px;border-radius:10px;margin:7px 0;background:#fff}.dwn{background:#0f172a;color:#fff;padding:11px 12px;border-radius:8px;text-decoration:none;font-weight:900;display:block;text-align:center;margin:5px 0;font-size:12px}.warn{background:#fee2e2;border:2px solid #ef4444;padding:12px;border-radius:10px;margin:8px 0;font-weight:700}.ok{background:#dcfce7;border:2px solid #16a34a;padding:12px;border-radius:10px;font-weight:700}.del{background:#ef4444;color:#fff;border:none;padding:7px 12px;border-radius:6px;font-weight:800;cursor:pointer;font-size:11px}.group-pill{background:#16a34a;color:#fff;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:35}.overlay.show{display:block}@media(max-width:900px){.hamburger{display:flex;align-items:center;justify-content:center}.sidebar{position:fixed;left:-100%;top:57px;height:calc(100vh - 57px);width:85%;max-width:320px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding-bottom:80px}.sidebar.open{left:0}.content{padding:12px}}</style></head><body>
+<div id="login" class="login"><div class="box"><h2>🎓 MCLASS</h2><p style="text-align:center;font-size:16px;font-weight:800;color:#0f172a;margin:10px 0 16px">WELCOME BACK</p><input id="lr" placeholder="Reg Number"><input id="lp" type="password" placeholder="Password"><button onclick="doLogin()">LOGIN</button><button id="installBtn" onclick="installApp()" style="display:none;margin-top:8px;background:#16a34a">📲 Install App</button><p id="err" style="color:red;font-size:11px;text-align:center;margin-top:8px;white-space:pre-wrap"></p></div></div>
+<div id="app" class="app"><div class="header"><div style="display:flex;align-items:center;gap:10px"><button class="hamburger" onclick="toggleMenu()">☰</button><div><b>V54 FINAL</b> <span id="ui" style="font-size:11px;font-weight:700;margin-left:6px"></span></div></div><div><span id="ri" style="font-size:10px;background:#3b82f6;color:#fff;padding:5px 12px;border-radius:20px;font-weight:800"></span></div></div><div class="layout"><div class="overlay" id="ov" onclick="closeMenu()"></div><div class="sidebar" id="sb">
+<button onclick="tab('home');closeMenu()" id="th" class="active">1. Home</button>
+<button onclick="tab('lectures');closeMenu()" id="tl">2. Lectures</button>
+<button onclick="tab('modules');closeMenu()" id="tm">3. Modules</button>
+<button onclick="tab('attendance');closeMenu()" id="ta">4. Attendance (Admin/Lecturer Only)</button>
+<button onclick="tab('timetable');closeMenu()" id="tt">5. Timetable</button>
+<button onclick="tab('assignments');closeMenu()" id="tas">6. Assignments</button>
+<button onclick="tab('tutorials');closeMenu()" id="ttu">7. Tutorials</button>
+<button onclick="tab('tuition');closeMenu()" id="t-tuition-btn" style="display:none;background:#fef3c7;border-left-color:#f59e0b">8. 💰 Tuition</button>
+<button onclick="tab('exams');closeMenu()" id="te">9. 📝 EXAM</button>
+<button onclick="tab('bursar');closeMenu()" id="tbu" style="display:none;background:#f0fdf4;border-left-color:#16a34a">10. 🏦 Bursar</button>
+<button onclick="tab('students');closeMenu()" id="ts">11. Students/Lecturers/Bursars</button>
+<button onclick="tab('banned');closeMenu()" id="tb">12. Banned</button>
+<button onclick="tab('settings');closeMenu()" id="tset">13. Settings (BANK)</button>
+<button onclick="tab('moris');closeMenu()" id="tmoris" style="display:none;background:#eef2ff;border-left-color:#6366f1">14. 🎓 Tr. Moris AI</button>
+<button onclick="doLogout()" style="background:#fee2e2;border-left-color:#ef4444;color:#ef4444">Logout</button>
+</div><div class="content">
+
+<div id="t-home" class="card"><h3>1. Home</h3><div id="adminHomeControls" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><select id="filterGroup" onchange="loadHome()" style="padding:8px;border-radius:8px;border:1px solid #cbd5e1"><option value="">All Groups</option></select><button class="btn btn-blue" onclick="toggleFull()">Full View</button><button class="btn btn-green" onclick="markAllToday()">✅ Mark All Present (Today's Lectures)</button></div><table id="adminTable"><thead><tr><th>Reg</th><th>Name</th><th>Role</th><th>Group</th><th>Tuition %</th><th>This Week (Mon-Sun)</th><th>Semester</th></tr></thead><tbody id="ht"></tbody></table><div id="fullBox" style="display:none;margin-top:12px"></div><div id="stuHome" style="display:none"><div id="myGroupInfo"></div></div></div>
+
+<div id="t-tuition" class="card" style="display:none"><h3>8. 💰 Tuition</h3><div id="myFeeBox" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><div style="flex:1;min-width:110px;background:#f0f9ff;border:2px solid #3b82f6;border-radius:12px;padding:10px;text-align:center"><div style="font-size:11px;font-weight:800">Total Tuition</div><div id="myFee" style="font-size:20px;font-weight:900;color:#3b82f6">-</div></div><div id="myPaidBox" style="display:none;flex:1;min-width:110px;background:#f0fdf4;border:2px solid #16a34a;border-radius:12px;padding:10px;text-align:center"><div style="font-size:11px;font-weight:800">Amount Paid</div><div id="myPaid" style="font-size:20px;font-weight:900;color:#16a34a">-</div></div><div id="myBalBox" style="display:none;flex:1;min-width:110px;background:#fef2f2;border:2px solid #ef4444;border-radius:12px;padding:10px;text-align:center"><div style="font-size:11px;font-weight:800">Balance</div><div id="myBal" style="font-size:20px;font-weight:900;color:#ef4444">-</div></div><div id="myPrevBox" style="display:none;flex:1;min-width:110px;background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;padding:10px;text-align:center"><div style="font-size:11px;font-weight:800">Previous Balance</div><div id="myPrev" style="font-size:16px;font-weight:900;color:#b45309">-</div></div></div><div id="myFeeNote" style="display:none;background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;padding:10px;margin-bottom:10px;font-weight:700;font-size:13px">Enter the code from the Bursar or Admin below to see your amount paid, balance and tuition percentage.</div><div id="myPctBox" style="display:none;background:#f0f9ff;padding:12px;border-radius:10px;border:2px solid #3b82f6;margin-bottom:10px"><h4>Current: <span id="myTuitionPct" style="background:#10b981;color:white;padding:5px 12px;border-radius:20px">0%</span> <span id="myTuitionLock"></span></h4></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div style="flex:1;min-width:160px;background:#fef3c7;padding:12px;border-radius:12px;border:2px solid #f59e0b"><h4>📱 MTN</h4><p style="font-weight:900" id="setMtnDisplay">Loading...</p></div><div style="flex:1;min-width:160px;background:#fee2e2;padding:12px;border-radius:12px;border:2px solid #ef4444"><h4>📱 Airtel</h4><p style="font-weight:900" id="setAirtelDisplay">Loading...</p></div><div style="flex:1;min-width:220px;background:#f0fdf4;padding:12px;border-radius:12px;border:2px solid #16a34a"><h4>🏦 BANK</h4><p id="setBankNameDisplay">Loading...</p><p id="setBankAccDisplay" style="font-weight:900">Account: Loading...</p><p id="setBankBranchDisplay">Branch: Loading...</p><p id="setBankAccNameDisplay">Name: Loading...</p></div></div><div style="background:#fff;padding:12px;border-radius:12px;border:2px dashed #3b82f6"><h4>Claim Payment</h4><select id="payMethod" style="width:100%;padding:11px;margin-bottom:8px;border-radius:8px;border:1px solid #cbd5e1"><option value="">Select Method</option><option>MTN Mobile Money</option><option>Airtel Money</option><option>Centenary Bank</option><option>Stanbic Bank</option><option>Bank Transfer</option></select><input id="payPhone" placeholder="Phone / Bank Ref" style="width:100%;padding:11px;margin-bottom:8px;border-radius:8px;border:1px solid #cbd5e1"><input id="payAmount" placeholder="Amount" style="width:100%;padding:11px;margin-bottom:8px;border-radius:8px;border:1px solid #cbd5e1"><button class="btn btn-green" onclick="studentPaidAlert()" style="width:100%;padding:13px">✅ I HAVE PAID</button><p id="payStatus"></p></div><div style="background:#fef2f2;padding:12px;border-radius:12px;border:1px solid #ef4444;margin-top:12px"><h4>🔑 Enter Code From Bursar</h4><input id="tuitionCodeInput" placeholder="MCLASS-100-2024" style="width:100%;padding:11px;margin-bottom:8px;border-radius:8px;border:1px solid #cbd5e1"><button class="btn btn-blue" onclick="applyTuitionCode()" style="width:100%">Unlock %</button></div></div>
+
+<div id="t-exams" class="card" style="display:none"><h3>EXAM</h3>
+<div id="examAdminBox" style="display:none;background:#fef2f2;padding:14px;border-radius:12px;border:2px solid #ef4444;margin-bottom:14px"><input id="examTitle" placeholder="Exam Title e.g Final Semester" style="width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #cbd5e1"><input id="examModule" placeholder="Module" style="width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #cbd5e1"><select id="examGroup" style="width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #cbd5e1"><option value="">All Groups</option></select><label style="font-size:11px;font-weight:800">Exam starts (students see it from this time)</label><input id="examStart" type="datetime-local" style="width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #cbd5e1"><label style="font-size:11px;font-weight:800">Exam ends (it disappears after this time)</label><input id="examEnd" type="datetime-local" style="width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #cbd5e1"><div class="file-box"><input type="file" id="examFile"></div><button class="btn btn-red" onclick="addExam()" style="width:100%;padding:13px">📤 Upload Exam PDF</button><p id="examUpStatus"></p></div>
+<div id="examLockMsg"></div><div id="examList" style="margin-bottom:16px"></div>
+<div id="studentExamUploadBox" style="display:none;background:#f0f9ff;padding:14px;border-radius:12px;border:2px solid #3b82f6;margin-bottom:14px"><select id="examSelectExam" style="width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #cbd5e1"><option value="">Select Exam You Are Answering</option></select><div class="file-box"><input type="file" id="examAnsFile"><div id="examAnsName" style="font-size:12px;margin-top:6px"></div></div><button class="btn btn-green" onclick="uploadExamAns()" style="width:100%;padding:13px">📤 Submit My Exam Answer</button><div id="examAnsStatus" style="margin-top:8px"></div></div>
+<div id="lecturerExamAnswersBox" style="display:none;background:#fef3c7;padding:14px;border-radius:12px;border:2px solid #f59e0b"><select id="examAnsGroupFilter" onchange="loadExamAnswers()" style="width:100%;padding:9px;margin:6px 0;border-radius:6px;border:1px solid #cbd5e1"><option value="">All Groups</option></select><table><thead><tr><th>Reg</th><th>Name</th><th>Group</th><th>Exam Title</th><th>File</th><th>Delete</th><th>Marks</th></tr></thead><tbody id="examAnsTable"></tbody></table></div>
+
+<div id="lecturerExamMarksBox" style="display:none;background:#f0fdf4;padding:14px;border-radius:12px;border:2px solid #16a34a;margin-top:14px">
+<div style="background:#fff;padding:10px;border-radius:10px;border:1px solid #16a34a;margin-bottom:10px">
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<input id="examMarkReg" placeholder="Reg No e.g GU/BIT/..." style="flex:1;min-width:130px;padding:9px;border-radius:6px;border:1px solid #cbd5e1">
+<input id="examMarkName" placeholder="Student Name" style="flex:1;min-width:130px;padding:9px;border-radius:6px;border:1px solid #cbd5e1">
+<input id="examMarkExam" type="text" list="examMarkTitleSuggestions" placeholder="Type Exam or Assignment Title" autocomplete="off" style="flex:1;min-width:170px;padding:9px;border-radius:6px;border:1px solid #cbd5e1"><datalist id="examMarkTitleSuggestions"></datalist>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+<input id="examMarkModule" placeholder="Module" style="flex:1;min-width:90px;padding:9px;border-radius:6px;border:1px solid #cbd5e1">
+<input id="examMarkMarks" type="number" placeholder="Marks e.g 85" style="flex:1;min-width:70px;padding:9px;border-radius:6px;border:1px solid #cbd5e1">
+<input id="examMarkTotal" type="number" placeholder="Total 100" value="100" style="flex:1;min-width:70px;padding:9px;border-radius:6px;border:1px solid #cbd5e1">
+<input id="examMarkGrade" placeholder="Grade e.g A" style="flex:1;min-width:70px;padding:9px;border-radius:6px;border:1px solid #cbd5e1">
+<select id="examMarkGroup" style="flex:1;min-width:110px;padding:9px;border-radius:6px;border:1px solid #cbd5e1"><option value="">Group</option></select>
+</div>
+<input id="examMarkRemarks" placeholder="Remarks e.g Excellent work" style="width:100%;padding:9px;margin:6px 0;border-radius:6px;border:1px solid #cbd5e1">
+<button class="btn btn-green" onclick="addExamMarks()" style="width:100%;padding:12px">💾 SAVE EXAM MARKS - Lecturer/Admin Only</button>
+<p id="examMarkStatus" style="font-size:11px;font-weight:800;margin-top:6px"></p>
+</div>
+<div style="margin-top:12px">
+<select id="examMarksGroupFilter" onchange="loadExamMarksTable()" style="width:100%;padding:9px;border-radius:6px;border:1px solid #cbd5e1"><option value="">All Groups - Filter Exam Marks</option></select>
+<table><thead><tr><th>Reg</th><th>Name</th><th>Exam</th><th>Module</th><th>Marks</th><th>Grade</th><th>Group</th><th>Delete</th></tr></thead><tbody id="examMarksTable"></tbody></table>
+</div>
+</div>
+
+</div>
+
+<div id="t-bursar" class="card" style="display:none"><h3>10. 🏦 Bursar</h3><p style="font-size:11px;background:#fef3c7;padding:8px;border-radius:8px">Check Bank <span id="bursarBankDisplay">Loading...</span></p><table><thead><tr><th>Reg</th><th>Name</th><th>Method</th><th>Ref</th><th>Amount</th><th>Select</th></tr></thead><tbody id="bursarPayTable"></tbody></table><div style="margin-top:12px;background:#f0f9ff;padding:12px;border-radius:12px"><input id="bursarReg" placeholder="Student Reg" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="bursarCode" placeholder="Code" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="bursarPct" type="number" min="0" max="100" step="1" placeholder="Percentage paid (0 - 100)" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><button class="btn btn-green" onclick="bursarSendCode()" style="width:100%;padding:12px">📧 Send Code</button><p id="bursarStatus"></p></div><div id="feeBox" style="margin-top:14px;background:#f0fdf4;padding:12px;border-radius:12px;border:2px solid #16a34a"><h4>💵 Student Fees &amp; Balances</h4><div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><select id="feeGroupFilter" onchange="loadFees()" style="flex:1;min-width:140px;padding:9px;border-radius:6px;border:1px solid #cbd5e1"><option value="">All Groups</option></select><select id="feeOwing" onchange="loadFees()" style="flex:1;min-width:140px;padding:9px;border-radius:6px;border:1px solid #cbd5e1"><option value="">All students</option><option value="owing">Owing only (incl. previous)</option></select></div><table><thead><tr><th>Reg</th><th>Name</th><th>Group</th><th>Fee</th><th>Paid</th><th>% Paid</th><th>Balance</th><th>Previous</th><th>Select</th></tr></thead><tbody id="feeTable"></tbody></table><div style="margin-top:10px;background:#fff;padding:10px;border-radius:10px;border:1px solid #16a34a"><input id="feeReg" placeholder="Student Reg (select from table)" readonly style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><label style="font-size:11px;font-weight:700">Total fee (admin only)</label><input id="feeTotal" type="number" min="0" placeholder="Total fee" oninput="showBalance()" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><label style="font-size:11px;font-weight:700">Amount paid so far</label><input id="feePaid" type="number" min="0" placeholder="Amount paid" oninput="showBalance()" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><label style="font-size:11px;font-weight:700">Previous balance (set 0 when cleared)</label><input id="feePrev" type="number" min="0" placeholder="Previous balance" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><p id="feeBalanceShow" style="font-weight:900;margin:4px 0"></p><button class="btn btn-green" onclick="saveFees()" style="width:100%;padding:11px">💾 Save Fees</button><p id="feeStatus" style="font-size:11px;font-weight:800;margin-top:6px"></p></div></div></div>
+
+<div id="t-lectures" class="card" style="display:none"><h3>2. Lectures</h3><div id="lectAdmin" style="background:#fef2f2;padding:12px;border-radius:10px;border:1px solid #ef4444;margin-bottom:10px"><input id="lt" placeholder="Title" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="lm" placeholder="Module" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="ll" placeholder="Meet Link" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><select id="lg" style="width:100%;padding:9px;border-radius:6px;border:1px solid #cbd5e1"><option value="">All Groups</option></select><div class="file-box"><input type="file" id="lf"></div><button class="btn btn-blue" onclick="addL()" style="width:100%">Add Lecture</button></div><div id="llist"></div></div>
+<div id="t-modules" class="card" style="display:none"><h3>3. Modules</h3><div id="modAdmin" style="background:#f0fdf4;padding:12px;border-radius:10px;margin-bottom:10px;border:1px solid #16a34a"><input id="mc" placeholder="Code" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="mn" placeholder="Name" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="mle" placeholder="Lecturer" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><select id="mg" style="width:100%;padding:9px;border-radius:6px;border:1px solid #cbd5e1"><option value="">All Groups</option></select><button class="btn btn-green" onclick="addM()" style="width:100%">Add Module</button></div><div id="mlist"></div><div id="modFileBox" style="display:none;margin-top:14px;background:#f0fdf4;padding:12px;border-radius:12px;border:2px solid #16a34a"><h4 id="modFileTitle"></h4><input id="mft" placeholder="File Title" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><select id="mfg" style="width:100%;padding:9px;border-radius:6px;border:1px solid #cbd5e1"><option value="">All Groups</option></select><div class="file-box"><input type="file" id="mf"></div><button class="btn btn-green" onclick="uploadModFile()" style="width:100%">Upload File</button><div id="modFilesList" style="margin-top:10px"></div></div></div>
+<div id="t-attendance" class="card" style="display:none"><h3>4. Attendance - ADMIN / LECTURER ONLY</h3><div id="semesterBox" style="display:none;background:#fef3c7;padding:12px;border-radius:12px;border:2px solid #f59e0b;margin-bottom:12px"><h4>📅 Semester Dates (Admin Only)</h4><p style="font-size:11px;margin:4px 0">Starting a new semester creates a new date range for attendance calculations. Only lectures dated within the new range count toward the current semester percentage. Previous attendance and lecture records are preserved; nothing is deleted.</p><label style="font-size:11px;font-weight:700">Semester Start</label><input id="semStart" type="date" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><label style="font-size:11px;font-weight:700">Semester End</label><input id="semEnd" type="date" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><button class="btn btn-green" onclick="saveSemester()" style="width:100%;padding:11px">💾 Save Semester Dates</button><button class="btn btn-red" onclick="resetAllTuition()" style="width:100%;padding:11px;margin-top:8px">⚠️ Reset All Students Tuition to 0%</button><p id="semStatus" style="font-size:11px;font-weight:800;margin-top:6px"></p></div><div id="attList"></div></div>
+<div id="t-timetable" class="card" style="display:none"><h3>5. Timetable</h3><div id="timeAdmin" style="background:#f5f3ff;padding:12px;border-radius:10px;margin-bottom:10px;border:1px solid #8b5cf6"><input id="td" placeholder="Day" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="ti" placeholder="Time" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="tmod" placeholder="Module" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="tr" placeholder="Room" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><select id="ttg" style="width:100%;padding:9px;border-radius:6px;border:1px solid #cbd5e1"><option value="">All Groups</option></select><button class="btn btn-blue" onclick="addT()" style="width:100%">Add Timetable</button></div><div id="tlist"></div></div>
+<div id="t-assignments" class="card" style="display:none"><h3>6. Assignments</h3><div id="assAdmin" style="background:#f0fdfd;padding:12px;border-radius:10px;margin-bottom:10px;border:1px solid #06b6d4"><input id="at" placeholder="Title" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="ad" placeholder="Description" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="am" placeholder="Module" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="ade" type="date" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><select id="ag" style="width:100%;padding:9px;border-radius:6px;border:1px solid #cbd5e1"><option value="">All Groups</option></select><div class="file-box"><input type="file" id="af"></div><button class="btn btn-blue" onclick="addA()" style="width:100%">Add Assignment</button></div><div id="alist"></div><div style="margin:14px 0;background:#f0fdf4;padding:12px;border-radius:12px;border:1px solid #16a34a"><h4>MY MARKS (Assignments + Exams) - PRIVATE</h4><table><thead><tr><th>Student</th><th>Assignment/Exam</th><th>Module</th><th>Marks</th></tr></thead><tbody id="myMarksTable"></tbody></table></div><div id="studentUploadBox"><h4>Submit Assignment Answer</h4><select id="aas" style="width:100%;padding:9px;border-radius:6px;border:1px solid #cbd5e1"></select><div class="file-box"><input type="file" id="aaf"><div id="afn"></div><div id="warn"></div></div><button class="btn btn-green" onclick="uploadAns()" style="width:100%;padding:11px">Upload Answer</button></div><div id="lecturerAnswersBox"><h4>Student Assignment Answers - Lecturer/Admin Only</h4><button class="btn btn-red" onclick="autoCleanMorish()">AUTO DELETE WRONG FILES</button><select id="ansGroupFilter" onchange="loadAll()" style="width:100%;padding:9px;margin:6px 0;border-radius:6px;border:1px solid #cbd5e1"><option value="">All Groups</option></select><table><thead><tr><th>Student</th><th>Group</th><th>File</th><th>Actions</th><th>Marks</th></tr></thead><tbody id="ansT"></tbody></table></div></div>
+<div id="t-tutorials" class="card" style="display:none"><h3>7. Tutorials</h3><div id="tutAdmin" style="background:#fdf2f8;padding:12px;border-radius:10px;margin-bottom:10px;border:1px solid #ec4899"><input id="tut" placeholder="Title" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="tum" placeholder="Module" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="tul" placeholder="Meet Link" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><select id="tug" style="width:100%;padding:9px;border-radius:6px;border:1px solid #cbd5e1"><option value="">All Groups</option></select><div class="file-box"><input type="file" id="tuf"></div><button class="btn btn-blue" onclick="addTut()" style="width:100%">Add Tutorial</button></div><div id="tutList"></div></div>
+
+<div id="t-students" class="card" style="display:none"><h3>11. ADMIN ONLY</h3><div style="background:#fef3c7;padding:12px;border-radius:12px;border:2px solid #f59e0b;margin-bottom:12px"><h4>👨‍🏫 Register LECTURER</h4><input id="ln" placeholder="Full Name" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="lr2" placeholder="Staff ID" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="lc" placeholder="Course" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="lgroups" placeholder="Groups" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="lp2" placeholder="Password" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="le" placeholder="Email" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><button class="btn btn-yellow" onclick="addLecturer()" style="width:100%;padding:11px" id="lecBtn">Register Lecturer</button><p id="lecStatus"></p></div><div style="background:#f0fdfd;padding:12px;border-radius:12px;border:2px solid #10b981;margin-bottom:12px"><h4>🏦 Register BURSAR</h4><input id="bn" placeholder="Full Name" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="br2" placeholder="Staff ID" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="bp" placeholder="Password" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="be" placeholder="Email" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><button class="btn btn-green" onclick="addBursar()" style="width:100%;padding:11px" id="burBtn">Register Bursar</button><p id="burStatus"></p></div><div style="background:#f0f9ff;padding:12px;border-radius:12px;border:1px solid #3b82f6;margin-bottom:12px"><h4>👨‍🎓 Register Student</h4><input id="sn" placeholder="Full Name" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="sr" placeholder="Reg No" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="sc" placeholder="Course" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><select id="sg" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><option value="">No Group</option></select><input id="sp" placeholder="Password" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="se" placeholder="Email" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="sco" placeholder="Contact" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="sfee" type="number" min="0" placeholder="Tuition Amount (total fee)" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><button class="btn btn-green" onclick="addSAndEmail()" style="width:100%;padding:11px" id="stuBtn">Register Student</button><p id="stuStatus"></p></div><div style="background:#f0fdf4;padding:12px;border-radius:12px;border:1px solid #16a34a;margin-bottom:12px"><h4>Create Group</h4><div style="display:flex;gap:6px"><input id="newGroupInput" placeholder="GU-GBE-2026-001-DAY" style="flex:1;padding:11px;border-radius:8px;border:1px solid #cbd5e1"><button class="btn btn-green" onclick="createNewGroup()">+ Create</button></div><div id="allGroupsList" style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"></div></div><div style="background:#f0fdfd;padding:12px;border-radius:12px;border:1px solid #ef4444;margin-bottom:10px"><h4>Add Marks (Old)</h4><input id="mr" placeholder="Reg No" style="width:100%;padding:9px;margin:3px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="mrn" placeholder="Student Name" style="width:100%;padding:9px;margin:3px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="mat" placeholder="Assignment/Exam Title" style="width:100%;padding:9px;margin:3px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="mmd" placeholder="Module" style="width:100%;padding:9px;margin:3px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="mmo" type="number" placeholder="Marks" style="width:100%;padding:9px;margin:3px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="mtm" type="number" placeholder="Total 100" style="width:100%;padding:9px;margin:3px 0;border-radius:6px;border:1px solid #cbd5e1"><select id="mgr" style="width:100%;padding:9px;margin:3px 0;border-radius:6px;border:1px solid #cbd5e1"><option value="">Group</option></select><input id="mgrade" placeholder="Grade" style="width:100%;padding:9px;margin:3px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="mrm" placeholder="Remarks" style="width:100%;padding:9px;margin:3px 0;border-radius:6px;border:1px solid #cbd5e1"><button class="btn btn-blue" onclick="addMarks()" style="width:100%;padding:11px">Save Marks</button></div><div id="sl"></div></div>
+
+<div id="t-banned" class="card" style="display:none"><h3>12. Banned</h3><input id="br" placeholder="Reg No" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="bre" placeholder="Reason" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><button class="btn btn-red" onclick="addBan()" style="width:100%;padding:11px">Ban</button><div id="bList" style="margin-top:10px"></div></div>
+
+<div id="t-settings" class="card" style="display:none"><h3 id="settingsTitle">13. Settings - ADMIN BANK</h3><div id="adminSettingsOnly"><div style="background:#fef3c7;padding:12px;border-radius:12px;border:2px solid #f59e0b;margin-bottom:12px"><h4>📧 Emails</h4><input id="adminEmailSet" placeholder="Admin Email" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="bursarEmailSet" placeholder="Bursar Email" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"></div><div style="background:#f0fdf4;padding:12px;border-radius:12px;border:2px solid #16a34a;margin-bottom:12px"><h4>🏦 BANK</h4><input id="bankNameSet" placeholder="Bank Name" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="bankAccountSet" placeholder="Account Number" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="bankBranchSet" placeholder="Branch" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="bankAccountNameSet" placeholder="Account Name" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"></div><div style="background:#f0f9ff;padding:12px;border-radius:12px;border:2px solid #3b82f6;margin-bottom:12px"><h4>📱 Mobile Money</h4><input id="mtnNumberSet" placeholder="MTN Number" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="airtelNumberSet" placeholder="Airtel Number" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"></div><button class="btn btn-green" onclick="saveAdminSettings()" style="width:100%;padding:14px">💾 SAVE TO SUPABASE</button><p id="adminSetStatus"></p><hr style="margin:18px 0"></div><h4>Change Password</h4><input id="oldP" type="password" placeholder="Current" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="newP" type="password" placeholder="New" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="confP" type="password" placeholder="Confirm" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><button class="btn btn-blue" onclick="changePass()" style="width:100%">Change</button></div>
+
+<div id="t-moris" class="card" style="display:none;padding:0"><iframe id="morisFrame" title="Tr. Moris AI" allow="microphone; autoplay; fullscreen" style="width:100%;height:calc(100vh - 100px);min-height:520px;border:0;display:block;border-radius:14px"></iframe></div>
+<div id="t-logout" class="card" style="display:none"><button class="btn btn-red" style="width:100%;padding:14px" onclick="doLogout()">LOGOUT</button></div>
+
+</div></div></div>
+<script>
+const SUPA_URL="https://qkjkerajyxgasuntmzoo.supabase.co";const SUPA_KEY="sb_publishable_JiR06BUUTX9eQPlTqcqIjg_EFUL2Ise";const MEMSTORE=(function(){let m={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=v},removeItem:function(k){delete m[k]}}})();let sup=supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{storage:MEMSTORE,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});try{[localStorage,sessionStorage].forEach(function(st){Object.keys(st).filter(function(k){return k.indexOf('sb-')===0||k==='c'||k==='dev_tk'||k.indexOf('mclass_')===0}).forEach(function(k){st.removeItem(k)})})}catch(e){}let cur=null,selectedModuleId=null,allGroupsCache=[],systemSettings={};
+const EMAILJS_SERVICE="service_q7m3dam";const TEMPLATE_REG="template_274e2v9";const TEMPLATE_TUITION="template_lzfcgbq";const EMAILJS_PUBLIC="5YzsTEKC10WKRumHR";emailjs.init(EMAILJS_PUBLIC);
+function toggleMenu(){document.getElementById('sb').classList.toggle('open');document.getElementById('ov').classList.toggle('show')}
+function loadMoris(){let f=document.getElementById('morisFrame');if(!f)return;if(!f.getAttribute('src')){f.onload=function(){try{let i=f.contentDocument.getElementById('student');if(i&&!i.value&&cur)i.value=cur.name||''}catch(e){}};f.setAttribute('src','moris.html?u='+encodeURIComponent(cur&&cur.reg_no||''))}}
+function pauseMoris(){try{let f=document.getElementById('morisFrame');if(!f||!f.contentDocument)return;let b=f.contentDocument.getElementById('pauseBtn');if(b&&b.textContent.indexOf('⏸')===0)b.click()}catch(e){}}
+function closeMenu(){document.getElementById('sb').classList.remove('open');document.getElementById('ov').classList.remove('show')}
+async function sendEmailJS(t,p,el){try{if(el)el.innerText="📧 Sending...";await emailjs.send(EMAILJS_SERVICE,t,p);if(el)el.innerText="✅ Sent";return{ok:true}}catch(e){if(el)el.innerText="❌ "+(e.text||e.message);return{ok:false}}}
+async function loadSystemSettings(){try{let {data}=await sup.from('system_settings').select('*').limit(1);if(data&&data.length)systemSettings=data[0];else systemSettings={admin_email:'admin@mclass.com',bursar_email:'bursar@mclass.com',bank_name:'Centenary Bank',bank_account:'3100XXXXXX',bank_branch:'Gulu Branch',bank_acc_name:'GULU UNIVERSITY MCLASS',mtn_number:'0772 123456',airtel_number:'0752 123456'};document.getElementById('adminEmailSet').value=systemSettings.admin_email||'';document.getElementById('bursarEmailSet').value=systemSettings.bursar_email||'';document.getElementById('bankNameSet').value=systemSettings.bank_name||'';document.getElementById('bankAccountSet').value=systemSettings.bank_account||'';document.getElementById('bankBranchSet').value=systemSettings.bank_branch||'';document.getElementById('bankAccountNameSet').value=systemSettings.bank_acc_name||'';document.getElementById('mtnNumberSet').value=systemSettings.mtn_number||'';document.getElementById('airtelNumberSet').value=systemSettings.airtel_number||'';updateSettingsDisplay()}catch(e){systemSettings={admin_email:'admin@mclass.com',bursar_email:'bursar@mclass.com',bank_name:'Centenary Bank',bank_account:'3100XXXXXX',bank_branch:'Gulu Branch',bank_acc_name:'GULU UNIVERSITY MCLASS',mtn_number:'0772 123456',airtel_number:'0752 123456'};updateSettingsDisplay()}}
+async function saveAdminSettings(){if(!cur||cur.role!=='admin')return alert('Only admin');let payload={admin_email:document.getElementById('adminEmailSet').value,bursar_email:document.getElementById('bursarEmailSet').value,bank_name:document.getElementById('bankNameSet').value,bank_account:document.getElementById('bankAccountSet').value,bank_branch:document.getElementById('bankBranchSet').value,bank_acc_name:document.getElementById('bankAccountNameSet').value,mtn_number:document.getElementById('mtnNumberSet').value,airtel_number:document.getElementById('airtelNumberSet').value,updated_at:new Date().toISOString()};try{let {data:ex}=await sup.from('system_settings').select('id').limit(1);let rs;if(ex&&ex.length)rs=await sup.from('system_settings').update(payload).eq('id',ex[0].id);else rs=await sup.from('system_settings').insert([payload]);if(rs.error)throw rs.error;systemSettings=payload;document.getElementById('adminSetStatus').innerText='✅ Saved!';updateSettingsDisplay();alert('✅ Saved!')}catch(e){document.getElementById('adminSetStatus').innerText='❌ '+e.message}}
+function updateSettingsDisplay(){let bn=systemSettings.bank_name||'Centenary Bank';let ba=systemSettings.bank_account||'3100XXXXXX';let bb=systemSettings.bank_branch||'Gulu Branch';let ban=systemSettings.bank_acc_name||'GULU UNIVERSITY MCLASS';let mtn=systemSettings.mtn_number||'0772 123456';let air=systemSettings.airtel_number||'0752 123456';let ids={setBankNameDisplay:bn,setBankAccDisplay:'Account: '+ba,setBankBranchDisplay:'Branch: '+bb,setBankAccNameDisplay:'Name: '+ban,setMtnDisplay:mtn,setAirtelDisplay:air,bursarBankDisplay:ba+' - '+bn};for(let k in ids){let el=document.getElementById(k);if(el)el.innerText=ids[k]}}
+async function doLogin(){
+ try{
+  let r=lr.value.trim(),p=lp.value.trim();
+  if(!r||!p){err.innerText="Enter Reg No + Password";return}
+  err.innerText='';
+  let email=regEmail(r);
+  let {data:si,error:se}=await sup.auth.signInWithPassword({email:email,password:authPw(p)});
+  if(se){
+   // first login after the security update: move the old account to the new login
+   let res=await callFn('legacy-login',{reg_no:r,password:p});
+   if(res.ok){let again=await sup.auth.signInWithPassword({email:email,password:authPw(p)});si=again.data;se=again.error}
+  }
+  if(se||!si||!si.user){err.innerText='Wrong Reg No or password';return}
+  let {data:me,error:me_e}=await sup.from('users').select('*').eq('auth_id',si.user.id).limit(1);
+  if(me_e||!me||!me.length){await sup.auth.signOut();err.innerText='Account not set up. Contact admin.';return}
+  let f=me[0];
+  let {data:b}=await sup.from('banned').select('reason').eq('reg_no',f.reg_no).limit(1);
+  if(b&&b.length){await sup.auth.signOut();err.innerText='Banned: '+(b[0].reason||'');return}
+  let tk=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+  let {error:ue}=await sup.from('users').update({session_token:tk}).eq('id',f.id);
+  if(ue){await sup.auth.signOut();err.innerText='Login setup failed: '+ue.message;return}
+  sessionStorage.setItem('dev_tk',tk);beat();f.session_token=tk;cur=f;init();
+ }catch(e){err.innerText=e.message}
+}
+function getMyGroups(){if(!cur||!cur.course_group)return[];return cur.course_group.split(',').map(s=>s.trim()).filter(Boolean)}
+function isMyGroup(g){if(!g)return false;return getMyGroups().includes(g)}
+function canManageGroup(g){if(cur.role==='admin')return true;if(cur.role==='lecturer'){if(!g)return false;return isMyGroup(g)}return false}
+function filterForView(items){if(!items)return[];if(cur.role==='admin')return items;if(cur.role==='lecturer'){let my=getMyGroups();return items.filter(it=>{if(!it.course_group)return true;return my.includes(it.course_group)})}if(cur.role==='student'){return items.filter(it=>{if(!it.course_group)return true;return it.course_group===cur.course_group})}return items}
+async function init(){if(!cur)return;startSessionWatch();startHeartbeat();login.style.display='none';app.style.display='block';ui.innerText=cur.reg_no;ri.innerText=(cur.role||'').toUpperCase();let isStudent=cur.role==='student',isLect=cur.role==='lecturer',isBursar=cur.role==='bursar',isAdmin=cur.role==='admin';document.getElementById('ta').style.display=isStudent?'none':'block';document.getElementById('t-tuition-btn').style.display=isStudent?'block':'none';document.getElementById('tbu').style.display=isBursar||isAdmin?'block':'none';document.getElementById('ts').style.display=isAdmin?'block':'none';document.getElementById('tb').style.display=isAdmin?'block':'none';document.getElementById('tmoris').style.display=(isStudent||isLect||isAdmin)?'block':'none';document.getElementById('tset').style.display='block';if(!isAdmin){document.getElementById('adminSettingsOnly').style.display='none';document.getElementById('settingsTitle').innerText='13. Settings - Change Password';document.getElementById('tset').innerText='13. Settings'}document.getElementById('semesterBox').style.display=isAdmin?'block':'none';document.getElementById('lectAdmin').style.display=isLect||isAdmin?'block':'none';document.getElementById('modAdmin').style.display=isLect||isAdmin?'block':'none';document.getElementById('timeAdmin').style.display=isLect||isAdmin?'block':'none';document.getElementById('assAdmin').style.display=isLect||isAdmin?'block':'none';document.getElementById('tutAdmin').style.display=isLect||isAdmin?'block':'none';document.getElementById('examAdminBox').style.display=isLect||isAdmin?'block':'none';document.getElementById('lecturerAnswersBox').style.display=isLect||isAdmin?'block':'none';document.getElementById('studentUploadBox').style.display=isStudent?'block':'none';document.getElementById('studentExamUploadBox').style.display='none';document.getElementById('lecturerExamAnswersBox').style.display=isLect||isAdmin?'block':'none';document.getElementById('lecturerExamMarksBox').style.display=isLect||isAdmin?'block':'none';if(isStudent){document.getElementById('myTuitionPct').innerText=(cur.tuition_pct||0)+'%';document.getElementById('myTuitionLock').innerText=(cur.tuition_pct||0)>=100?'✅ Can view Exams if 75%':'🔒 Need 100%';}await loadSystemSettings();await loadSemester(true);loadGroups();loadHome();loadAll();loadBursarPays();loadFees();if(cur.role!=='student')loadExams();loadExamAnswers();loadExamMarksTable();startMclassRealtime();}
+function tab(n){if(n==='moris'){if(!cur||['student','lecturer','admin'].indexOf(cur.role)<0)return;loadMoris()}else pauseMoris();if(cur&&cur.role==='student'){softRefreshStudent();if(n==='exams')loadExams()}if(n==='tuition')loadMyFees();if(n==='bursar')loadFees();if(n==='attendance' && cur && cur.role==='student'){alert('Attendance hidden for students');return;}document.querySelectorAll('.content > div').forEach(d=>d.style.display='none');document.getElementById('t-'+n).style.display='block';document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));let m={home:'th',lectures:'tl',modules:'tm',attendance:'ta',timetable:'tt',assignments:'tas',tutorials:'ttu',tuition:'t-tuition-btn',exams:'te',bursar:'tbu',students:'ts',banned:'tb',settings:'tset',moris:'tmoris'};if(m[n])document.getElementById(m[n])?.classList.add('active')}
+// REALTIME: synchronize signed-in browsers after database changes.
+// Supabase Realtime must be enabled for the watched public tables and RLS must
+// allow each signed-in role to receive the events it is permitted to see.
+let mclassRealtimeChannel=null;
+let mclassRealtimeRefreshTimer=null;
+let mclassRealtimePendingTables=new Set();
+let mclassRealtimeBusy=false;
+async function refreshCurrentUser(){
+ if(!cur||!cur.id)return;
+ const {data,error}=await sup.from('users').select('*').eq('id',cur.id).maybeSingle();
+ if(error||!data)return;
+ // Keep the current browser's session token while accepting changed profile,
+ // tuition, group and role fields from the database.
+ const oldToken=cur.session_token;
+ cur=Object.assign({},cur,data,{session_token:oldToken});
+ ui.innerText=cur.reg_no;
+ ri.innerText=(cur.role||'').toUpperCase();
+ const pct=Number(cur.tuition_pct||0);
+ const tuitionLabel=document.getElementById('myTuitionPct');
+ const tuitionLock=document.getElementById('myTuitionLock');
+ if(tuitionLabel)tuitionLabel.innerText=pct+'%';
+ if(tuitionLock)tuitionLock.innerText=pct>=100?'✅ Can view Exams if 75%':'🔒 Need 100%';
+}
+function queueMclassRealtimeRefresh(table){
+ if(table)mclassRealtimePendingTables.add(table);
+ if(mclassRealtimeRefreshTimer)clearTimeout(mclassRealtimeRefreshTimer);
+ mclassRealtimeRefreshTimer=setTimeout(runMclassRealtimeRefresh,180);
+}
+async function runMclassRealtimeRefresh(){
+ mclassRealtimeRefreshTimer=null;
+ if(!cur||mclassRealtimeBusy)return;
+ const changed=new Set(mclassRealtimePendingTables);
+ mclassRealtimePendingTables.clear();
+ if(!changed.size)return;
+ mclassRealtimeBusy=true;
+ try{
+  const jobs=[];
+  const has=t=>changed.has(t);
+  if(has('users')){
+   await refreshCurrentUser();
+   jobs.push(loadGroups(),loadHome(),loadAll(),loadExams());
+   if(cur.role==='student')jobs.push(loadMyFees());
+   if(cur.role==='admin'||cur.role==='bursar')jobs.push(loadFees(),loadBursarPays());
+   if(cur.role==='lecturer'||cur.role==='admin')jobs.push(loadExamAnswers(),loadExamMarksTable());
+  }
+  if(['attendance','attendance_log','lecture_log','student_marks','lectures','modules','assignments','assignment_answers','timetable','tutorials','module_files'].some(has)){
+   jobs.push(loadHome(),loadAll());
+   if(cur.role==='student')jobs.push(loadExams());
+   if(cur.role==='lecturer'||cur.role==='admin')jobs.push(loadExamAnswers(),loadExamMarksTable());
+  }
+  if(has('exams'))jobs.push(loadExams(),loadExamMarksTable());
+  if(has('exam_answers')&&(cur.role==='lecturer'||cur.role==='admin'))jobs.push(loadExamAnswers());
+  if(has('payment_claims')||has('tuition_codes')){
+   if(cur.role==='student')jobs.push(loadMyFees(),loadExams(),loadHome());
+   if(cur.role==='bursar'||cur.role==='admin')jobs.push(loadFees(),loadBursarPays(),loadExams());
+  }
+  if(has('semester_settings'))jobs.push(loadSemester(false),loadHome(),loadExams());
+  if(has('system_settings'))jobs.push(loadSystemSettings());
+  if(has('banned')){
+   const {data:ban}=await sup.from('banned').select('reason').eq('reg_no',cur.reg_no).limit(1);
+   if(ban&&ban.length){stopMclassRealtime();await sup.auth.signOut();alert('Your account has been disabled: '+(ban[0].reason||'Contact the administrator.'));location.reload();return;}
+  }
+  await Promise.allSettled(jobs);
+ }catch(e){console.warn('MCLASS live refresh:',e)}
+ finally{
+  mclassRealtimeBusy=false;
+  if(mclassRealtimePendingTables.size)queueMclassRealtimeRefresh([...mclassRealtimePendingTables][0]);
+ }
+}
+function startMclassRealtime(){
+ if(!cur||mclassRealtimeChannel||cur.role==='student')return;
+ const tables=['users','attendance','attendance_log','lecture_log','student_marks','lectures','modules','assignments','assignment_answers','timetable','tutorials','module_files','exams','exam_answers','payment_claims','tuition_codes','semester_settings','system_settings','banned'];
+ let channel=sup.channel('mclass-live-updates-'+String(cur.id||cur.reg_no));
+ tables.forEach(table=>{channel=channel.on('postgres_changes',{event:'*',schema:'public',table},()=>queueMclassRealtimeRefresh(table))});
+ mclassRealtimeChannel=channel.subscribe(status=>{
+  if(status==='SUBSCRIBED'){
+   console.info('MCLASS live updates connected');
+  }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+   console.warn('MCLASS live updates unavailable:',status,'Enable Realtime for the watched tables in Supabase and verify RLS policies.');
+  }else if(status==='CLOSED'){
+   console.warn('MCLASS live updates channel closed.');
+  }
+ });
+}
+function stopMclassRealtime(){
+ if(mclassRealtimeRefreshTimer)clearTimeout(mclassRealtimeRefreshTimer);
+ mclassRealtimeRefreshTimer=null;
+ mclassRealtimePendingTables.clear();
+ if(mclassRealtimeChannel){sup.removeChannel(mclassRealtimeChannel);mclassRealtimeChannel=null;}
+}
+async function doLogout(){stopMclassRealtime();try{await sup.auth.signOut()}catch(e){}let keep={};try{for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&k.indexOf('moris')===0)keep[k]=localStorage.getItem(k)}}catch(e){}localStorage.clear();sessionStorage.clear();try{for(let k in keep)localStorage.setItem(k,keep[k])}catch(e){}location.reload()}
+async function upFile(inp){let f=inp.files[0];if(!f)return null;let low=f.name.toLowerCase();let ext=low.split('.').pop();if(low.includes('mclass')||low.includes('morish')||low.includes('moris')||['html','htm','js','php'].includes(ext)){alert('BLOCKED: '+f.name);return null}let name=Date.now()+'_'+f.name.replace(/[^a-zA-Z0-9._-]/g,'_');let {error}=await sup.storage.from('mclass-files').upload(name,f);if(error){alert('Upload fail: '+error.message);return null}let {data}=sup.storage.from('mclass-files').getPublicUrl(name);return data.publicUrl}
+if(document.getElementById('examAnsFile')){document.getElementById('examAnsFile').addEventListener('change',e=>{let file=e.target.files[0];if(!file)return;document.getElementById('examAnsName').innerText='Ready: '+file.name;})}
+async function loadGroups(){if(cur&&cur.role==='student')return;try{let users=await fetchAll(()=>sup.from('users').select('course_group').order('id'));let groups=[...new Set((users||[]).map(u=>u.course_group).filter(Boolean).filter(g=>g!=='ALL').flatMap(g=>g.split(',').map(s=>s.trim())) )];allGroupsCache=groups;renderAllGroupSelects(groups);renderGroupsList(groups)}catch(e){}}
+function renderAllGroupSelects(groups){const opts='<option value="">All Groups / No Group</option>'+groups.map(g=>`<option value="${g}">${g}</option>`).join('');const optsNoAll='<option value="">No Group</option>'+groups.map(g=>`<option value="${g}">${g}</option>`).join('');['sg','mgr','lg','mg','mfg','ag','ttg','tug','filterGroup','ansGroupFilter','examGroup','examAnsGroupFilter','examMarkGroup','examMarksGroupFilter','feeGroupFilter'].forEach(id=>{let el=document.getElementById(id);if(!el)return;let isNoAll=['sg','mgr','examMarkGroup'].includes(id);el.innerHTML=isNoAll?optsNoAll:opts})}
+function renderGroupsList(groups){const c=document.getElementById('allGroupsList');if(!c)return;if(groups.length===0){c.innerHTML='<i>No groups</i>';return}c.innerHTML=groups.map(g=>`<span style="display:inline-flex;align-items:center;gap:4px;background:#f0fdf4;border:1px solid #16a34a;padding:4px 8px;border-radius:20px"><span class="group-pill">${g}</span>${cur&&cur.role==='admin'?`<button onclick="deleteGroup('${g}')" style="background:#ef4444;color:#fff;border:none;width:20px;height:20px;border-radius:50%;cursor:pointer">✕</button>`:''}</span>`).join('')}
+async function createNewGroup(){let name=newGroupInput.value.trim();if(!name)return alert('Enter name');if(allGroupsCache.includes(name))return alert('Exists');allGroupsCache.push(name);renderAllGroupSelects(allGroupsCache);renderGroupsList(allGroupsCache);newGroupInput.value='';alert('Created '+name)}
+async function deleteGroup(gName){if(cur.role!=='admin')return alert('Only admin');if(!confirm('DELETE GROUP '+gName+' ?'))return;let {data:users}=await sup.from('users').select('id,course_group');for(let u of users||[]){if(!u.course_group)continue;let parts=u.course_group.split(',').map(s=>s.trim());if(parts.includes(gName)){let newParts=parts.filter(p=>p!==gName);await sup.from('users').update({course_group:newParts.length?newParts.join(','):null}).eq('id',u.id)}}alert('✅ Deleted '+gName);loadGroups();loadAll();loadHome();}
+async function loadHome(){let u=[],a=[],mk=[];if(cur.role==='student'){let r1=await sup.from('attendance_log').select('*').eq('reg_no',cur.reg_no);let r2=await sup.from('student_marks').select('*').eq('reg_no',cur.reg_no);a=r1.data||[];mk=r2.data||[]}else{try{u=await fetchAll(()=>sup.from('users').select(USER_COLS).order('id'))}catch(e){u=[]}}let adminControls=document.getElementById('adminHomeControls');let adminTable=document.getElementById('adminTable');let stuHomeDiv=document.getElementById('stuHome');if(cur.role==='student'){if(adminControls)adminControls.style.display='none';if(adminTable)adminTable.style.display='none';if(document.getElementById('fullBox'))document.getElementById('fullBox').style.display='none';if(stuHomeDiv)stuHomeDiv.style.display='block';await loadSemester(false);let {data:lc}=await sup.from('lecture_log').select('*');let stt=computeStats(cur,lc||[],a);let mks=mk.filter(x=>x.reg_no===cur.reg_no);let avg=mks.length?Math.round(mks.reduce((s,x)=>s+Number(x.marks_obtained),0)/mks.reduce((s,x)=>s+Number(x.total_marks||100),0)*100):0;let pct=stt.wkPct,semPct=stt.semPct;document.getElementById('myGroupInfo').innerHTML=`<div style="background:#f0f9ff;padding:20px;border-radius:16px;border:2px solid #3b82f6;text-align:center"><h2>👋 ${cur.name||cur.reg_no}</h2><p style="margin:10px 0">Group: <b style="background:#16a34a;color:white;padding:6px 14px;border-radius:20px">${cur.course_group||'No Group'}</b> ${cur.fees_unlocked?`<span style="background:#3b82f6;color:white;padding:6px 14px;border-radius:20px">Tuition: ${(cur.tuition_pct||0)}%</span>`:''}</p><div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;justify-content:center"><div style="flex:1;min-width:90px;background:white;padding:18px;border-radius:16px;border:3px solid #3b82f6"><div style="font-size:36px;font-weight:900;color:#3b82f6">${stt.wkAtt}/${stt.wkTot}</div><div style="font-size:11px;font-weight:800">Lectures This Week (Mon-Sun)</div></div><div style="flex:1;min-width:90px;background:white;padding:18px;border-radius:16px;border:3px solid #8b5cf6"><div style="font-size:36px;font-weight:900;color:#8b5cf6">${stt.wkPct}%</div><div style="font-size:11px;font-weight:800">Weekly Attendance %</div></div><div style="flex:1;min-width:90px;background:white;padding:18px;border-radius:16px;border:3px solid #f59e0b"><div style="font-size:36px;font-weight:900;color:#f59e0b">${semPct}%</div><div style="font-size:11px;font-weight:800">Semester: ${stt.semAtt}/${stt.semTot} lectures (Need 75%)</div></div><div style="flex:1;min-width:90px;background:white;padding:18px;border-radius:16px;border:3px solid #10b981"><div style="font-size:36px;font-weight:900;color:#10b981">${avg}%</div><div style="font-size:12px;font-weight:800">Marks Avg</div></div></div></div>`;return;}if(stuHomeDiv)stuHomeDiv.style.display='none';if(adminControls)adminControls.style.display='flex';if(adminTable)adminTable.style.display='table';let statsMap={};try{let srows=await fetchAll(()=>sup.rpc('staff_attendance_stats').order('r_reg'));srows.forEach(r=>{let wa=r.r_wk_att||0,wt=r.r_wk_tot||0,sa=r.r_sem_att||0,st=r.r_sem_tot||0;statsMap[r.r_reg]={wkAtt:wa,wkTot:wt,wkPct:wt?Math.round(wa/wt*100):0,semAtt:sa,semTot:st,semPct:st?Math.round(sa/st*100):0}})}catch(e){}let zeroStat={wkAtt:0,wkTot:0,wkPct:0,semAtt:0,semTot:0,semPct:0};let last7=new Date();last7.setDate(last7.getDate()-6);let last7S=last7.toISOString().slice(0,10);let fg=document.getElementById('filterGroup')?.value||'';let myGroups=getMyGroups();let filteredUsers=u.filter(x=>x.reg_no!=='ADMIN');if(cur.role==='lecturer'){filteredUsers=filteredUsers.filter(x=>{if(x.reg_no===cur.reg_no)return true;if(!x.course_group)return false;return x.course_group.split(',').some(g=>myGroups.includes(g))})}else if(fg){filteredUsers=filteredUsers.filter(x=>{if(!x.course_group)return false;return x.course_group.split(',').includes(fg)||x.course_group===fg})}let html='';filteredUsers.forEach(s=>{let st2=s.role==='student'?(statsMap[s.reg_no]||zeroStat):null;html+=`<tr><td>${s.reg_no}</td><td>${s.name}</td><td>${s.role}</td><td>${s.course_group||''}</td><td style="font-weight:900;color:${(s.tuition_pct||0)>=100?'#10b981':'#ef4444'}">${s.tuition_pct||0}%</td><td>${st2?st2.wkAtt+'/'+st2.wkTot+' ('+st2.wkPct+'%)':'-'}</td><td>${st2?st2.semAtt+'/'+st2.semTot+' ('+st2.semPct+'%)':'-'}</td></tr>`});ht.innerHTML=html;}
+function toggleFull(){let b=fullBox;b.style.display=b.style.display==='none'?'block':'none'}
+async function markAllToday(){
+ if(!confirm("Mark all students present for today's lectures?"))return;
+ let {data,error}=await sup.rpc('mark_all_present_today');
+ if(error)return alert('Failed: '+error.message);
+ alert('Marked '+data+' lecture attendances for today');loadHome();loadAll();
+}
+async function loadAll(){let {data:l}=await sup.from('lectures').select('*').order('created_at',{ascending:false}).limit(300);let lectFiltered=filterForView(l);llist.innerHTML=(lectFiltered||[]).map(x=>`<div class="module-item"><b>${x.title}</b> - ${x.module} <span class="group-pill">${x.course_group||'All'}</span><br>${x.meet_link?`<a href="${fixUrl(x.meet_link)}" target="_blank" onclick="markLectureAttended('${x.id}')">📹 Join</a>`:''} ${x.file_link?`<br><a href="${x.file_link}" target="_blank" onclick="markLectureAttended('${x.id}')">📁 File</a>`:''}${canManageGroup(x.course_group)?`<br><button class="del" onclick="deleteLecture('${x.id}')">🗑️ DELETE</button>`:''}</div>`).join('');let {data:m}=await sup.from('modules').select('*').order('created_at',{ascending:false});let modFiltered=filterForView(m);mlist.innerHTML=(modFiltered||[]).map(x=>`<div class="module-item" onclick="openModule('${x.id}','${x.name.replace(/'/g,'')}')"><b>${x.code}</b> - ${x.name} <span class="group-pill">${x.course_group||'All'}</span>${canManageGroup(x.course_group)?`<br><button class="del" onclick="event.stopPropagation();deleteModule('${x.id}')">🗑️ DELETE</button>`:''}</div>`).join('');let {data:as}=await sup.from('assignments').select('*').order('created_at',{ascending:false});let assFiltered=filterForView(as);alist.innerHTML=(assFiltered||[]).map(x=>`<div class="module-item"><b>${x.title}</b> - ${x.module} <span class="group-pill">${x.course_group||'All'}</span><br>${x.file_link?`<a href="${x.file_link}" target="_blank">📁 File</a>`:''}${canManageGroup(x.course_group)?`<br><button class="del" onclick="deleteAssignment('${x.id}')">🗑️ DELETE</button>`:''}</div>`).join('');aas.innerHTML=(assFiltered||[]).map(x=>`<option value="${x.id}">${x.title} - ${x.course_group||'All'}</option>`).join('');try{let mq2=sup.from('student_marks').select('*').order('created_at',{ascending:false}).limit(500);if(cur.role==='student')mq2=mq2.eq('reg_no',cur.reg_no);let {data:mks}=await mq2;let myMks=[];if(cur.role==='admin'){myMks=mks||[]}else if(cur.role==='lecturer'){let my=getMyGroups();myMks=(mks||[]).filter(x=>{if(!x.course_group)return true;return my.includes(x.course_group)})}else{myMks=(mks||[]).filter(x=>x.reg_no===cur.reg_no)}document.getElementById('myMarksTable').innerHTML=myMks.map(x=>`<tr><td>${x.student_name||x.reg_no}</td><td>${x.assignment_title}</td><td>${x.module||''}</td><td style="font-weight:900;color:#10b981">${x.marks_obtained}/${x.total_marks||100} ${x.grade||''}</td></tr>`).join('')||'<tr><td colspan=4>No marks</td></tr>'}catch(e){}let {data:ans}=cur.role==='student'?{data:[]}:await sup.from('assignment_answers').select('*').order('created_at',{ascending:false}).limit(500);let ansFiltered=ans||[];if(cur.role==='lecturer'){let my=getMyGroups();ansFiltered=ansFiltered.filter(x=>{if(!x.course_group)return true;return my.includes(x.course_group)})}else if(cur.role==='student'){ansFiltered=[]}ansT.innerHTML=(ansFiltered||[]).map(x=>`<tr><td><b>${x.reg_no}</b></td><td>${x.course_group||''}</td><td><a href="${x.answer_link}" target="_blank">File</a></td><td><button class="del" onclick="delAns('${x.id}')">DELETE</button></td><td><button onclick="quickAddMarks('${x.reg_no}','${(x.name||'').replace(/'/g,'\\x27')}','${x.course_group||''}')" style="background:#10b981;color:white;border:none;padding:8px 12px;border-radius:8px">+ Marks</button></td></tr>`).join('')||'<tr><td colspan=5>No uploads</td></tr>';let {data:tt}=await sup.from('timetable').select('*');let ttFiltered=filterForView(tt);tlist.innerHTML=(ttFiltered||[]).map(x=>`<div class="module-item">${x.day} | ${x.time} | ${x.module} | ${x.room} <span class="group-pill">${x.course_group||'All'}</span>${canManageGroup(x.course_group)?`<br><button class="del" onclick="deleteTimetable('${x.id}')">DELETE</button>`:''}</div>`).join('');let {data:at}=cur.role==='student'?{data:[]}:await sup.from('attendance').select('*').order('date',{ascending:false}).limit(300);let attFiltered=(at||[]).filter(x=>x.reg_no!=='ADMIN');if(cur.role==='lecturer'){let my=getMyGroups();attFiltered=attFiltered.filter(x=>{if(x.reg_no===cur.reg_no)return true;if(!x.course_group)return false;return my.includes(x.course_group)})}else if(cur.role==='student'){attFiltered=[]}attList.innerHTML=`<table><thead><tr><th>Reg</th><th>Group</th><th>Name</th><th>Lecture</th><th>Date</th><th>Method</th><th>Delete</th></tr></thead><tbody>${(attFiltered||[]).slice(0,200).map(x=>`<tr><td>${x.reg_no}</td><td>${x.course_group||''}</td><td>${x.name}</td><td>${((l||[]).find(q=>String(q.id)===String(x.lecture_id))||{}).title||''}</td><td>${x.date}</td><td>${x.method}</td><td><button class="del" onclick="deleteAttendance('${x.id}')">Delete</button></td></tr>`).join('')}</tbody></table>`;let {data:tu}=await sup.from('tutorials').select('*').order('created_at',{ascending:false});let tuFiltered=filterForView(tu);tutList.innerHTML=(tuFiltered||[]).map(x=>`<div class="module-item"><b>${x.title}</b> - ${x.module} <span class="group-pill">${x.course_group||'All'}</span>${x.meet_link?`<br><a href="${fixUrl(x.meet_link)}" target="_blank" rel="noopener">▶️ Watch Video</a>`:''}${x.file_link?`<br><a href="${x.file_link}" target="_blank" rel="noopener">📁 File</a>`:''}${canManageGroup(x.course_group)?`<br><button class="del" onclick="deleteTutorial('${x.id}')">DELETE</button>`:''}</div>`).join('');let us=[];if(cur.role==='admin'){try{us=await fetchAll(()=>sup.from('users').select(USER_COLS).order('id'))}catch(e){us=[]}}sl.innerHTML=(us||[]).filter(x=>x.reg_no!=='ADMIN').map(x=>`<div class="module-item">${x.reg_no} - ${x.name} - ${x.role} - ${x.course_group||'No Group'} ${cur.role==='admin'?`<button onclick="resetUserPw('${x.id}','${x.reg_no}')" class="del" style="float:right;background:#2563eb;margin-left:6px">RESET PW</button><button onclick="deleteStudent('${x.id}','${x.reg_no}')" class="del" style="float:right;background:black">DELETE</button>`:''}</div>`).join('');let {data:ba}=await sup.from('banned').select('*');bList.innerHTML=(ba||[]).map(x=>`<div class="module-item">${x.reg_no} - ${x.reason} <button onclick="unban('${x.id}')" class="btn btn-green" style="float:right">Unban</button></div>`).join('')}
+function quickAddMarks(r,n,g){mr.value=r;mrn.value=n;mgr.value=g;examMarkReg.value=r;examMarkName.value=n;examMarkGroup.value=g;tab('exams');closeMenu();document.getElementById('lecturerExamMarksBox').scrollIntoView({behavior:'smooth'});}
+async function delAns(id){if(!confirm('Delete assignment answer?'))return;if(!await dbOk(sup.from('assignment_answers').delete().eq('id',id),'Delete'))return;loadAll();}
+async function deleteAssignment(id){if(!confirm('Delete?'))return;if(!await dbOk(sup.from('assignments').delete().eq('id',id),'Delete'))return;loadAll();}
+async function deleteLecture(id){if(!confirm('Delete?'))return;if(!await dbOk(sup.from('lectures').delete().eq('id',id),'Delete'))return;loadAll();}
+async function deleteModule(id){if(!confirm('Delete?'))return;if(!await dbOk(sup.from('modules').delete().eq('id',id),'Delete'))return;loadAll();}
+async function deleteTimetable(id){if(!confirm('Delete?'))return;if(!await dbOk(sup.from('timetable').delete().eq('id',id),'Delete'))return;loadAll();}
+async function deleteTutorial(id){if(!confirm('Delete?'))return;if(!await dbOk(sup.from('tutorials').delete().eq('id',id),'Delete'))return;loadAll();}
+async function deleteAttendance(id){if(!confirm('Delete?'))return;if(!await dbOk(sup.from('attendance').delete().eq('id',id),'Delete'))return;loadAll();loadHome();}
+async function deleteStudent(id,reg){if(!confirm(`Delete ${reg}?`))return;let rs=await callFn('admin-users',{action:'delete',id:id});if(!rs.ok)return alert('Delete failed: '+rs.message);loadAll();loadHome();loadGroups()}
+async function resetUserPw(id,reg){let pw=prompt('New password for '+reg+':');if(!pw)return;let rs=await callFn('admin-users',{action:'reset_password',id:id,password:pw});if(!rs.ok)return alert('Reset failed: '+rs.message);alert('✅ Password changed for '+reg)}
+async function openModule(id,name){selectedModuleId=id;modFileTitle.innerText='Files for: '+name;modFileBox.style.display='block';let {data:files}=await sup.from('module_files').select('*').eq('module_id',id).order('created_at',{ascending:false});let filesFiltered=filterForView(files);modFilesList.innerHTML=(filesFiltered||[]).map(x=>`<div class="module-item"><b>${x.file_title}</b> <span class="group-pill">${x.course_group||'All'}</span><br><a href="${x.file_link}" target="_blank">Download</a> ${canManageGroup(x.course_group)?`<button class="del" style="float:right" onclick="deleteFile('${x.id}','${id}','${name}')">Delete</button>`:''}</div>`).join('')||'<p>No files</p>'}
+async function uploadModFile(){if(!selectedModuleId)return alert('Select module');let title=mft.value;let grp=mfg.value||null;let fl=await upFile(mf);if(!fl)return alert('Choose file');if(!await dbOk(sup.from('module_files').insert([{module_id:selectedModuleId,file_title:title||'File',file_link:fl,course_group:grp,university:'Gulu'}]),'Upload file')){return}alert('Uploaded');openModule(selectedModuleId,'')}
+async function addL(){let t=lt.value,m=lm.value,l=ll.value,g=lg.value||null;if(!t||!m)return alert('Title+Module');let fl=await upFile(lf);if(!await dbOk(sup.from('lectures').insert([{title:t,module:m,meet_link:l,file_link:fl,course_group:g,time:new Date().toLocaleString(),university:'Gulu'}]),'Add lecture')){return}alert('Lecture added');loadAll();}
+async function addM(){let c=mc.value,n=mn.value,le=mle.value,g=mg.value||null;if(!c||!n)return alert('Code+Name');if(!await dbOk(sup.from('modules').insert([{code:c,name:n,lecturer:le,course_group:g,university:'Gulu'}]),'Add module')){return}alert('Module added');loadAll();}
+async function addT(){let d=document.getElementById('td').value.trim(),tm=document.getElementById('ti').value.trim(),mo=document.getElementById('tmod').value.trim(),ro=document.getElementById('tr').value.trim(),g=document.getElementById('ttg').value||null;if(!d||!tm||!mo)return alert('Day, Time and Module are required');let {error}=await sup.from('timetable').insert([{day:d,time:tm,module:mo,room:ro,course_group:g,university:'Gulu'}]);if(error)return alert('Timetable not saved: '+error.message);alert('Timetable added');['td','ti','tmod','tr'].forEach(i=>document.getElementById(i).value='');loadAll();}
+async function addA(){let t=at.value,d=ad.value,m=am.value,de=ade.value,g=ag.value||null;if(!t)return alert('Title');let fl=await upFile(af);if(!fl)return alert('Upload file');if(!await dbOk(sup.from('assignments').insert([{title:t,description:d,module:m,deadline:de,file_link:fl,course_group:g,university:'Gulu'}]),'Add assignment')){return}alert('Assignment added');loadAll();loadGroups();}
+async function uploadAns(){let aid=aas.value;if(!aid)return alert('Select assignment');let fl=await upFile(aaf);if(!fl)return;if(!await dbOk(sup.from('assignment_answers').insert([{assignment_id:aid,reg_no:cur.reg_no,name:cur.name,course_group:cur.course_group,answer_link:fl,university:'Gulu'}]),'Upload answer')){return}alert('Uploaded!');loadAll();}
+async function addTut(){let t=tut.value,m=tum.value,l=tul.value,g=tug.value||null;if(!t)return alert('Title');let fl=await upFile(tuf);if(!await dbOk(sup.from('tutorials').insert([{title:t,module:m,meet_link:l,file_link:fl,course_group:g,university:'Gulu'}]),'Add tutorial')){return}loadAll();}
+async function addLecturer(){let n=ln.value,r=lr2.value,c=lc.value,g=lgroups.value.trim(),p=lp2.value,e=le.value;if(!n||!r||!p||!e||!g)return alert('Fill ALL');let btn=document.getElementById('lecBtn');btn.disabled=true;let rs=await callFn('admin-users',{action:'create',user:{reg_no:r,name:n,course:c,course_group:g,password:p,email:e,role:'lecturer'}});if(!rs.ok){alert('Register failed: '+rs.message);btn.disabled=false;return}let params={to_email:e,to_name:n,reg_no:r,password:p,groups:g,role:'LECTURER',name:n,email:e,subject:`MCLASS LECTURER - ${r}`};await sendEmailJS(TEMPLATE_REG,params,lecStatus);alert('✅ LECTURER '+r);btn.disabled=false;loadAll();loadGroups();loadHome();}
+async function addBursar(){let n=bn.value,r=br2.value,p=bp.value,e=be.value;if(!n||!r||!p||!e)return alert('Fill all');let rs=await callFn('admin-users',{action:'create',user:{reg_no:r,name:n,password:p,email:e,role:'bursar'}});if(!rs.ok){alert('Register failed: '+rs.message);return}let params={to_email:e,to_name:n,reg_no:r,password:p,groups:'Staff',role:'BURSAR',name:n,email:e,subject:`MCLASS BURSAR - ${r}`};await sendEmailJS(TEMPLATE_REG,params,burStatus);alert('✅ BURSAR '+r);loadAll();loadHome();}
+async function addSAndEmail(){let n=sn.value,r=sr.value,c=sc.value,g=sg.value||null,p=sp.value,e=se.value,co=sco.value;if(!n||!r||!c||!p||!e)return alert('Fill all');let rs=await callFn('admin-users',{action:'create',user:{reg_no:r,name:n,course:c,course_group:g,password:p,email:e,contact:co,role:'student',tuition_amount:parseFloat(document.getElementById('sfee').value)||0}});if(!rs.ok){alert('Register failed: '+rs.message);return}let params={to_email:e,to_name:n,reg_no:r,password:p,groups:g||'No Group',role:'STUDENT',name:n,email:e,subject:`MCLASS STUDENT - ${r}`};await sendEmailJS(TEMPLATE_REG,params,stuStatus);alert('✅ STUDENT '+r);loadAll();loadGroups();loadHome();}
+async function addMarks(){let r=mr.value,rn=mrn.value,at=mat.value,md=mmd.value,mo=mmo.value,tm=mtm.value||100,g=mgr.value||null,gr=document.getElementById('mgrade').value,rm=mrm.value;if(!r||!at||!mo)return alert('Reg, Assignment, Marks required');let {error}=await sup.from('student_marks').insert([{reg_no:r,student_name:rn,assignment_title:at,module:md,marks_obtained:mo,total_marks:tm,course_group:g,grade:gr,remarks:rm,university:'Gulu'}]);if(error)return alert('Marks not saved: '+error.message);alert('Marks saved for '+at);loadAll();}
+async function deleteFile(fid,mid,mname){if(!confirm('Delete file?'))return;if(!await dbOk(sup.from('module_files').delete().eq('id',fid),'Delete'))return;openModule(mid,mname)}
+async function addBan(){let r=br.value,re=bre.value;if(!r)return alert('Reg');if(!await dbOk(sup.from('banned').insert([{reg_no:r,reason:re,university:'Gulu'}]),'Ban')){return}loadAll();}
+async function unban(id){if(!await dbOk(sup.from('banned').delete().eq('id',id),'Delete'))return;loadAll();}
+async function changePass(){let o=oldP.value,n=newP.value,c=confP.value;if(!o||!n)return alert('Fill all fields');if(n!==c)return alert('Not match');
+ let {error:e1}=await sup.auth.signInWithPassword({email:regEmail(cur.reg_no),password:authPw(o)});if(e1)return alert('Current wrong');
+ let {error:e2}=await sup.auth.updateUser({password:authPw(n)});if(e2)return alert('Password change failed: '+e2.message);
+ alert('Changed');oldP.value='';newP.value='';confP.value=''}
+async function studentPaidAlert(){let method=payMethod.value,phone=payPhone.value,amount=payAmount.value;if(!method||!phone)return alert('Select method + Phone/Bank Ref');let statusEl=document.getElementById('payStatus');statusEl.innerText='Sending...';let adminE=systemSettings.admin_email||'admin@mclass.com';let bursarE=systemSettings.bursar_email||'bursar@mclass.com';let bankAcc=systemSettings.bank_account||'3100XXXXXX';let p1={to_email:bursarE,to_name:'Bursar',reg_no:cur.reg_no,password:phone+' | '+amount,groups:method,role:'PAYMENT '+method.toUpperCase(),name:cur.name,email:bursarE,subject:`PAYMENT ALERT - ${cur.reg_no}`};await sendEmailJS(TEMPLATE_TUITION,p1,statusEl);let p2={...p1,to_email:adminE,to_name:'Admin',email:adminE};await sendEmailJS(TEMPLATE_TUITION,p2,statusEl);try{await sup.from('payment_claims').insert([{reg_no:cur.reg_no,name:cur.name,method:method,phone:phone,amount:amount,course_group:cur.course_group}])}catch(e){}alert('✅ Notified Bursar & Admin - Bank: '+bankAcc);loadBursarPays();}
+async function applyTuitionCode(){let code=tuitionCodeInput.value.trim();if(!code)return alert('Enter code');let {data:pct,error}=await sup.rpc('redeem_tuition_code',{p_code:code});if(error)return alert((error.message||'').includes('Invalid code')?'❌ Invalid code. Enter the exact code given by the Bursar/Admin.':'Error: '+error.message);cur.tuition_pct=pct;cur.fees_unlocked=true;document.getElementById('myTuitionPct').innerText=pct+'%';document.getElementById('myTuitionLock').innerText=(pct||0)>=100?'✅ Can view Exams if 75%':'🔒 Need 100%';alert('✅ Tuition updated to '+pct+'%');loadMyFees();loadExams();loadHome()}
+async function addExam(){let title=examTitle.value,mod=examModule.value,grp=examGroup.value||null;if(!title)return alert('Title required');let sv=document.getElementById('examStart').value,ev=document.getElementById('examEnd').value;if(!sv||!ev)return alert('Set the exam start time and end time');let sd=new Date(sv),ed=new Date(ev);if(isNaN(sd.getTime())||isNaN(ed.getTime())||ed<=sd)return alert('The end time must be after the start time');let fl=await upFile(examFile);if(!fl)return alert('Choose file');document.getElementById('examUpStatus').innerText='Uploading...';try{await thr(sup.from('exams').insert([{title:title,module:mod,course_group:grp,file_link:fl,starts_at:sd.toISOString(),ends_at:ed.toISOString(),university:'Gulu',uploaded_by:cur.reg_no}]))}catch(e){try{await thr(sup.from('lectures').insert([{title:'EXAM: '+title,module:mod,course_group:grp,file_link:fl,time:new Date().toLocaleString(),university:'Gulu'}]))}catch(e2){document.getElementById('examUpStatus').innerText='❌ '+e2.message;return alert('Exam not saved: '+e2.message)}}document.getElementById('examUpStatus').innerText='✅ Exam uploaded!';alert('✅ Exam uploaded!');document.getElementById('examStart').value='';document.getElementById('examEnd').value='';loadExams();}
+function studentGroupNames(stu){return String(stu&&stu.course_group||'').split(',').map(g=>g.trim()).filter(Boolean)}
+function examBelongsToStudentGroup(exam,stu){let assigned=studentGroupNames(stu).map(g=>g.toLowerCase());let examGroup=String(exam&&exam.course_group||'').trim();let normalized=examGroup.toLowerCase();if(!normalized||normalized==='all'||normalized==='all groups'||normalized==='all group')return true;if(!assigned.length)return false;return assigned.includes(normalized)}
+let examTimer=null,examClockOffset=0;
+function examTimeLabel(x){
+ if(!x||(!x.starts_at&&!x.ends_at))return '';
+ let st=x.starts_at?new Date(x.starts_at):null,en=x.ends_at?new Date(x.ends_at):null,now=Date.now()+examClockOffset,tag='';
+ if(cur&&cur.role!=='student'){tag=st&&now<st.getTime()?' ⏳ Not started':(en&&now>=en.getTime()?' ⛔ Ended':' 🟢 Open')}
+ return '<br><small style="font-weight:700">🕒 '+(st?st.toLocaleString():'')+' → '+(en?en.toLocaleString():'')+tag+'</small>';
+}
+async function scheduleExamRefresh(){
+ if(examTimer){clearTimeout(examTimer);examTimer=null}
+ if(!cur||cur.role!=='student')return;
+ try{
+  let {data,error}=await sup.rpc('my_exam_times');
+  if(error||!data||!data.length)return;
+  examClockOffset=new Date(data[0].r_now).getTime()-Date.now();
+  let now=Date.now()+examClockOffset,next=null;
+  data.forEach(function(r){[r.r_start,r.r_end].forEach(function(t){if(!t)return;let ms=new Date(t).getTime();if(ms>now&&(next===null||ms<next))next=ms})});
+  if(next===null)return;
+  examTimer=setTimeout(function(){loadExams()},Math.min(next-now+300,6*3600*1000));
+ }catch(e){}
+}
+async function loadExams(){
+ let lock=document.getElementById('examLockMsg'),list=document.getElementById('examList');
+ if(!lock||!list||!cur)return;
+ const isStudent=cur.role==='student';
+ const studentUploadBox=document.getElementById('studentExamUploadBox');
+ if(isStudent){
+  if(studentUploadBox)studentUploadBox.style.display='none';
+  try{
+   let {data:fu,error:fuErr}=await sup.from('users').select('tuition_pct,course_group').eq('reg_no',cur.reg_no).limit(1);
+   if(!fuErr&&fu&&fu.length){cur.tuition_pct=Number(fu[0].tuition_pct)||0;cur.course_group=fu[0].course_group||cur.course_group}
+  }catch(e){}
+  if((Number(cur.tuition_pct)||0)<100){lock.innerHTML='<div class="warn">CHECK BURSAR OR ADMIN FOR HELP</div>';list.innerHTML='';return}
+  let sst;
+  try{sst=await getStudentStats(cur)}catch(e){lock.innerHTML='<div class="warn">CHECK BURSAR OR ADMIN FOR HELP</div>';list.innerHTML='';return}
+  let semPct=Number(sst&&sst.semPct)||0;
+  if(semPct<75){lock.innerHTML='<div class="warn">CHECK BURSAR OR ADMIN FOR HELP</div>';list.innerHTML='';return}
+  if(studentUploadBox)studentUploadBox.style.display='block';
+ }
+ lock.innerHTML='';
+ let examQuery=sup.from('exams').select('*').order('created_at',{ascending:false});
+ // Fetch exams without a group restriction: students may access exams for their own group AND exams assigned to All Groups.
+ if(isStudent&&!studentGroupNames(cur).length){list.innerHTML='<p>Your student account has no group assigned. Please contact the Admin.</p>';return}
+ let {data:exams,error:examErr}=await examQuery;
+ if(examErr){lock.innerHTML='<div class="warn">Could not load uploaded exams: '+examErr.message+'</div>';list.innerHTML='';return}
+ let filtered=isStudent?(exams||[]).filter(x=>examBelongsToStudentGroup(x,cur)):filterForView(exams||[]);
+ if(!filtered.length){
+  try{
+   let lectureQuery=sup.from('lectures').select('*').order('created_at',{ascending:false});
+   let {data:lect,error:lectErr}=await lectureQuery;
+   if(!lectErr){let examLect=(lect||[]).filter(x=>(x.title||'').toUpperCase().includes('EXAM'));filtered=isStudent?examLect.filter(x=>examBelongsToStudentGroup(x,cur)):filterForView(examLect)}
+  }catch(e){}
+ }
+ if(isStudent&&studentUploadBox)studentUploadBox.style.display=(filtered||[]).length?'block':'none';
+ list.innerHTML=(filtered||[]).map(x=>`<div class="module-item"><b>${x.title}</b> - ${x.module||''} <span class="group-pill">${x.course_group||'All'}</span>${examTimeLabel(x)}<br><a href="${x.file_link}" target="_blank" rel="noopener" class="dwn">📥 DOWNLOAD EXAM PDF</a><a href="${x.file_link}" target="_blank" rel="noopener" style="background:#10b981;color:#fff;padding:11px 12px;border-radius:8px;text-decoration:none;font-weight:900;display:block;text-align:center;margin:5px 0">👁️ PREVIEW EXAM</a>${canManageGroup(x.course_group)?`<br><button class="del" onclick="deleteExam('${x.id}')">🗑️ DELETE EXAM</button>`:''}</div>`).join('')||'<p>No exams have been uploaded for your group yet.</p>';
+ let sel=document.getElementById('examSelectExam');
+ if(sel){sel.innerHTML='<option value="">Select Exam You Are Answering</option>'+(filtered||[]).map(x=>`<option value="${x.id}|${x.title}">${x.title} - ${x.course_group||'All'}</option>`).join('')}
+ loadExamMarksTable();
+ scheduleExamRefresh();
+}
+async function deleteExam(id){if(!confirm('Delete exam?'))return;try{await thr(sup.from('exams').delete().eq('id',id))}catch(e){await sup.from('lectures').delete().eq('id',id)}loadExams();}
+async function uploadExamAns(){let selVal=examSelectExam.value;if(!selVal)return alert('Select Exam');let [examId, examTitleFromSel]=selVal.split('|');let fl=await upFile(examAnsFile);if(!fl)return alert('Choose file');document.getElementById('examAnsStatus').innerHTML='<p style="color:blue">Uploading...</p>';try{await thr(sup.from('exam_answers').insert([{exam_id:examId,exam_title:examTitleFromSel,reg_no:cur.reg_no,name:cur.name,course_group:cur.course_group,answer_link:fl,university:'Gulu'}]));document.getElementById('examAnsStatus').innerHTML=`<div class="ok">✅ Submitted! Your file has disappeared from you. Only lecturer/admin can see and delete it. Exam: ${examTitleFromSel}</div>`;document.getElementById('examAnsFile').value='';document.getElementById('examAnsName').innerText='';}catch(e){try{await thr(sup.from('exam_answers').insert([{exam_id:examId,exam_title:examTitleFromSel,reg_no:cur.reg_no,answer_link:fl,university:'Gulu'}]));document.getElementById('examAnsStatus').innerHTML=`<div class="ok">✅ Submitted! File disappeared from you.</div>`;document.getElementById('examAnsFile').value='';document.getElementById('examAnsName').innerText='';}catch(err){document.getElementById('examAnsStatus').innerHTML=`<div class="warn">❌ Failed: ${err.message}. Run SQL for exam_answers table.</div>`}}loadExamAnswers();}
+async function loadExamAnswers(){try{if(cur.role==='student'){document.getElementById('examAnsTable').innerHTML='';return}let {data,error:eaErr}=await sup.from('exam_answers').select('*').order('created_at',{ascending:false}).limit(500);if(eaErr)throw eaErr;let filtered=data||[];if(cur.role==='lecturer'){let my=getMyGroups();filtered=filtered.filter(x=>{if(!x.course_group)return true;return my.includes(x.course_group)})}else if(cur.role==='student'){filtered=[];document.getElementById('examAnsTable').innerHTML='<tr><td colspan=7 style="text-align:center;padding:20px">✅ Your submitted exams are hidden from you after upload - Only lecturer sees.</td></tr>';return;}let grpFilter=document.getElementById('examAnsGroupFilter')?.value||'';if(grpFilter){filtered=filtered.filter(x=>x.course_group===grpFilter)}let html=filtered.map(x=>`<tr><td><b>${x.reg_no}</b></td><td>${x.name||''}</td><td>${x.course_group||''}</td><td><b>${x.exam_title||x.exam_id||''}</b></td><td><a href="${x.answer_link}" target="_blank" class="dwn" style="padding:6px;font-size:10px">📥 DOWNLOAD</a></td><td><button class="del" style="width:100%" onclick="deleteExamAns('${x.id}')">🗑️ DELETE</button></td><td><button onclick="quickAddMarks('${x.reg_no}','${(x.name||'').replace(/'/g,'\\x27')}','${x.course_group||''}')" style="background:#10b981;color:white;border:none;padding:8px 12px;border-radius:8px">+ Marks</button></td></tr>`).join('');document.getElementById('examAnsTable').innerHTML=html||'<tr><td colspan=7>No exam answers yet</td></tr>';}catch(e){document.getElementById('examAnsTable').innerHTML=`<tr><td colspan=7>Run SQL: create table exam_answers - ${e.message}</td></tr>`}}
+async function deleteExamAns(id){if(!confirm('DELETE student exam answer file?'))return;if(!await dbOk(sup.from('exam_answers').delete().eq('id',id),'Delete'))return;alert('✅ Deleted');loadExamAnswers();}
+async function loadBursarPays(){try{if(cur&&cur.role==='student')return;let {data}=await sup.from('payment_claims').select('*').order('created_at',{ascending:false});let tb=document.getElementById('bursarPayTable');if(!tb)return;tb.innerHTML=(data||[]).map(x=>`<tr><td>${x.reg_no}</td><td>${x.name||''}</td><td>${x.method||''}</td><td>${x.phone||''}</td><td>${x.amount||''}</td><td><button class="btn btn-green" onclick="bursarReg.value='${x.reg_no}'">Select</button></td></tr>`).join('')||'<tr><td colspan=6>No claims</td></tr>'}catch(e){}}
+async function bursarSendCode(){let reg=bursarReg.value,code=bursarCode.value,pct=bursarPct.value;if(!reg||!code)return alert('Reg + Code');let pn=Number(pct);if(pct===''||isNaN(pn)||!Number.isInteger(pn)||pn<0||pn>100)return alert('Percentage must be a whole number from 0 to 100');let statusEl=document.getElementById('bursarStatus');statusEl.innerText='Sending...';let {data:u}=await sup.from('users').select(USER_COLS).eq('reg_no',reg);if(!u||!u.length)return alert('Student not found');let stu=u[0];let params={to_email:stu.email,to_name:stu.name,reg_no:stu.reg_no,password:code,groups:pct+'%',role:'BURSAR APPROVED '+pct+'%',name:stu.name,email:stu.email,subject:`TUITION CODE ${pct}% - ${reg}`};let {error:ce}=await sup.from('tuition_codes').insert([{reg_no:stu.reg_no,code:code.trim(),pct:parseInt(pct),used:false,issued_by:cur.reg_no}]);if(ce){statusEl.innerText='❌ Code not saved: '+ce.message;return}let res=await sendEmailJS(TEMPLATE_TUITION,params,statusEl);if(res.ok){statusEl.innerText='✅ Code saved + emailed. Student must enter it in Tuition tab to unlock '+pct+'%';alert('✅ Sent to '+stu.email)}else{statusEl.innerText='⚠️ Code saved for '+stu.reg_no+' but email failed - give the code to the student directly'}}
+
+// --- NEW: EXAM MARKS AWARD TABLE - LECTURER/ADMIN ONLY ---
+async function addExamMarks(){
+ let reg=document.getElementById('examMarkReg').value.trim();
+ let name=document.getElementById('examMarkName').value.trim();
+ let examTitle=document.getElementById('examMarkExam').value;
+ let mod=document.getElementById('examMarkModule').value.trim();
+ let marks=parseInt(document.getElementById('examMarkMarks').value);
+ let total=parseInt(document.getElementById('examMarkTotal').value)||100;
+ let grade=document.getElementById('examMarkGrade').value.trim();
+ let group=document.getElementById('examMarkGroup').value||null;
+ let remarks=document.getElementById('examMarkRemarks').value.trim();
+ if(!reg||!examTitle||isNaN(marks)) return alert('Enter Reg No + Exam/Assignment Title + Marks');
+ let status=document.getElementById('examMarkStatus');
+ status.innerText='Saving...';
+ try{
+  await sup.from('student_marks').insert([{
+    reg_no:reg, student_name:name, assignment_title:examTitle, module:mod,
+    marks_obtained:marks, total_marks:total, grade:grade, course_group:group,
+    remarks:remarks, university:'Gulu'
+  }]);
+  status.innerText='✅ Saved for '+reg+' - '+examTitle;
+  alert('✅ Exam marks saved!');
+  document.getElementById('examMarkMarks').value='';
+  loadExamMarksTable(); loadAll(); loadHome();
+ }catch(e){ status.innerText='❌ '+e.message; }
+}
+async function loadExamMarksTable(){
+ try{if(cur&&cur.role==='student')return;
+  let {data}=await sup.from('student_marks').select('*').order('created_at',{ascending:false}).limit(500);
+  let filtered=data||[];
+  if(cur && cur.role==='lecturer'){
+    let my=getMyGroups();
+    filtered=filtered.filter(x=>{ if(!x.course_group) return true; return my.includes(x.course_group); });
+  }
+  let gf=document.getElementById('examMarksGroupFilter')?.value||'';
+  if(gf) filtered=filtered.filter(x=>x.course_group===gf);
+  let html=filtered.map(x=>`<tr>
+    <td><b>${x.reg_no}</b></td>
+    <td>${x.student_name||''}</td>
+    <td>${x.assignment_title||''}</td>
+    <td>${x.module||''}</td>
+    <td style="font-weight:900;color:#10b981">${x.marks_obtained}/${x.total_marks||100}</td>
+    <td>${x.grade||''}</td>
+    <td>${x.course_group||''}</td>
+    <td><button class="del" onclick="deleteExamMark('${x.id}')">DELETE</button></td>
+  </tr>`).join('');
+  let el=document.getElementById('examMarksTable');
+  if(el) el.innerHTML=html||'<tr><td colspan=8>No exam marks yet - Award marks above</td></tr>';
+  // Keep suggested titles available, while allowing lecturers/admins to type
+  // any exam or assignment title manually. Mark-awarding logic is unchanged.
+  let {data:exams}=await sup.from('exams').select('title').order('created_at',{ascending:false});
+  let {data:assignments}=await sup.from('assignments').select('title').order('created_at',{ascending:false});
+  let suggestions=document.getElementById('examMarkTitleSuggestions');
+  if(suggestions){
+    const titles=[...(exams||[]),...(assignments||[])].map(x=>(x.title||'').trim()).filter(Boolean);
+    suggestions.innerHTML=[...new Set(titles)].map(t=>`<option value="${t.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}"></option>`).join('');
+  }
+ }catch(e){
+  let el=document.getElementById('examMarksTable');
+  if(el) el.innerHTML='<tr><td colspan=8>Error: '+e.message+'</td></tr>';
+ }
+}
+async function deleteExamMark(id){
+ if(!confirm('Delete this exam mark? Student will not see it anymore.')) return;
+ if(!await dbOk(sup.from('student_marks').delete().eq('id',id),'Delete'))return;
+ loadExamMarksTable(); loadAll(); loadHome();
+}
+
+// --- SECURITY HELPERS (Supabase Auth) ---
+const USER_COLS='id,reg_no,name,role,course_group,tuition_pct,email,course,contact';
+const AUTH_DOMAIN='@mclass.example.com';
+function regEmail(r){return String(r).trim().toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'')+AUTH_DOMAIN}
+function authPw(p){p=String(p);return p.length>=6?p:p+'::mclass'}
+async function callFn(name,body){try{let {data,error}=await sup.functions.invoke(name,{body:body});if(error)return{ok:false,message:error.message};return data||{ok:false,message:'No response'}}catch(e){return{ok:false,message:e.message}}}
+
+// --- INSTALLABLE APP ---
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;var b=document.getElementById('installBtn');if(b)b.style.display='block'});
+window.addEventListener('appinstalled',function(){deferredInstall=null;var b=document.getElementById('installBtn');if(b)b.style.display='none'});
+async function installApp(){if(!deferredInstall)return alert('To install: open the browser menu and choose "Install app" or "Add to Home screen".');deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;var b=document.getElementById('installBtn');if(b)b.style.display='none'}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+
+// --- LINKS ---
+function fixUrl(u){u=String(u||'').trim();if(!u)return '';return /^(https?:)?\/\//i.test(u)?u:'https://'+u}
+
+// --- BIG-SCHOOL HELPERS ---
+async function fetchAll(build){let all=[],from=0,step=1000;for(;;){let r=await build().range(from,from+step-1);if(r.error)throw r.error;let d=r.data||[];all=all.concat(d);if(d.length<step)break;from+=step}return all}
+let lastSoftRefresh=0;
+function softRefreshStudent(){if(!cur||cur.role!=='student')return;let now=Date.now();if(now-lastSoftRefresh<60000)return;lastSoftRefresh=now;loadHome();loadAll()}
+
+// --- ERROR HELPERS ---
+async function dbOk(p,label){let r=await p;if(r&&r.error){alert((label||'Action')+' failed: '+r.error.message);return false}return true}
+async function thr(p){let r=await p;if(r&&r.error)throw r.error;return r}
+async function autoCleanMorish(){
+ let {data}=await sup.from('assignment_answers').select('*');
+ let rows=data||[];
+ if(cur.role==='lecturer'){let my=getMyGroups();rows=rows.filter(x=>!x.course_group||my.includes(x.course_group))}
+ let fname=u=>{try{return decodeURIComponent((u||'').split('/').pop()||'').toLowerCase()}catch(e){return (u||'').toLowerCase()}};
+ let bad=rows.filter(x=>{let f=fname(x.answer_link);let ext=f.split('.').pop();return f.includes('mclass')||f.includes('morish')||f.includes('moris')||['html','htm','js','php'].includes(ext)});
+ if(!bad.length)return alert('No wrong files found');
+ if(!confirm('Delete '+bad.length+' wrong file(s)?'))return;
+ for(let x of bad){await sup.from('assignment_answers').delete().eq('id',x.id)}
+ alert('✅ Deleted '+bad.length+' wrong file(s)');loadAll();
+}
+
+// --- LECTURE-BASED ATTENDANCE ---
+let semesterSettings={};
+function localDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function getWeekRange(){let d=new Date();let day=d.getDay();let diff=(day===0?-6:1-day);let mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()+diff);let sun=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6);return{start:localDate(mon),end:localDate(sun)}}
+function getSemesterRange(){let s=semesterSettings.start_date,e=semesterSettings.end_date;if(s&&e)return{start:s,end:e,set:true};let t=new Date();let st=new Date(t.getFullYear(),t.getMonth()-4,t.getDate());return{start:localDate(st),end:localDate(t),set:false}}
+async function loadSemester(fill){try{let {data}=await sup.from('semester_settings').select('*').order('created_at',{ascending:false}).limit(1);semesterSettings=(data&&data.length)?data[0]:{};if(fill){let a=document.getElementById('semStart'),b=document.getElementById('semEnd');if(a)a.value=semesterSettings.start_date||'';if(b)b.value=semesterSettings.end_date||''}}catch(e){semesterSettings={}}}
+async function saveSemester(){if(!cur||cur.role!=='admin')return alert('Only admin can start a new semester');let s=document.getElementById('semStart').value,e=document.getElementById('semEnd').value;let st=document.getElementById('semStatus');if(!s||!e)return alert('Select semester start and end dates');if(e<s)return alert('End date must be after the start date');let previous=(semesterSettings&&semesterSettings.start_date&&semesterSettings.end_date)?(semesterSettings.start_date+' to '+semesterSettings.end_date):'not set';if(!confirm('Start a NEW semester from '+s+' to '+e+'?\n\nThe previous semester settings will be kept. All existing lecture and attendance records will remain untouched. The current semester attendance percentage will be calculated only from lectures dated within the new range.'))return;st.innerText='Saving new semester...';try{let r=await sup.from('semester_settings').insert([{start_date:s,end_date:e,updated_by:cur.reg_no}]);if(r.error)throw r.error;await loadSemester(false);if(semesterSettings.start_date!==s||semesterSettings.end_date!==e)throw new Error('New semester was saved but could not be loaded as the active semester. Refresh and check semester settings.');st.innerText='✅ New semester active: '+s+' to '+e+' | Previous settings retained: '+previous;alert('✅ New semester started. Historical lecture and attendance records were preserved.');await loadHome();await loadAll();await loadExams()}catch(err){st.innerText='❌ '+err.message}}
+async function resetAllTuition(){
+ if(!cur||cur.role!=='admin')return alert('Only admin');
+ if(!confirm('This sets the tuition of ALL students to 0%, clears amounts paid, and saves every unpaid balance as a PREVIOUS BALANCE for the bursar. Continue?'))return;
+ if((prompt('Type RESET to confirm')||'').trim()!=='RESET')return alert('Cancelled - nothing changed');
+ let {data,error}=await sup.rpc('reset_semester_tuition');
+ if(error)return alert('Reset failed: '+error.message);
+ alert('✅ Tuition reset for '+data+' students. Unpaid balances were saved as previous balances.');loadHome();loadFees();
+}
+let feeCache=[];
+async function loadFees(){
+ if(!cur||(cur.role!=='admin'&&cur.role!=='bursar'))return;
+ let tb=document.getElementById('feeTable');if(!tb)return;
+ try{feeCache=await fetchAll(()=>sup.from('users').select('id,reg_no,name,course_group,tuition_amount,amount_paid,prev_balance,prev_unpaid_pct').eq('role','student').order('reg_no'))}catch(error){tb.innerHTML='<tr><td colspan=9>Error: '+error.message+'</td></tr>';return}
+ 
+ let g=document.getElementById('feeGroupFilter')?document.getElementById('feeGroupFilter').value:'';
+ let only=document.getElementById('feeOwing')?document.getElementById('feeOwing').value:'';
+ let f=n=>(Number(n)||0).toLocaleString();
+ let rows=feeCache.filter(x=>!g||x.course_group===g).map(x=>{let fee=Number(x.tuition_amount)||0,paid=Number(x.amount_paid)||0;return{x:x,fee:fee,paid:paid,bal:Math.max(0,fee-paid),prev:Number(x.prev_balance)||0,pp:Number(x.prev_unpaid_pct)||0}}).filter(r=>only!=='owing'||r.bal>0||r.prev>0||r.pp>0);
+ tb.innerHTML=rows.map(r=>`<tr><td>${r.x.reg_no}</td><td>${r.x.name||''}</td><td>${r.x.course_group||''}</td><td>${f(r.fee)}</td><td>${f(r.paid)}</td><td>${r.fee>0?Math.min(100,Math.round(r.paid/r.fee*100))+'%':'-'}</td><td style="font-weight:900;color:${r.bal>0?'#ef4444':'#10b981'}">${f(r.bal)}</td><td style="color:${(r.prev>0||r.pp>0)?'#ef4444':'inherit'}">${r.prev>0?f(r.prev):(r.pp>0?r.pp+'% unpaid':'-')}</td><td><button class="btn btn-green" onclick="pickFee('${r.x.id}')">Select</button></td></tr>`).join('')||'<tr><td colspan=9>No students</td></tr>';
+}
+function pickFee(id){
+ let x=feeCache.find(q=>String(q.id)===String(id));if(!x)return;
+ document.getElementById('feeReg').value=x.reg_no;
+ let t=document.getElementById('feeTotal');t.value=x.tuition_amount==null?'':x.tuition_amount;t.disabled=cur.role!=='admin';
+ document.getElementById('feePaid').value=x.amount_paid==null?'':x.amount_paid;
+ document.getElementById('feePrev').value=x.prev_balance==null?'':x.prev_balance;
+ showBalance();
+}
+function showBalance(){let fee=parseFloat(document.getElementById('feeTotal').value)||0,paid=parseFloat(document.getElementById('feePaid').value)||0;document.getElementById('feeBalanceShow').innerText='Balance: '+Math.max(0,fee-paid).toLocaleString()}
+async function saveFees(){
+ let reg=document.getElementById('feeReg').value.trim();if(!reg)return alert('Select a student from the table first');
+ let paid=parseFloat(document.getElementById('feePaid').value);if(isNaN(paid)||paid<0)return alert('Enter the amount paid');
+ let feeV=document.getElementById('feeTotal').value,prevV=document.getElementById('feePrev').value;
+ let fee=(cur.role==='admin'&&feeV!=='')?parseFloat(feeV):null,prev=prevV!==''?parseFloat(prevV):null;
+ if((fee!==null&&(isNaN(fee)||fee<0))||(prev!==null&&(isNaN(prev)||prev<0)))return alert('Amounts must be zero or more');
+ let st=document.getElementById('feeStatus');st.innerText='Saving...';
+ let {error}=await sup.rpc('set_tuition_fees',{p_reg:reg,p_paid:paid,p_fee:fee,p_prev:prev});
+ if(error){st.innerText='❌ '+error.message;return}
+ st.innerText='✅ Saved for '+reg;await loadFees();
+}
+async function loadMyFees(){
+ if(!cur||cur.role!=='student')return;
+ try{
+  let {data}=await sup.from('users').select('tuition_amount,amount_paid,prev_balance,prev_unpaid_pct,fees_unlocked').eq('id',cur.id).limit(1);
+  if(!data||!data.length)return;let u=data[0];
+  let fee=Number(u.tuition_amount)||0,paid=Number(u.amount_paid)||0,prev=Number(u.prev_balance)||0,pp=Number(u.prev_unpaid_pct)||0,f=n=>n.toLocaleString();
+  document.getElementById('myFee').innerText=f(fee);document.getElementById('myPaid').innerText=f(paid);document.getElementById('myBal').innerText=f(Math.max(0,fee-paid));
+  let un=!!u.fees_unlocked;cur.fees_unlocked=un;
+  ['myPaidBox','myBalBox','myPctBox'].forEach(function(id){let e=document.getElementById(id);if(e)e.style.display=un?'':'none'});
+  let fn=document.getElementById('myFeeNote');if(fn)fn.style.display=un?'none':'block';
+  let pb=document.getElementById('myPrevBox');
+  if(un&&(prev>0||pp>0)){pb.style.display='block';document.getElementById('myPrev').innerText=prev>0?f(prev):(pp+'% unpaid')}else pb.style.display='none';
+ }catch(e){}
+}
+function computeStats(stu,lects,att){
+ let wk=getWeekRange(),sm=getSemesterRange();
+ let studentGroups=studentGroupNames(stu);let mine=(lects||[]).filter(l=>{if((l.title||'').toUpperCase().startsWith('EXAM:'))return false;if(!l.course_group)return true;return studentGroups.includes(String(l.course_group).trim())});
+ let ids=new Set((att||[]).filter(a=>a.reg_no===stu.reg_no&&a.lecture_id).map(a=>String(a.lecture_id)));
+ let inR=(l,r)=>{let d=l.created_at?localDate(new Date(l.created_at)):null;return !!d&&d>=r.start&&d<=r.end};
+ let w=mine.filter(l=>inR(l,wk)),sem=mine.filter(l=>inR(l,sm));
+ let wA=w.filter(l=>ids.has(String(l.id))).length,sA=sem.filter(l=>ids.has(String(l.id))).length;
+ return{wkAtt:wA,wkTot:w.length,wkPct:w.length?Math.round(wA/w.length*100):0,semAtt:sA,semTot:sem.length,semPct:sem.length?Math.round(sA/sem.length*100):0};
+}
+async function getStudentStats(stu){await loadSemester(false);let {data:lects}=await sup.from('lecture_log').select('*');let {data:att}=await sup.from('attendance_log').select('*').eq('reg_no',stu.reg_no);return computeStats(stu,lects||[],att||[])}
+async function markLectureAttended(id){if(!cur||cur.role!=='student')return;try{let {data:ex}=await sup.from('attendance_log').select('id').eq('reg_no',cur.reg_no).eq('lecture_id',String(id)).limit(1);if(ex&&ex.length)return;let {data:lg}=await sup.from('lecture_log').select('created_at').eq('id',String(id)).limit(1);let posted=(lg&&lg.length&&lg[0].created_at)?localDate(new Date(lg[0].created_at)):null;if(posted&&posted!==localDate(new Date())){alert('Attendance can only be marked on the day the lecture was posted ('+posted+'). This lecture is not counted for you.');return}let {error}=await sup.from('attendance').insert([{reg_no:cur.reg_no,name:cur.name,date:localDate(new Date()),method:'Lecture Join',course_group:cur.course_group,university:'Gulu',lecture_id:String(id)}]);if(!error)loadHome()}catch(e){}}
+
+// --- AUTO LOGOUT: portal closed, device off / asleep, browser restored after a crash ---
+const HB_KEY='mclass_last_seen',HB_MAX=5*60*1000;
+let hbTimer=null;
+function beat(){try{sessionStorage.setItem(HB_KEY,String(Date.now()))}catch(e){}}
+function staleSession(){
+ let now=Date.now();
+ let closed=parseInt(sessionStorage.getItem('mclass_closed_at')||'0');
+ if(closed)return (now-closed)>20000;           // the page was closed: only a quick refresh may continue
+ let t=parseInt(sessionStorage.getItem(HB_KEY)||'0');
+ return !t||(now-t)>120000;                      // no clean close (power off / crash): heartbeat older than 2 minutes
+}
+async function forceLogout(msg){try{clearInterval(hbTimer);clearInterval(sessionTimer)}catch(e){}try{await sup.auth.signOut()}catch(e){}localStorage.clear();sessionStorage.clear();alert(msg);location.reload()}
+function startHeartbeat(){
+ if(hbTimer)return;beat();
+ hbTimer=setInterval(function(){
+  let last=parseInt(sessionStorage.getItem(HB_KEY)||'0');
+  if(last&&Date.now()-last>HB_MAX){forceLogout('Your session ended because the device was off, asleep or the portal was closed. Please log in again.');return}
+  beat();
+ },5000);
+ window.addEventListener('pagehide',function(){try{sessionStorage.setItem('mclass_closed_at',String(Date.now()))}catch(x){}});
+ window.addEventListener('pageshow',function(e){if(e.persisted){try{sessionStorage.removeItem('mclass_closed_at')}catch(x){}beat();checkSession()}});
+}
+
+// --- SINGLE DEVICE LOGIN: logging in elsewhere logs out the older device ---
+let sessionTimer=null;
+async function checkSession(){
+ if(!cur||!cur.id) return;
+ try{
+  let {data,error}=await sup.from('users').select('session_token').eq('id',cur.id).limit(1);
+  if(error||!data||!data.length) return;
+  let {data:bn}=await sup.from('banned').select('reason').eq('reg_no',cur.reg_no).limit(1);
+  if(bn&&bn.length){clearInterval(sessionTimer);localStorage.clear();sessionStorage.clear();alert('Banned: '+(bn[0].reason||''));location.reload();return}
+  if(data[0].session_token!==sessionStorage.getItem('dev_tk')){
+   clearInterval(sessionTimer);
+   localStorage.clear();sessionStorage.clear();
+   alert('⚠️ This account was logged in on another device. You have been logged out here.');
+   location.reload();
+  }
+ }catch(e){}
+}
+function startSessionWatch(){
+ if(sessionTimer) return;
+ sessionTimer=setInterval(checkSession,60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSession()});
+ checkSession();
+}
+
+async function boot(){
+ try{
+  let {data:{session}}=await sup.auth.getSession();
+  if(!session)return;
+  if(staleSession()){await sup.auth.signOut();localStorage.clear();sessionStorage.clear();return}
+  sessionStorage.removeItem('mclass_closed_at');
+  let {data:me}=await sup.from('users').select('*').eq('auth_id',session.user.id).limit(1);
+  if(!me||!me.length){await sup.auth.signOut();return}
+  let f=me[0];
+  if(!f.session_token||f.session_token!==sessionStorage.getItem('dev_tk')){await sup.auth.signOut();localStorage.clear();sessionStorage.clear();return}
+  let {data:b}=await sup.from('banned').select('reason').eq('reg_no',f.reg_no).limit(1);
+  if(b&&b.length){await sup.auth.signOut();localStorage.clear();sessionStorage.clear();return}
+  cur=f;init();
+ }catch(e){}
+}
+boot();
+</script></body></html>
