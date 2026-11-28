@@ -227,15 +227,15 @@ const MALE_RE=/(guy|ryan|christopher|eric|davis|andrew|brian|roger|steffan|mark|
 const FEMALE_RE=/(female|woman|zira|hazel|susan|samantha|karen|moira|tessa|victoria|aria|jenny|sonia|libby|natasha|emma|michelle|\bana\b|\beva\b|heera|catherine|linda|zuri|fiona|veena|joanna|kendra|kimberly|salli|amy|ivy|olivia|elsa|helena|laura|paola|sabina|monica|nora)/i;
 const CLOUD="__cloud__";
 const VOICE_KEY="morisVoiceV1";
-function savedVoice(){try{const v=localStorage.getItem(VOICE_KEY);return v===null?CLOUD:v}catch{return CLOUD}}
+function savedVoice(){return CLOUD}
 function populateVoices(){
  const base=languageCode().toLowerCase().split("-")[0];
  let pool=voiceCache.filter(v=>v.lang.toLowerCase().startsWith(base));
  if(!pool.length)pool=voiceCache.filter(v=>v.lang.toLowerCase().startsWith("en"));
  pool=pool.slice().sort((a,b)=>a.name.localeCompare(b.name));
  const cur=savedVoice();
- const opts='<option value="'+CLOUD+'">⭐ Premium AI voice (internet)</option><option value="">Automatic (this device, male voice)</option>'+pool.map(v=>'<option value="'+escapeHtml(v.name)+'">'+escapeHtml(v.name.replace(/^Microsoft |^Google /,"").slice(0,50))+(FEMALE_RE.test(v.name)?" (female)":MALE_RE.test(v.name)?" (male)":"")+'</option>').join("");
- document.querySelectorAll(".voiceSelect").forEach(sel=>{sel.innerHTML=opts;sel.value=cur===CLOUD?CLOUD:(pool.some(v=>v.name===cur)?cur:"")});
+ const opts='<option value="'+CLOUD+'">⭐ Premium AI voice (internet only)</option>';
+ document.querySelectorAll(".voiceSelect").forEach(sel=>{sel.innerHTML=opts;sel.value=CLOUD});
 }
 function pickVoice(langCode){
  const chosen=savedVoice();
@@ -305,13 +305,13 @@ function speakText(text,slow=false,kind="step"){
    try{
     const cur=cloudFetch(cc[idx],clang);
     if(idx+1<cc.length)cloudFetch(cc[idx+1],clang).catch(()=>{});
-    const url=await cur;if(token!==speakToken)return;
+    const url=await cur.catch(()=>cloudFetch(cc[idx],clang));if(token!==speakToken)return;
     await cloudPlay(url,slow);if(token!==speakToken)return;
     run();
    }catch(e){
     if(token!==speakToken)return;
-    if(e&&e.name==="NotAllowedError"){cloudSkip=true;speakText(text,slow,kind);cloudSkip=false}
-    else{cloudBroken=true;$("voiceStatus").textContent="The premium voice is not available right now, so this device's voice is used instead.";speakText(text,slow,kind)}
+    const msg=(e&&e.name==="NotAllowedError")?"Tap Resume lesson to allow sound.":"The premium voice could not load. Check your internet, then press Resume lesson.";
+    if(activeLesson&&lessonSteps.length)pausePlayback(msg);else{setSpeaking(false);$("voiceStatus").textContent=msg}
    }
   };
   run();return}
