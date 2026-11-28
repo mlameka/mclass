@@ -114,7 +114,7 @@ body.stage .bline{font-size:clamp(17px,2vw,26px)}body.stage .bheading{font-size:
     <label for="level">Level</label>
     <select id="level"><option>Primary (P1–P7)</option><option>O-Level (S1–S4)</option><option>A-Level (S5–S6)</option><option>University</option></select>
     <label for="subject">Subject</label>
-    <select id="subject"><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Mathematics</option><option>English</option><option>History</option><option>Geography</option><option>Agriculture</option><option>ICT</option><option>Economics</option><option>CRE/IRE</option><option>Kiswahili</option></select>
+    <input id="subject" maxlength="80" placeholder="Type any subject, e.g. Biology, Pharmacology, Law…" autocomplete="off" required>
     <label for="language">Teaching language</label>
     <select id="language"><option value="English">English</option><option value="Kiswahili">Kiswahili</option><option value="Luganda">Luganda</option></select>
     <label for="voiceSelectForm">Teacher voice</label>
@@ -127,7 +127,7 @@ body.stage .bline{font-size:clamp(17px,2vw,26px)}body.stage .bheading{font-size:
    <p class="small">Your lesson and quiz history are saved in this browser on this device.</p>
   </aside>
   <section>
-   <div class="card welcome"><h2>👋 Welcome, learner!</h2><p>Choose a subject and topic. Tr. Moris will explain it step by step, then test what you have learned.</p><p><b>Remember:</b> No fear of learning. Even a boda boda starts in first gear! 😂</p></div>
+   <div class="card welcome"><h2>👋 Welcome, learner!</h2><p>Type any subject and topic you want to learn. Tr. Moris will explain it step by step, then test what you have learned.</p><p><b>Remember:</b> No fear of learning. Even a boda boda starts in first gear! 😂</p></div>
    <div id="working" class="card hidden"><div class="loading"><span class="dot"></span><span id="workingText">Tr. Moris is preparing your lesson…</span></div></div>
    <div id="lessonCard" class="card hidden">
     <div class="lessonhead"><h2 id="lessonTitle">Your lesson</h2><button class="secondary no-print" id="stageBtn" type="button">⛶ Classroom view</button></div>
@@ -225,16 +225,17 @@ function languageCode(){const lang=activeLesson?.language||$("language").value;r
 function loadVoices(){voiceCache=("speechSynthesis" in window)?window.speechSynthesis.getVoices():[];populateVoices()}
 const MALE_RE=/(guy|ryan|christopher|eric|davis|andrew|brian|roger|steffan|mark|david|george|james|richard|daniel|alex|fred|aaron|arthur|male|thomas|oliver|rishi|rafiki|jorge|diego|juan|paul|liam|connor|william|henry|ravi|prabhat|hemant)/i;
 const FEMALE_RE=/(female|woman|zira|hazel|susan|samantha|karen|moira|tessa|victoria|aria|jenny|sonia|libby|natasha|emma|michelle|\bana\b|\beva\b|heera|catherine|linda|zuri|fiona|veena|joanna|kendra|kimberly|salli|amy|ivy|olivia|elsa|helena|laura|paola|sabina|monica|nora)/i;
+const CLOUD="__cloud__";
 const VOICE_KEY="morisVoiceV1";
-function savedVoice(){try{return localStorage.getItem(VOICE_KEY)||""}catch{return ""}}
+function savedVoice(){try{const v=localStorage.getItem(VOICE_KEY);return v===null?CLOUD:v}catch{return CLOUD}}
 function populateVoices(){
  const base=languageCode().toLowerCase().split("-")[0];
  let pool=voiceCache.filter(v=>v.lang.toLowerCase().startsWith(base));
  if(!pool.length)pool=voiceCache.filter(v=>v.lang.toLowerCase().startsWith("en"));
  pool=pool.slice().sort((a,b)=>a.name.localeCompare(b.name));
  const cur=savedVoice();
- const opts='<option value="">Automatic (male teacher voice)</option>'+pool.map(v=>'<option value="'+escapeHtml(v.name)+'">'+escapeHtml(v.name.replace(/^Microsoft |^Google /,"").slice(0,50))+(FEMALE_RE.test(v.name)?" (female)":MALE_RE.test(v.name)?" (male)":"")+'</option>').join("");
- document.querySelectorAll(".voiceSelect").forEach(sel=>{sel.innerHTML=opts;sel.value=pool.some(v=>v.name===cur)?cur:""});
+ const opts='<option value="'+CLOUD+'">⭐ Premium AI voice (internet)</option><option value="">Automatic (this device, male voice)</option>'+pool.map(v=>'<option value="'+escapeHtml(v.name)+'">'+escapeHtml(v.name.replace(/^Microsoft |^Google /,"").slice(0,50))+(FEMALE_RE.test(v.name)?" (female)":MALE_RE.test(v.name)?" (male)":"")+'</option>').join("");
+ document.querySelectorAll(".voiceSelect").forEach(sel=>{sel.innerHTML=opts;sel.value=cur===CLOUD?CLOUD:(pool.some(v=>v.name===cur)?cur:"")});
 }
 function pickVoice(langCode){
  const chosen=savedVoice();
@@ -250,7 +251,7 @@ function pickVoice(langCode){
 if("speechSynthesis" in window){loadVoices();window.speechSynthesis.onvoiceschanged=loadVoices}
 document.querySelectorAll(".voiceSelect").forEach(sel=>sel.addEventListener("change",e=>{
  try{localStorage.setItem(VOICE_KEY,e.target.value)}catch{}
- populateVoices();
+ cloudBroken=false;populateVoices();
  if(activeLesson&&lessonSteps.length){paused=false;updatePauseBtn();speakText(lessonSteps[currentStep])}
  else speakText("Hello, I am Tr. Moris. This is how my voice sounds.",false,"final");
 }));
@@ -266,6 +267,27 @@ function showCaptionsOn(){showCaptions=true;$("captionsToggle").checked=true;ref
 
 function revealTo(n){if(liveShown!==Infinity&&n>liveShown){liveShown=n;renderBoardLog()}}
 function revealForChunk(i,count){const total=liveGroupTotal();if(!total)return;revealTo(Math.max(1,Math.ceil((i+1)/count*total)))}
+/* ===== Premium internet voice (Supabase function "speak" + Gemini text-to-speech) ===== */
+let cloudBroken=false,cloudSkip=false,ttsAudio=null,ttsDone=null,ttsUnlocked=false;const ttsCache=new Map();
+function silentWavUrl(){const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+function unlockAudio(){if(ttsUnlocked)return;try{if(!ttsAudio)ttsAudio=new Audio();ttsUnlocked=true;ttsAudio.src=silentWavUrl();const p=ttsAudio.play();if(p&&p.catch)p.catch(()=>{ttsUnlocked=false})}catch{ttsUnlocked=false}}
+["click","touchend"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
+function stopAllSpeech(){try{if(ttsAudio)ttsAudio.pause()}catch{}if(ttsDone){const d=ttsDone;ttsDone=null;d()}try{if("speechSynthesis" in window)window.speechSynthesis.cancel()}catch{}}
+function cloudFetch(text,lang){
+ const key=lang+"|"+text;if(ttsCache.has(key))return ttsCache.get(key);
+ const p=(async()=>{const c=readConfig();if(!c.url||!c.key)throw new Error("not connected");
+  const r=await fetch(c.url.replace(/\/+$/,"")+"/functions/v1/super-action",{method:"POST",headers:{"Content-Type":"application/json","apikey":c.key,"Authorization":"Bearer "+c.key},body:JSON.stringify({text,lang})});
+  if(!r.ok)throw new Error("speak "+r.status);
+  return URL.createObjectURL(await r.blob())})();
+ p.catch(()=>ttsCache.delete(key));ttsCache.set(key,p);
+ if(ttsCache.size>40)ttsCache.delete(ttsCache.keys().next().value);
+ return p}
+function cloudPlay(url,slow){return new Promise((resolve,reject)=>{
+ if(!ttsAudio)ttsAudio=new Audio();const a=ttsAudio;
+ a.onended=()=>{ttsDone=null;resolve()};a.onerror=()=>{ttsDone=null;reject(new Error("audio"))};
+ ttsDone=()=>resolve();a.src=url;a.defaultPlaybackRate=slow?.85:1;a.playbackRate=slow?.85:1;
+ const p=a.play();if(p&&p.catch)p.catch(e=>{ttsDone=null;reject(e)})})}
+function cloudChunks(chunks){const out=[];let cur="";for(const c of chunks){if((cur+" "+c).length>380&&cur){out.push(cur);cur=c}else cur=cur?cur+" "+c:c}if(cur)out.push(cur);return out}
 function speakText(text,slow=false,kind="step"){
  clearFlow();const token=++speakToken;
  const clean=cleanForSpeech(text);if(!clean)return;
@@ -274,6 +296,25 @@ function speakText(text,slow=false,kind="step"){
  refreshStepArea();renderBoardLog();
  const finishBoard=()=>{liveShown=Infinity;renderBoardLog()};
  const chunks=chunkText(clean);
+ if(savedVoice()===CLOUD&&!cloudBroken&&!cloudSkip){
+  const cc=cloudChunks(chunks),clang=languageCode();let ci=0;setSpeaking(true);
+  const run=async()=>{
+   if(token!==speakToken)return;
+   if(ci>=cc.length){setSpeaking(false);finishBoard();afterSpeech(kind);return}
+   const idx=ci++;revealForChunk(idx,cc.length);
+   try{
+    const cur=cloudFetch(cc[idx],clang);
+    if(idx+1<cc.length)cloudFetch(cc[idx+1],clang).catch(()=>{});
+    const url=await cur;if(token!==speakToken)return;
+    await cloudPlay(url,slow);if(token!==speakToken)return;
+    run();
+   }catch(e){
+    if(token!==speakToken)return;
+    if(e&&e.name==="NotAllowedError"){cloudSkip=true;speakText(text,slow,kind);cloudSkip=false}
+    else{cloudBroken=true;$("voiceStatus").textContent="The premium voice is not available right now, so this device's voice is used instead.";speakText(text,slow,kind)}
+   }
+  };
+  run();return}
  if(!("speechSynthesis" in window)){
   showCaptionsOn();$("voiceStatus").textContent="Voice playback is not supported in this browser, so captions are shown. Try Chrome or Edge for the teacher's voice.";setSpeaking(true);
   const dur=Math.max(4000,clean.split(" ").length*420);
@@ -452,9 +493,10 @@ function renderLesson(autoSpeak=true){
 }
 async function teach(event){
  event?.preventDefault();const topic=$("topic").value.trim();
+ if(!$("subject").value.trim()){$("subject").focus();alert("Please type the subject you want to learn first, my student!");return}
  if(!topic){$("topic").focus();alert("Please type a topic first, my student!");return}
- stopListening();clearFlow();speakToken++;window.speechSynthesis?.cancel();
- const payload={level:$("level").value,subject:$("subject").value,language:$("language").value,topic,student:$("student").value.trim()};
+ stopListening();clearFlow();speakToken++;stopAllSpeech();
+ const payload={level:$("level").value,subject:$("subject").value.trim(),language:$("language").value,topic,student:$("student").value.trim()};
  setBusy(true);
  try{
   const data=await callTeacher("lesson",payload);
@@ -469,7 +511,7 @@ async function teach(event){
  finally{setBusy(false)}
 }
 function finishLesson(auto){
- clearFlow();stopListening();speakToken++;window.speechSynthesis?.cancel();setSpeaking(false);liveShown=Infinity;renderBoardLog();leaveStage();
+ clearFlow();stopListening();speakToken++;stopAllSpeech();setSpeaking(false);liveShown=Infinity;renderBoardLog();leaveStage();
  if(!completedCurrent){record("lesson",activeLesson.topic);completedCurrent=true}
  if(!currentQuiz.length){showStatus("lessonStatus","Well done! You completed this lesson. Tr. Moris is proud of you! 🎉","good");speakText("Well done! You have completed this lesson. I am proud of you.",false,"final");return}
  renderQuiz();$("quizCard").classList.remove("hidden");$("quizCard").scrollIntoView({behavior:"smooth",block:"start"});
@@ -482,14 +524,14 @@ function nextStep(auto){
 }
 function previousStep(){if(currentStep>0){clearFlow();paused=false;currentStep--;renderLesson(true)}}
 function pausePlayback(message){
- paused=true;clearFlow();speakToken++;window.speechSynthesis?.cancel();setSpeaking(false);stopListening();resetMicLabel();updatePauseBtn();liveShown=Infinity;renderBoardLog();
+ paused=true;clearFlow();speakToken++;stopAllSpeech();setSpeaking(false);stopListening();resetMicLabel();updatePauseBtn();liveShown=Infinity;renderBoardLog();
  $("voiceStatus").textContent=message||"Lesson paused. Press Resume lesson to continue.";
 }
 function resumePlayback(){paused=false;updatePauseBtn();$("voiceStatus").textContent="Continuing the lesson…";speakText(lessonSteps[currentStep])}
 async function askTeacher(question){
  const q=String(question||$("studentQuestion").value).trim();if(!q)return;
  if(!activeLesson){$("voiceStatus").textContent="Start a lesson first, then ask Tr. Moris a question.";return}
- clearFlow();speakToken++;stopRecognitionOnly();window.speechSynthesis?.cancel();setSpeaking(false);isAsking=true;$("askPanel").classList.add("hidden");
+ clearFlow();speakToken++;stopRecognitionOnly();stopAllSpeech();setSpeaking(false);isAsking=true;$("askPanel").classList.add("hidden");
  $("studentQuestion").value=q;$("sendQuestionBtn").disabled=true;$("micBtn").disabled=true;$("voiceStatus").textContent="Tr. Moris is thinking about your question…";
  try{
   const data=await callTeacher("ask",{...activeLesson,question:q,currentStep:lessonSteps[currentStep],conversation:conversation.slice(-8)});
