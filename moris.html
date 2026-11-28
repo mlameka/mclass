@@ -288,13 +288,6 @@ function cloudPlay(url,slow){return new Promise((resolve,reject)=>{
  ttsDone=()=>resolve();a.src=url;a.defaultPlaybackRate=slow?.85:1;a.playbackRate=slow?.85:1;
  const p=a.play();if(p&&p.catch)p.catch(e=>{ttsDone=null;reject(e)})})}
 function cloudChunks(chunks){const out=[];let cur="";for(const c of chunks){if((cur+" "+c).length>580&&cur){out.push(cur);cur=c}else cur=cur?cur+" "+c:c}if(cur)out.push(cur);return out}
-function prefetchStep(stepIdx){
- if(savedVoice()!==CLOUD||cloudBroken||cloudSkip||!lessonSteps[stepIdx])return;
- const nextClean=cleanForSpeech(lessonSteps[stepIdx]);if(!nextClean)return;
- const nextChunks=cloudChunks(chunkText(nextClean));const clang=languageCode();
- if(nextChunks[0])cloudFetch(nextChunks[0],clang).catch(()=>{});
- if(nextChunks[1])setTimeout(()=>cloudFetch(nextChunks[1],clang).catch(()=>{}),450);
-}
 function speakText(text,slow=false,kind="step"){
  clearFlow();const token=++speakToken;
  const clean=cleanForSpeech(text);if(!clean)return;
@@ -305,21 +298,17 @@ function speakText(text,slow=false,kind="step"){
  const chunks=chunkText(clean);
  if(savedVoice()===CLOUD&&!cloudBroken&&!cloudSkip){
   const cc=cloudChunks(chunks),clang=languageCode();let ci=0;setSpeaking(true);
-  cc.forEach((chunk,k)=>{if(k>0)setTimeout(()=>{if(token===speakToken)cloudFetch(chunk,clang).catch(()=>{})},k*350)});
-  if(kind==="step")setTimeout(()=>{if(token===speakToken)prefetchStep(currentStep+1)},900);
   const run=async()=>{
    if(token!==speakToken)return;
    if(ci>=cc.length){setSpeaking(false);finishBoard();afterSpeech(kind);return}
    const idx=ci++;revealForChunk(idx,cc.length);
    try{
-    const cur=cloudFetch(cc[idx],clang);
-    if(idx+1<cc.length)cloudFetch(cc[idx+1],clang).catch(()=>{});
-    const url=await cur.catch(()=>cloudFetch(cc[idx],clang));if(token!==speakToken)return;
+    const url=await cloudFetch(cc[idx],clang);if(token!==speakToken)return;
     await cloudPlay(url,slow);if(token!==speakToken)return;
     run();
    }catch(e){
     if(token!==speakToken)return;
-    const msg=(e&&e.name==="NotAllowedError")?"Tap Resume lesson to allow sound.":"The premium voice could not load. Check your internet and press Resume lesson, or choose Device voice in the Teacher voice menu.";
+    const msg=(e&&e.name==="NotAllowedError")?"Tap Resume lesson to allow sound.":"The premium voice could not load (it may have reached its free limit). Wait a minute, then press Resume lesson, or choose Device voice in the Teacher voice menu.";
     if(activeLesson&&lessonSteps.length)pausePlayback(msg);else{setSpeaking(false);$("voiceStatus").textContent=msg}
    }
   };
