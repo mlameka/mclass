@@ -1,0 +1,166 @@
+/* MClass add-ons: photo background, tuition circle, search bars, role lists, admin layout */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var qa=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+/* ---------- 1. Photo background (A/B/C look) ---------- */
+var PHOTOS=['library-top','campus-walk2','teacher-lecture','library-grand','campus-grass','lecture-whiteboard','library-study','campus-walk','teacher-smartboard'];
+function initBackground(){
+ var bg=document.createElement('div');bg.id='bgPhotos';
+ var wash=document.createElement('div');wash.id='bgWash';
+ document.body.insertBefore(wash,document.body.firstChild);document.body.insertBefore(bg,document.body.firstChild);
+ var k=0;
+ function add(i){var im=new Image();im.alt='';im.decoding='async';im.src='photo-'+PHOTOS[i]+'.jpg';bg.appendChild(im);return im}
+ var first=add(0);first.className='on';
+ setInterval(function(){
+  if(document.hidden)return;
+  var n=(k+1)%PHOTOS.length,nx=bg.children[n]||add(n);
+  var go=function(){bg.children[k].classList.remove('on');nx.classList.add('on');k=n};
+  if(nx.complete)go();else nx.onload=go;
+ },9000);
+ var login=$('login'),app=$('app');
+ function sync(){
+  var inApp=app&&getComputedStyle(app).display!=='none';
+  document.body.classList.toggle('mc-app',!!inApp);
+  document.body.classList.toggle('mc-login',!inApp);
+ }
+ sync();
+ var mo=new MutationObserver(sync);
+ [login,app].forEach(function(e){if(e)mo.observe(e,{attributes:true,attributeFilter:['style','class']})});
+}
+
+/* ---------- 2. Tuition circle ---------- */
+function num(t){return Number(String(t||'').replace(/[^0-9.]/g,''))||0}
+function ugx(n){return Math.round(n).toLocaleString()}
+function drawTuCircle(){
+ var tab=$('t-tuition');if(!tab||typeof cur==='undefined'||!cur||cur.role!=='student')return;
+ var box=$('tuCircle');
+ if(!box){
+  box=document.createElement('div');box.id='tuCircle';
+  var h=tab.querySelector('h3');h.parentNode.insertBefore(box,h.nextSibling);
+ }
+ var fee=num($('myFee')&&$('myFee').innerText),paid=num($('myPaid')&&$('myPaid').innerText);
+ var unlocked=!!cur.fees_unlocked;
+ var pct=fee>0?Math.min(100,Math.round(paid/fee*100)):(Number(cur.tuition_pct)||0);
+ var bal=Math.max(0,fee-paid),C=2*Math.PI*60;
+ var off=C*(1-(unlocked?pct:0)/100);
+ var col=pct>=100?'#16a34a':'#2563eb';
+ var sig=[unlocked,pct,fee,paid].join('|');
+ if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+ var msg=!unlocked?'ENTER THE CODE FROM THE BURSAR OR ADMIN TO SEE YOUR TUITION':(pct>=100?'THANK YOU FOR PAYING YOUR TUITION - 100% PAID':'PAY TUITION - PENDING TUITION');
+ box.innerHTML='<div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="60" fill="none" stroke="rgba(100,116,139,.25)" stroke-width="14"/><circle cx="75" cy="75" r="60" fill="none" stroke="'+col+'" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><div class="mid"><span class="pct" style="color:'+col+'">'+(unlocked?pct+'%':'--')+'</span><span class="lab">'+(unlocked?'PAID':'LOCKED')+'</span></div></div>'+
+ '<div class="lg">'+(unlocked&&fee>0?'<div><span class="dot" style="background:'+col+'"></span>Paid: <b>UGX '+ugx(paid)+'</b></div><div><span class="dot" style="background:#ef4444"></span>Balance: <b>UGX '+ugx(bal)+'</b></div><div><span class="dot" style="background:#94a3b8"></span>Total: <b>UGX '+ugx(fee)+'</b></div>':'')+
+ '<div class="mc-cap" style="color:'+(pct>=100&&unlocked?'#15803d':'#b45309')+';max-width:260px;line-height:1.4;margin-top:4px">'+msg+'</div></div>';
+}
+
+/* ---------- 3. Search bars ---------- */
+function mkSearch(ph){var i=document.createElement('input');i.type='search';i.className='mc-search';i.placeholder=ph||'Search...';i.setAttribute('autocomplete','off');return i}
+function applyFilter(rows,inp){
+ var q=(inp.value||'').trim().toLowerCase();
+ rows.forEach(function(r){r.style.display=(!q||r.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
+}
+function tableRows(t){var b=t.tBodies&&t.tBodies.length?qa('tr',t.tBodies[0]):qa('tr',t).slice(1);return b}
+function scanTables(){
+ qa('.content table').forEach(function(t){
+  if(t.closest('#t-timetable'))return;
+  if(!t.dataset.mcs){
+   t.dataset.mcs='1';
+   var inp=mkSearch('Search this table...');t.parentNode.insertBefore(inp,t);t._mc=inp;
+   inp.addEventListener('input',function(){applyFilter(tableRows(t),inp)});
+   new MutationObserver(function(){applyFilter(tableRows(t),inp);inp.style.display=tableRows(t).length>=5?'':'none'}).observe(t,{childList:true,subtree:true});
+  }
+  t._mc.style.display=tableRows(t).length>=5?'':'none';
+ });
+}
+function scanLists(){
+ qa('.content div[id]').forEach(function(el){
+  if(el.id==='sl'||el.closest('.mc-grp'))return;
+  var items=qa(':scope > .module-item',el);
+  if(!el.dataset.mcs){
+   if(items.length<5)return;
+   el.dataset.mcs='1';
+   var inp=mkSearch('Search this list...');el.parentNode.insertBefore(inp,el);el._mc=inp;
+   inp.addEventListener('input',function(){applyFilter(qa(':scope > .module-item',el),inp)});
+   new MutationObserver(function(){applyFilter(qa(':scope > .module-item',el),inp);inp.style.display=qa(':scope > .module-item',el).length>=5?'':'none'}).observe(el,{childList:true});
+  }
+  if(el._mc)el._mc.style.display=items.length>=5?'':'none';
+ });
+}
+
+/* ---------- 4. Separate lists with search (Admin tab) ---------- */
+var ROLE_GROUPS=[['student','STUDENTS'],['lecturer','LECTURERS'],['bursar','BURSARS'],['padmin','PROGRAMME ADMINS']];
+var rebuilding=false;
+function roleOf(txt){
+ var m=/ - (student|lecturer|bursar|padmin|programme[_ ]?admin|admin) - /i.exec(txt);
+ if(!m)return 'other';var r=m[1].toLowerCase();return /programme/.test(r)?'padmin':r;
+}
+function splitUserList(){
+ var sl=$('sl');if(!sl||rebuilding)return;
+ var items=qa(':scope > .module-item',sl);if(!items.length)return;
+ rebuilding=true;
+ var buckets={};items.forEach(function(it){var r=roleOf(it.textContent);(buckets[r]=buckets[r]||[]).push(it)});
+ var frag=document.createDocumentFragment();
+ ROLE_GROUPS.concat([['other','OTHER']]).forEach(function(g){
+  var list=buckets[g[0]];if(g[0]==='other'&&!list)return;
+  var wrap=document.createElement('div');wrap.className='mc-grp';wrap.dataset.role=g[0];
+  var t=document.createElement('div');t.className='mc-group-title';t.innerHTML=g[1]+'<span class="mc-count">'+(list?list.length:0)+'</span>';
+  var inp=mkSearch('Search '+g[1].toLowerCase()+' by name or reg number...');
+  var body=document.createElement('div');body.className='mc-grp-body';
+  (list||[]).forEach(function(it){body.appendChild(it)});
+  if(!list||!list.length){var e=document.createElement('div');e.style.cssText='font-size:12px;color:#64748b;padding:6px 0';e.textContent='None registered yet.';body.appendChild(e)}
+  inp.addEventListener('input',function(){applyFilter(qa('.module-item',body),inp)});
+  wrap.appendChild(t);wrap.appendChild(inp);wrap.appendChild(body);frag.appendChild(wrap);
+ });
+ sl.innerHTML='';sl.appendChild(frag);
+ setTimeout(function(){rebuilding=false},0);
+}
+function watchUserList(){
+ var sl=$('sl');if(!sl)return;
+ new MutationObserver(function(){if(!rebuilding)splitUserList()}).observe(sl,{childList:true});
+}
+
+/* ---------- 5. Main admin layout changes ---------- */
+function adminLayout(){
+ if(typeof cur==='undefined'||!cur||cur.role!=='admin')return;
+ // attendance tab and mark-all button belong to programme admins now
+ qa('.sidebar button').forEach(function(b){if(/tab\('attendance'\)/.test(b.getAttribute('onclick')||''))b.style.display='none'});
+ qa('button').forEach(function(b){if(/markAllToday/.test(b.getAttribute('onclick')||''))b.style.display='none'});
+ // semester dates and "set all tuition to zero" move to the Settings tab
+ var sem=$('semesterBox'),set=$('adminSettingsOnly');
+ if(sem&&set&&sem.parentNode!==set){
+  var h=document.createElement('h4');h.textContent='Semester dates and tuition reset (main admin only)';h.style.margin='12px 0 4px';
+  set.appendChild(h);set.appendChild(sem);
+ }
+}
+function wrapTab(){
+ var t0=window.tab;if(typeof t0!=='function'||t0._mc)return;
+ window.tab=function(n){
+  if(n==='attendance'&&typeof cur!=='undefined'&&cur&&cur.role==='admin')n='home';
+  var r=t0.apply(this,arguments);
+  setTimeout(function(){scanTables();scanLists();drawTuCircle()},250);
+  return r;
+ };
+ window.tab._mc=1;
+}
+function wrapInit(){
+ var i0=window.init;if(typeof i0!=='function'||i0._mc)return;
+ window.init=async function(){
+  var r=await i0.apply(this,arguments);
+  try{adminLayout();watchUserList();scanTables();scanLists();drawTuCircle()}catch(e){console.error('ext init',e)}
+  return r;
+ };
+ window.init._mc=1;
+}
+function wrapFees(){
+ var f0=window.loadMyFees;if(typeof f0!=='function'||f0._mc)return;
+ window.loadMyFees=async function(){var r=await f0.apply(this,arguments);try{drawTuCircle()}catch(e){}return r};
+ window.loadMyFees._mc=1;
+}
+
+function start(){
+ initBackground();wrapTab();wrapInit();wrapFees();
+ setInterval(function(){try{scanTables();scanLists();drawTuCircle();adminLayout()}catch(e){}},2500);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();

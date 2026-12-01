@@ -1,0 +1,95 @@
+/* MClass look: mix of frosted glass (A), clear-on-photo login (B) and light wash (C) */
+#bgPhotos{position:fixed;inset:0;z-index:-2;background:#0f172a}
+#bgPhotos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
+#bgPhotos img.on{opacity:1}
+#bgWash{position:fixed;inset:0;z-index:-1;pointer-events:none;transition:background .6s}
+body{background:transparent!important}
+body.mc-app #bgWash{background:rgba(246,249,252,.5)}
+body.mc-login #bgWash{background:linear-gradient(180deg,rgba(8,13,28,.5),rgba(8,13,28,.72))}
+/* login (B) */
+.login{background:none!important}
+.box{background:transparent!important;box-shadow:none!important;color:#fff}
+.box h2{color:#fff!important;text-shadow:0 1px 6px rgba(0,0,0,.6);text-align:center;letter-spacing:1px}
+.box p{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.box input{background:transparent!important;border:none!important;border-bottom:1px solid rgba(255,255,255,.7)!important;border-radius:0!important;color:#fff!important;padding:12px 2px!important}
+.box input::placeholder{color:#e2e8f0}
+.box button:not(#installBtn){background:#fff!important;color:#0f172a!important;border-radius:10px}
+/* header, menu and panels (A) */
+.header{background:rgba(255,255,255,.62)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.sidebar{background:rgba(255,255,255,.58)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-right:none!important}
+.sidebar button{background:rgba(255,255,255,.35)!important;border-left-color:rgba(59,130,246,.25)!important}
+.sidebar button.active{background:linear-gradient(90deg,#3b82f6,#0ea5e9)!important}
+.card{background:rgba(255,255,255,.62)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:none!important;box-shadow:none!important}
+.module-item{background:transparent!important;border:none!important;border-left:3px solid rgba(59,130,246,.35)!important;border-bottom:1px solid rgba(15,23,42,.06)!important;border-radius:0!important}
+.warn{border:none!important;border-left:4px solid #ef4444!important}
+.ok{border:none!important;border-left:4px solid #16a34a!important}
+.content [style*="border:1px solid #cbd5e1"]:not(input):not(select):not(textarea):not(button),
+.content [style*="border:2px dashed"]:not(input):not(select):not(textarea):not(button){border-color:transparent!important}
+.content [style*="border:2px solid"]:not(input):not(select):not(textarea):not(button){border-width:0 0 0 4px!important}
+[style*="background:#f0fdf4"]{background:rgba(240,253,244,.5)!important}
+[style*="background:#fef3c7"]{background:rgba(254,243,199,.5)!important}
+[style*="background:#f0f9ff"]{background:rgba(240,249,255,.5)!important}
+[style*="background:#fef2f2"]{background:rgba(254,242,242,.5)!important}
+[style*="background:#f0fdfd"]{background:rgba(240,253,253,.5)!important}
+[style*="background:#fee2e2"]{background:rgba(254,226,226,.5)!important}
+[style*="background:#eef2ff"]{background:rgba(238,242,255,.5)!important}
+[style*="background:#f5f3ff"]{background:rgba(245,243,255,.5)!important}
+[style*="background:#fdf2f8"]{background:rgba(253,242,248,.5)!important}
+
+.content [style*="border: 2px solid"]:not(input):not(select):not(textarea):not(button){border-width:0 0 0 4px!important}
+.content [style*="border: 1px solid rgb(203, 213, 225)"]:not(input):not(select):not(textarea):not(button),
+.content [style*="border: 2px dashed"]:not(input):not(select):not(textarea):not(button){border-color:transparent!important}
+[style*="background: rgb(240, 253, 244)"]{background:rgba(240,253,244,.5)!important}
+[style*="background: rgb(254, 243, 199)"]{background:rgba(254,243,199,.5)!important}
+[style*="background: rgb(240, 249, 255)"]{background:rgba(240,249,255,.5)!important}
+[style*="background: rgb(254, 242, 242)"]{background:rgba(254,242,242,.5)!important}
+[style*="background: rgb(240, 253, 253)"]{background:rgba(240,253,253,.5)!important}
+[style*="background: rgb(254, 226, 226)"]{background:rgba(254,226,226,.5)!important}
+[style*="background: rgb(238, 242, 255)"]{background:rgba(238,242,255,.5)!important}
+[style*="background: rgb(245, 243, 255)"]{background:rgba(245,243,255,.5)!important}
+[style*="background: rgb(253, 242, 248)"]{background:rgba(253,242,248,.5)!important}
+/* faint tables: no grid, only a hairline; timetable keeps its lines */
+th,td{border:none!important;border-bottom:1px solid rgba(15,23,42,.07)!important}
+th{background:rgba(255,255,255,.35)!important}
+#t-timetable th,#t-timetable td{border:1px solid #cbd5e1!important}
+/* smaller registration and entry areas */
+.card input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]),.card select,.card textarea{padding:6px 9px!important;font-size:12px!important;border-radius:7px!important;margin-top:3px!important;margin-bottom:3px!important;background:rgba(255,255,255,.85)!important}
+#t-students input:not([type=file]),#t-students select{max-width:340px;display:block}
+.card textarea{min-height:48px}
+.btn{padding:6px 12px!important;font-size:11px!important;border-radius:7px!important}
+.card .btn[style*="width:100%"]{width:auto!important;min-width:110px;max-width:100%}
+/* small upload / preview / download bars on one line */
+.file-box{display:inline-flex!important;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 8px!important;margin:4px 8px 4px 0!important;border:1px dashed rgba(59,130,246,.45)!important;background:rgba(240,249,255,.55)!important;border-radius:8px!important;text-align:left!important;max-width:100%}
+.file-box input[type=file]{font-size:11px!important;width:auto!important;max-width:210px}
+.content input[type=file]{font-size:11px;width:auto!important;max-width:210px}
+.dwn{display:inline-block!important;width:auto!important;padding:5px 12px!important;margin:3px 6px 3px 0!important;font-size:11px!important}
+iframe[src*="preview"],.pv{max-height:220px}
+/* search boxes */
+.mc-search{display:block;width:100%;max-width:320px;padding:6px 10px!important;margin:6px 0!important;font-size:12px!important;border:1px solid rgba(100,116,139,.35)!important;border-radius:20px!important;background:rgba(255,255,255,.85)!important}
+.mc-group-title{font-weight:800;font-size:13px;margin:14px 0 2px;letter-spacing:.4px}
+.mc-count{font-weight:600;color:#64748b;font-size:11px;margin-left:6px}
+/* tuition circle */
+#tuCircle{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;padding:6px 0 12px}
+#tuCircle .ring{position:relative;width:150px;height:150px}
+#tuCircle .ring svg{width:150px;height:150px;transform:rotate(-90deg)}
+#tuCircle .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#tuCircle .pct{font-size:30px;font-weight:900;line-height:1}
+#tuCircle .lab{font-size:11px;color:#475569;font-weight:700;letter-spacing:.5px}
+#tuCircle .lg{font-size:13px;line-height:2}
+#tuCircle .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.mc-cap{font-weight:900;letter-spacing:.4px;text-transform:uppercase}
+@media(max-width:900px){.sidebar{background:rgba(255,255,255,.9)!important}}
+/* softer inner boxes */
+.content div[style*="background:#fff;"],.content div[style*="background:#ffffff"],.content div[style*="background: rgb(255, 255, 255)"]{background:rgba(255,255,255,.5)!important}
+.content [style*="border:1px solid"]:not(input):not(select):not(textarea):not(button):not(th):not(td),
+.content [style*="border: 1px solid"]:not(input):not(select):not(textarea):not(button):not(th):not(td){border-width:0 0 0 3px!important}
+/* generic: any boxed outline becomes a soft left accent */
+.content [style*="border:1px solid"]:not(input):not(select):not(textarea):not(button):not(th):not(td),
+.content [style*="border: 1px solid"]:not(input):not(select):not(textarea):not(button):not(th):not(td),
+.content [style*="border:2px solid"]:not(input):not(select):not(textarea):not(button):not(th):not(td),
+.content [style*="border: 2px solid"]:not(input):not(select):not(textarea):not(button):not(th):not(td),
+.content [style*="border:3px solid"]:not(input):not(select):not(textarea):not(button):not(th):not(td),
+.content [style*="border: 3px solid"]:not(input):not(select):not(textarea):not(button):not(th):not(td),
+.content [style*="border:4px solid"]:not(input):not(select):not(textarea):not(button):not(th):not(td),
+.content [style*="border: 4px solid"]:not(input):not(select):not(textarea):not(button):not(th):not(td){border-width:0 0 0 4px!important}
+.content div[style*="background:white"],.content div[style*="background: white"]{background:rgba(255,255,255,.5)!important}
