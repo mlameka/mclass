@@ -45,13 +45,13 @@ function drawTuCircle(){
  var pct=fee>0?Math.min(100,Math.round(paid/fee*100)):(Number(cur.tuition_pct)||0);
  var bal=Math.max(0,fee-paid),C=2*Math.PI*60;
  var off=C*(1-(unlocked?pct:0)/100);
- var col=pct>=100?'#16a34a':'#2563eb';
+ var col=pct>=100?'#4ade80':'#38bdf8';
  var sig=[unlocked,pct,fee,paid].join('|');
  if(box.dataset.sig===sig)return;box.dataset.sig=sig;
  var msg=!unlocked?'ENTER THE CODE FROM THE BURSAR OR ADMIN TO SEE YOUR TUITION':(pct>=100?'THANK YOU FOR PAYING YOUR TUITION - 100% PAID':'PAY TUITION - PENDING TUITION');
- box.innerHTML='<div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="60" fill="none" stroke="rgba(100,116,139,.25)" stroke-width="14"/><circle cx="75" cy="75" r="60" fill="none" stroke="'+col+'" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><div class="mid"><span class="pct" style="color:'+col+'">'+(unlocked?pct+'%':'--')+'</span><span class="lab">'+(unlocked?'PAID':'LOCKED')+'</span></div></div>'+
- '<div class="lg">'+(unlocked&&fee>0?'<div><span class="dot" style="background:'+col+'"></span>Paid: <b>UGX '+ugx(paid)+'</b></div><div><span class="dot" style="background:#ef4444"></span>Balance: <b>UGX '+ugx(bal)+'</b></div><div><span class="dot" style="background:#94a3b8"></span>Total: <b>UGX '+ugx(fee)+'</b></div>':'')+
- '<div class="mc-cap" style="color:'+(pct>=100&&unlocked?'#15803d':'#b45309')+';max-width:260px;line-height:1.4;margin-top:4px">'+msg+'</div></div>';
+ box.innerHTML='<div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="60" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="14"/><circle cx="75" cy="75" r="60" fill="none" stroke="'+col+'" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><div class="mid"><span class="pct" style="color:'+col+'">'+(unlocked?pct+'%':'--')+'</span><span class="lab">'+(unlocked?'PAID':'LOCKED')+'</span></div></div>'+
+ '<div class="lg">'+(unlocked&&fee>0?'<div><span class="dot" style="background:'+col+'"></span>Paid: <b>UGX '+ugx(paid)+'</b></div><div><span class="dot" style="background:#f87171"></span>Balance: <b>UGX '+ugx(bal)+'</b></div><div><span class="dot" style="background:#94a3b8"></span>Total: <b>UGX '+ugx(fee)+'</b></div>':'')+
+ '<div class="mc-cap" style="color:'+(pct>=100&&unlocked?'#86efac':'#fde68a')+';max-width:260px;line-height:1.4;margin-top:4px">'+msg+'</div></div>';
 }
 
 /* ---------- 3. Search bars ---------- */
