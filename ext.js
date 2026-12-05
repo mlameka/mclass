@@ -64,6 +64,7 @@ function tableRows(t){var b=t.tBodies&&t.tBodies.length?qa('tr',t.tBodies[0]):qa
 function scanTables(){
  qa('.content table').forEach(function(t){
   if(t.closest('#t-timetable'))return;
+  if(t.dataset.mcs&&!t._mc)return;
   if(!t.dataset.mcs){
    t.dataset.mcs='1';
    var inp=mkSearch('Search this table...');t.parentNode.insertBefore(inp,t);t._mc=inp;

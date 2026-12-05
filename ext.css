@@ -101,3 +101,22 @@ iframe[src*="preview"],.pv{max-height:220px}
 .mc-cap{font-weight:900;letter-spacing:.4px;text-transform:uppercase}
 .group-pill{color:#fff}
 @media(max-width:900px){.sidebar{background:rgba(8,13,28,.94)!important}}
+/* Package 2: Academic tab, progress, grades */
+.ac-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 14px;border-bottom:1px solid rgba(255,255,255,.2)}
+.ac-tabs button{background:transparent!important;border:none;color:#e2e8f0;font-weight:800;font-size:12px;padding:8px 12px;cursor:pointer;border-bottom:3px solid transparent;letter-spacing:.3px}
+.ac-tabs button.on{color:#fff;border-bottom-color:#38bdf8}
+.mk-box{margin-top:18px}.mk-title{margin-bottom:4px}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;border:2px solid #fcd34d;color:#fcd34d;border-radius:50%;font-size:10px;font-weight:900;margin-left:4px;vertical-align:middle}
+.pg-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.pg-legend{font-size:12px;font-weight:800;letter-spacing:.3px;line-height:1.9;max-width:430px}
+.pg-gpa{display:flex;gap:20px;text-align:right}.pg-gpa span{display:block;font-size:11px;font-weight:800;color:#cbd5e1}.pg-gpa b{display:block;font-size:28px;line-height:1.1}.pg-gpa small{font-size:10px;color:#cbd5e1}
+.okc{color:#86efac}.wnc{color:#fde68a}
+.mc-close{font-size:11px;margin-top:4px}
+.cw-up{margin-top:14px}
+.gr-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.gr-row input{width:70px!important;max-width:90px!important}.gr-row .gcm{width:150px!important;max-width:200px!important}.gr-row .del{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fca5a5}
+.adx input,.adx select,#t-lmarks input:not([type=checkbox]),#t-lmarks select{max-width:340px;display:block}
+.adx .msc{display:inline-block!important;width:70px!important}.adx .mcm{display:block;max-width:180px!important}
+#t-lmarks label{font-size:11px;font-weight:800;display:block;margin-top:6px}
+body[data-role="admin"] #examAdminBox,body[data-role="admin"] #lecturerExamMarksBox,body[data-role="lecturer"] #lecturerExamMarksBox{display:none!important}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:600px){#pgTable th,#pgTable td{padding:6px 4px!important;font-size:11px}.pg-gpa{width:100%;justify-content:flex-start;text-align:left}}
