@@ -138,8 +138,10 @@ async function computeProgress(reg){
  return {list:list,gpa:gpa(cur_),cgpa:gpa(list),gpaLabel:last?(last.year+' SEMESTER '+last.sem):''};
 }
 function legend(list){
- var r=list.some(function(o){return o.mark==='R'}),t=list.some(function(o){return o.mark==='RT'});
- return (r?'<div><span class="mk">R</span> RESIT: YOU MISSED THE EXAM. SIT THE EXAM AGAIN.</div>':'')+(t?'<div><span class="mk">RT</span> RETAKE: YOU DID NOT REACH THE PASS MARK. RETAKE THE MODULE.</div>':'');
+ var r=list.filter(function(o){return o.mark==='R'}).map(function(o){return o.code}),t=list.filter(function(o){return o.mark==='RT'}).map(function(o){return o.code});
+ return '<div class="lg-title">WHAT THE CIRCLES MEAN</div>'+
+  '<div><span class="mk">R</span> RESIT: YOU MISSED THE EXAM FOR THIS MODULE. YOU MUST SIT THE EXAM AGAIN.'+(r.length?' <b class="wnc">('+esc(r.join(', '))+')</b>':'')+'</div>'+
+  '<div><span class="mk">RT</span> RETAKE: YOU DID NOT REACH THE PASS MARK OF '+ST.pass_mark+'. YOU MUST RETAKE THE MODULE.'+(t.length?' <b class="wnc">('+esc(t.join(', '))+')</b>':'')+'</div>';
 }
 async function renderProgress(){
  var box=$('ac-progress');if(!box)return;
@@ -147,7 +149,7 @@ async function renderProgress(){
  var rows=p.list.map(function(o){
   return '<tr><td>'+esc(o.year)+'</td><td>'+esc(o.code)+'</td><td>'+esc(o.title)+(o.mark?' <span class="mk">'+o.mark+'</span>':'')+'</td><td>'+o.cu+'</td><td>'+(o.absent?'-':o.score)+'</td><td>'+(o.grade?esc(o.grade.grade):'-')+'</td><td>'+(o.grade?Number(o.grade.points).toFixed(1):'-')+'</td></tr>';
  }).join('');
- box.innerHTML='<div class="pg-top"><div class="pg-legend">'+(legend(p.list)||'<span class="mc-cap">NO RESIT OR RETAKE MARKS</span>')+'</div><div class="pg-gpa"><div><span>GPA</span><b>'+(p.gpa==null?'-':p.gpa.toFixed(2))+'</b><small>'+esc(p.gpaLabel)+'</small></div><div><span>CGPA</span><b>'+(p.cgpa==null?'-':p.cgpa.toFixed(2))+'</b><small>ALL YEARS</small></div></div></div>'+
+ box.innerHTML='<div class="pg-top"><div class="pg-legend">'+legend(p.list)+'</div><div class="pg-gpa"><div><span>GPA</span><b>'+(p.gpa==null?'-':p.gpa.toFixed(2))+'</b><small>'+esc(p.gpaLabel)+'</small></div><div><span>CGPA</span><b>'+(p.cgpa==null?'-':p.cgpa.toFixed(2))+'</b><small>ALL YEARS</small></div></div></div>'+
   '<div class="tbl-scroll"><table id="pgTable" data-mcs="1"><thead><tr><th>Academic year</th><th>Code</th><th>Module</th><th>Credit units</th><th>Score</th><th>Grade</th><th>Grade points</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">No results yet.</td></tr>')+'</tbody></table></div>'+
   '<button class="btn" id="pgPdf">EXPORT TO PDF</button>';
  $('pgPdf').onclick=exportPdf;
@@ -155,7 +157,7 @@ async function renderProgress(){
 function exportPdf(){
  var p=LAST;if(!p||!p.list)return;
  var rows=p.list.map(function(o){return '<tr><td>'+esc(o.year)+'</td><td>'+esc(o.code)+'</td><td>'+esc(o.title)+(o.mark?' ('+o.mark+')':'')+'</td><td>'+o.cu+'</td><td>'+(o.absent?'-':o.score)+'</td><td>'+(o.grade?esc(o.grade.grade):'-')+'</td><td>'+(o.grade?Number(o.grade.points).toFixed(1):'-')+'</td></tr>'}).join('');
- var lg=(p.list.some(function(o){return o.mark==='R'})?'(R) RESIT: MISSED THE EXAM. ':'')+(p.list.some(function(o){return o.mark==='RT'})?'(RT) RETAKE: BELOW THE PASS MARK.':'');
+ var lg='(R) RESIT: YOU MISSED THE EXAM FOR THIS MODULE. SIT THE EXAM AGAIN.<br>(RT) RETAKE: YOU DID NOT REACH THE PASS MARK OF '+ST.pass_mark+'. RETAKE THE MODULE.';
  var w=window.open('','_blank');if(!w){alert('Allow pop-ups to export the PDF');return}
  w.document.write('<html><head><title>Academic Progress - '+esc(cur.reg_no)+'</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#111}table{border-collapse:collapse;width:100%;margin-top:14px}th,td{border-bottom:1px solid #ccc;padding:7px;text-align:left;font-size:13px}th{background:#f1f5f9}.top{display:flex;justify-content:space-between;align-items:flex-start}.g{text-align:right;font-weight:bold}</style></head><body><div class="top"><div><h2>ACADEMIC PROGRESS</h2><div>'+esc(cur.name)+' &middot; '+esc(cur.reg_no)+'</div><div style="margin-top:8px;font-size:12px;font-weight:bold">'+lg+'</div></div><div class="g">GPA: '+(p.gpa==null?'-':p.gpa.toFixed(2))+'<br>CGPA: '+(p.cgpa==null?'-':p.cgpa.toFixed(2))+'</div></div><table><thead><tr><th>Academic year</th><th>Code</th><th>Module</th><th>Credit units</th><th>Score</th><th>Grade</th><th>Grade points</th></tr></thead><tbody>'+rows+'</tbody></table><script>setTimeout(function(){window.print()},300)<\/script></body></html>');
  w.document.close();

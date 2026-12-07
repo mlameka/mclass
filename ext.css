@@ -120,3 +120,4 @@ iframe[src*="preview"],.pv{max-height:220px}
 body[data-role="admin"] #examAdminBox,body[data-role="admin"] #lecturerExamMarksBox,body[data-role="lecturer"] #lecturerExamMarksBox{display:none!important}
 .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:600px){#pgTable th,#pgTable td{padding:6px 4px!important;font-size:11px}.pg-gpa{width:100%;justify-content:flex-start;text-align:left}}
+.lg-title{font-size:10px;letter-spacing:.8px;color:#cbd5e1;margin-bottom:2px}
