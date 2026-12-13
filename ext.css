@@ -121,3 +121,31 @@ body[data-role="admin"] #examAdminBox,body[data-role="admin"] #lecturerExamMarks
 .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:600px){#pgTable th,#pgTable td{padding:6px 4px!important;font-size:11px}.pg-gpa{width:100%;justify-content:flex-start;text-align:left}}
 .lg-title{font-size:10px;letter-spacing:.8px;color:#cbd5e1;margin-bottom:2px}
+/* Package 3: requests */
+.rq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:10px}
+.rq-card{padding:12px 12px 12px 14px;border-left:3px solid rgba(255,255,255,.4);cursor:pointer;background:rgba(255,255,255,.06)}
+.rq-card:hover{background:rgba(255,255,255,.14)}
+.rq-card b{display:block;margin-bottom:4px}.rq-card span{font-size:12px;color:#cbd5e1}
+.rq-modal{position:fixed;inset:0;background:rgba(8,13,28,.82);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px}
+.rq-box{position:relative;max-width:560px;width:100%;max-height:90vh;overflow:auto;background:rgba(15,23,42,.94);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:18px;color:#f8fafc}
+.rq-box p{margin:8px 0;font-size:13px;line-height:1.5}
+.rq-x{position:absolute;top:8px;right:12px;background:transparent!important;border:none;color:#fff;font-size:24px;cursor:pointer}
+.rq-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.rq-box label{display:block;font-size:11px;font-weight:800;margin-top:8px;letter-spacing:.3px}
+.rq-box input,.rq-box textarea,.rq-box select{width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.6);color:#fff;padding:6px 2px;font-size:13px;color-scheme:dark}
+.rq-box select option{color:#0f172a;background:#fff}
+.rq-menu{position:absolute;z-index:9998;background:rgba(15,23,42,.97);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:4px;width:180px}
+.rq-menu button{display:block;width:100%;text-align:left;background:transparent;border:none;color:#fff;padding:8px 10px;cursor:pointer;font-size:12px}
+.rq-menu button:hover{background:rgba(255,255,255,.15)}
+.rq-item{padding:10px 12px;margin:8px 0;border-left:4px solid #fde68a;background:rgba(255,255,255,.05)}
+.rq-item.rq-approved{border-left-color:#4ade80}.rq-item.rq-rejected{border-left-color:#f87171}
+.rq-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rq-st{font-weight:900;font-size:12px;letter-spacing:.5px;color:#fde68a}
+.rq-approved .rq-st{color:#86efac}.rq-rejected .rq-st{color:#fca5a5}
+.rq-line{font-size:12px;margin-top:3px}.rq-rej{color:#fca5a5}
+.rq-inbox-title{font-weight:900;letter-spacing:.5px;font-size:14px;margin:6px 0 4px}
+.rq-count{display:inline-block;min-width:22px;padding:1px 7px;border-radius:12px;background:#f59e0b;color:#0f172a;font-size:12px;text-align:center}
+.rq-act{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rq-act label{width:100%;font-size:10px;font-weight:800}
+.rq-act input{max-width:150px!important;display:inline-block}.rq-act .rq-why{max-width:220px!important}
+tr.rq-row td{color:#fde68a!important;font-weight:800}
+.rq-dots{font-size:16px!important;padding:2px 10px!important}

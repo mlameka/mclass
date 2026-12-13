@@ -318,6 +318,6 @@ function wrapLoadAll(){
  window.loadAll=async function(){var r=await l0.apply(this,arguments);try{if(role()==='student'&&$('t-academic'))await applyAssignmentExpiry()}catch(e){}return r};
  window.loadAll._m2=1;
 }
-function start(){wrapTab2();wrapInit2();wrapLoadAll()}
+function start(){window.MCProgress=computeProgress;window.MCLoadSettings=loadSettings;window.MCSettings=function(){return ST};wrapTab2();wrapInit2();wrapLoadAll()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
