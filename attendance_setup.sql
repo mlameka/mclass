@@ -190,25 +190,26 @@ CREATE OR REPLACE FUNCTION public.record_online_lecture_ping(
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
 AS $$
 DECLARE v_reg text; v_lecture uuid; v_seconds integer; v_last timestamptz;
-        v_checkin boolean := false; v_now timestamptz := now();
+        v_checkin boolean := false; v_now timestamptz := now(); v_end timestamptz;
 BEGIN
   v_reg := public.me_reg();
   IF auth.uid() IS NULL OR v_reg IS NULL OR public.me_role()<>'student' THEN
     RAISE EXCEPTION 'Student login required';
   END IF;
-  SELECT lecture_id,active_seconds,last_ping_at
-    INTO v_lecture,v_seconds,v_last
-  FROM public.online_lecture_sessions
-  WHERE id=p_session_id AND reg_no=v_reg AND ended_at IS NULL
-  FOR UPDATE;
+  SELECT s.lecture_id,s.active_seconds,s.last_ping_at,
+         (l.scheduled_date+l.scheduled_start+make_interval(mins=>l.duration_minutes)) AT TIME ZONE 'Africa/Kampala'
+    INTO v_lecture,v_seconds,v_last,v_end
+  FROM public.online_lecture_sessions s JOIN public.lectures l ON l.id=s.lecture_id
+  WHERE s.id=p_session_id AND s.reg_no=v_reg AND s.ended_at IS NULL
+  FOR UPDATE OF s;
   IF NOT FOUND THEN RAISE EXCEPTION 'Session not found or already ended'; END IF;
   IF v_now-v_last >= interval '20 seconds' THEN
-    v_seconds := v_seconds + LEAST(30,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM(v_now-v_last)))::integer));
+    v_seconds := v_seconds + LEAST(30,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM(LEAST(v_now,v_end)-v_last)))::integer));
     UPDATE public.online_lecture_sessions
       SET active_seconds=v_seconds,last_ping_at=v_now
       WHERE id=p_session_id;
   END IF;
-  IF p_checkin AND NOT EXISTS (
+  IF p_checkin AND v_now<=v_end AND NOT EXISTS (
     SELECT 1 FROM public.online_lecture_checkins
     WHERE session_id=p_session_id AND checked_in_at>v_now-interval '5 minutes'
   ) THEN
@@ -227,20 +228,21 @@ RETURNS integer
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
 AS $$
 DECLARE v_reg text; v_lid uuid; v_seconds integer; v_last timestamptz;
-        v_duration integer; v_total integer; v_checks integer;
+        v_duration integer; v_total integer; v_checks integer; v_end timestamptz;
 BEGIN
   v_reg := public.me_reg();
   IF auth.uid() IS NULL OR v_reg IS NULL OR public.me_role()<>'student' THEN
     RAISE EXCEPTION 'Student login required';
   END IF;
-  SELECT s.lecture_id,s.active_seconds,s.last_ping_at,l.duration_minutes
-    INTO v_lid,v_seconds,v_last,v_duration
+  SELECT s.lecture_id,s.active_seconds,s.last_ping_at,l.duration_minutes,
+         (l.scheduled_date+l.scheduled_start+make_interval(mins=>l.duration_minutes)) AT TIME ZONE 'Africa/Kampala'
+    INTO v_lid,v_seconds,v_last,v_duration,v_end
   FROM public.online_lecture_sessions s
   JOIN public.lectures l ON l.id=s.lecture_id
   WHERE s.id=p_session_id AND s.reg_no=v_reg AND s.ended_at IS NULL
   FOR UPDATE OF s;
   IF NOT FOUND THEN RAISE EXCEPTION 'Session not found or already ended'; END IF;
-  v_seconds := v_seconds + LEAST(30,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM(now()-v_last)))::integer));
+  v_seconds := v_seconds + LEAST(30,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM(LEAST(now(),v_end)-v_last)))::integer));
   UPDATE public.online_lecture_sessions SET active_seconds=v_seconds,last_ping_at=now(),ended_at=now()
   WHERE id=p_session_id;
   SELECT coalesce(sum(active_seconds),0),coalesce(sum(checkin_count),0)
