@@ -25,6 +25,9 @@ DROP TRIGGER IF EXISTS lecture_schedule_to_log_trg ON public.lectures;
 CREATE TRIGGER lecture_schedule_to_log_trg AFTER UPDATE OF scheduled_date ON public.lectures
 FOR EACH ROW EXECUTE FUNCTION public.lecture_to_log();
 
+CREATE UNIQUE INDEX IF NOT EXISTS online_lecture_one_active_session
+  ON public.online_lecture_sessions(reg_no,lecture_id) WHERE ended_at IS NULL;
+
 ALTER TABLE public.online_lecture_sessions
   ADD COLUMN IF NOT EXISTS checkin_count integer NOT NULL DEFAULT 0,
   ADD COLUMN IF NOT EXISTS qualified_at timestamptz,
@@ -171,6 +174,10 @@ BEGIN
              WHERE reg_no=v_reg AND lecture_id=p_lecture_id::text) THEN
     RAISE EXCEPTION 'Attendance has already been recorded for this lecture';
   END IF;
+  SELECT id INTO v_session FROM public.online_lecture_sessions
+   WHERE reg_no=v_reg AND lecture_id=p_lecture_id AND ended_at IS NULL
+   ORDER BY started_at DESC LIMIT 1;
+  IF FOUND THEN RETURN v_session; END IF;
   INSERT INTO public.online_lecture_sessions(lecture_id,reg_no,started_at,last_ping_at)
   VALUES(p_lecture_id,v_reg,now(),now()) RETURNING id INTO v_session;
   RETURN v_session;
