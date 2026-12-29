@@ -103,6 +103,12 @@ body.embedded header,body.embedded .stats,body.embedded footer{display:none!impo
 body.embedded main{max-width:none!important;width:100%;min-height:100dvh;padding:8px!important;margin:0!important}
 body.embedded .layout{display:grid!important;grid-template-columns:minmax(230px,280px) minmax(0,1fr);gap:10px;height:calc(100dvh - 16px);align-items:stretch}
 body.embedded .layout>aside{display:block!important;position:relative;top:auto;min-width:0;max-height:100%;overflow-y:auto;background:#ffffff;backdrop-filter:none}
+/* Match the transparent MCLASS surfaces while keeping all text readable */
+.panel,.card{background:transparent!important;box-shadow:none!important;border-color:rgba(100,116,139,.22)!important}
+body.embedded .layout>aside{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+body.embedded #lessonCard{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.panel2,.talkbox{background:transparent!important}
+
 body.embedded .layout>section{height:100%;min-height:0;min-width:0;overflow-y:auto}
 body.embedded #lessonCard{min-height:calc(100dvh - 16px);height:calc(100dvh - 16px);margin:0;padding:10px;display:flex;flex-direction:column;overflow:hidden;background:#f8fbff;border-color:#cbd8e8}
 body.embedded #lessonCard>.lessonhead,body.embedded #lessonTitle{display:none!important}
