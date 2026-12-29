@@ -179,6 +179,80 @@ body.embedded .layout > aside.panel label,
 body.embedded .layout > aside.panel p {
   background: transparent !important;
 }
+
+/* Full-screen teaching board after a lesson starts in MCLASS. */
+body.embedded.stage main,
+body.stage main {
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+body.embedded.stage #lessonCard,
+body.stage #lessonCard {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 20 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  background: transparent !important;
+}
+body.embedded.stage .classroom,
+body.stage .classroom {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+body.embedded.stage .board,
+body.stage .board {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: clamp(18px, 3vw, 42px) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: auto !important;
+}
+body.embedded.stage .boardbody,
+body.stage .boardbody {
+  min-height: 0 !important;
+}
+body.embedded.stage #boardContent,
+body.stage #boardContent {
+  max-height: none !important;
+  overflow: visible !important;
+  padding-bottom: 90px !important;
+}
+body.embedded.stage .toolbar,
+body.stage .toolbar {
+  position: fixed !important;
+  z-index: 25 !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: 10px !important;
+  justify-content: center !important;
+  max-height: 20vh !important;
+  overflow-y: auto !important;
+  padding: 8px !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  background: #102d36d9 !important;
+  backdrop-filter: blur(8px);
+}
+
 </style>
 </head>
 <body>
