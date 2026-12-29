@@ -96,6 +96,22 @@ body.stage .bline{font-size:clamp(17px,2vw,26px)}body.stage .bheading{font-size:
 .muted,.small{color:var(--muted);font-size:12px}.hidden{display:none!important}
 @media(max-width:780px){.layout{grid-template-columns:1fr}.panel{position:static}.card{padding:16px}.stats{gap:7px}}
 @media print{header,.panel,.no-print{display:none!important}body{background:white}.layout{display:block}main{padding:0}.card{box-shadow:none;border:0}}
+
+/* MCLASS embedded classroom: transparent, full-viewport teaching board */
+body.embedded{min-height:100%;background:transparent}
+body.embedded header,body.embedded .stats,body.embedded footer{display:none!important}
+body.embedded main{max-width:none!important;width:100%;height:100dvh;padding:8px!important;margin:0!important}
+body.embedded .layout{display:block!important;height:100%;}
+body.embedded .layout>aside{display:none!important}
+body.embedded .layout>section{height:100%;min-height:0}
+body.embedded #lessonCard{height:100%;min-height:0;margin:0;padding:10px;display:flex;flex-direction:column;overflow:hidden;background:rgba(255,255,255,.55);border-color:rgba(148,163,184,.35)}
+body.embedded #lessonCard>.lessonhead,body.embedded #lessonTitle{display:none!important}
+body.embedded .classroom{flex:1;min-height:0;display:flex!important}
+body.embedded .board{flex:1;min-height:0;display:flex;flex-direction:column;background:rgba(14,42,50,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:rgba(255,255,255,.24)}
+body.embedded .boardbody{flex:1;min-height:0}
+body.embedded #boardContent{max-height:none;flex:1;min-height:0}
+body.embedded .toolbar{flex:0 0 auto}
+@media(max-width:780px){body.embedded main{padding:5px!important}body.embedded #lessonCard{padding:7px}body.embedded .board{padding:9px}}
 </style>
 </head>
 <body>
@@ -308,8 +324,12 @@ function speakText(text,slow=false,kind="step"){
     run();
    }catch(e){
     if(token!==speakToken)return;
-    const msg=(e&&e.name==="NotAllowedError")?"Tap Resume lesson to allow sound.":"The premium voice could not load (it may have reached its free limit). Wait a minute, then press Resume lesson, or choose Device voice in the Teacher voice menu.";
-    if(activeLesson&&lessonSteps.length)pausePlayback(msg);else{setSpeaking(false);$("voiceStatus").textContent=msg}
+    cloudBroken=true;
+    try{localStorage.setItem(VOICE_KEY,"")}catch(e){}
+    populateVoices();
+    $("voiceStatus").textContent="The internet voice is unavailable. Tr. Moris has switched automatically to the best available voice on this device.";
+    speakText(clean,slow,kind);
+    return;
    }
   };
   run();return}
@@ -359,6 +379,7 @@ function stepCardHtml(){
 function refreshStepArea(){if(!activeLesson||!lessonSteps.length)return;$("stepArea").innerHTML=stepCardHtml();setSpeaking(isSpeaking)}
 /* ===== Classroom (stage) mode: the board fills the screen, controls sit just below it ===== */
 function enterStage(){document.body.classList.add("stage");window.scrollTo(0,0)}
+try{if(window.self!==window.top){document.body.classList.add("embedded");document.body.classList.add("stage")}}catch(e){document.body.classList.add("embedded");document.body.classList.add("stage")}
 function leaveStage(){document.body.classList.remove("stage")}
 function togglePanel(id){["askPanel","voicePanel"].forEach(p=>{const el=$(p);if(p===id)el.classList.toggle("hidden");else el.classList.add("hidden")});if(id==="askPanel"&&!$("askPanel").classList.contains("hidden"))$("studentQuestion").focus()}
 /* ===== Diagrams: Gemini draws SVG, page sanitises it and "draws" it on the board ===== */
