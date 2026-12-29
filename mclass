@@ -1,0 +1,115 @@
+/* MClass Package 4: programme admin role, blocks, modules, timetable, student placement */
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var qa=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function role(){return (typeof cur!=='undefined'&&cur)?cur.role:null}
+var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+function blockLabel(b){var a=new Date(b.start_date+'T00:00:00'),z=new Date(b.end_date+'T00:00:00');return String(b.name||'BLOCK').toUpperCase()+' ('+a.getDate()+' '+MON[a.getMonth()]+' - '+z.getDate()+' '+MON[z.getMonth()]+' '+z.getFullYear()+')'}
+function place(g,y,s){return (g||'')+' '+(y||'?')+'.'+(s||'?')}
+function today(){return new Date().toISOString().slice(0,10)}
+async function fn(name,body){
+ try{var r=await sup.functions.invoke(name,{body:body});if(r.error)return{ok:false,message:r.error.message||'Request failed'};var d=r.data||{};return d.ok===false?{ok:false,message:d.message||d.error||'Failed'}:{ok:true,data:d}}catch(e){return{ok:false,message:String(e.message||e)}}
+}
+var BL=[],MODS=[],PL={};
+function sec(id,html){var d=document.createElement('div');d.id=id;d.className='card';d.style.display='none';d.innerHTML=html;document.querySelector('.content').appendChild(d);return d}
+
+/* ---------- admin: register programme admin ---------- */
+async function buildAdminReg(){
+ var t=$('t-students');if(!t||$('paReg')||role()!=='admin')return;
+ var g=await sup.from('course_groups').select('name').order('name');
+ var groups=(g.data||[]).map(function(x){return x.name});
+ var d=document.createElement('div');d.id='paRegBox';d.style.cssText='border-left:4px solid #a78bfa;padding:6px 10px;margin:10px 0';
+ d.innerHTML='<h4>&#128188; Register PROGRAMME ADMIN</h4>'+
+  '<input id="paName" placeholder="Full Name">'+
+  '<input id="paReg" placeholder="Staff ID">'+
+  '<div style="position:relative;max-width:340px">'+
+   '<input id="paGrp" autocomplete="off" placeholder="Write or choose group (for example GBE)">'+
+   '<div id="paGrpDrop" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:999;max-height:180px;overflow-y:auto;background:#0f172a;border:1px solid rgba(255,255,255,.35);border-radius:8px"></div>'+
+  '</div>'+
+  '<input id="paPw" placeholder="Password" type="password">'+
+  '<input id="paEm" placeholder="Email">'+
+  '<button class="btn btn-green" id="paBtn">Register Programme Admin</button>'+
+  '<div id="paMsg"></div>';
+ var h=t.querySelector('h3');h.parentNode.insertBefore(d,h.nextSibling);
+
+ var inp=$('paGrp'),drop=$('paGrpDrop');
+ function renderDrop(){
+  var q=inp.value.trim().toLowerCase();
+  var list=groups.filter(function(name){return !q||name.toLowerCase().indexOf(q)!==-1});
+  if(!list.length){drop.style.display='none';return}
+  drop.innerHTML=list.map(function(name){
+   return '<div class="pa-opt" data-v="'+esc(name)+'" style="padding:8px 10px;cursor:pointer;font-size:12px;color:#fff;border-bottom:1px solid rgba(255,255,255,.1)">'+esc(name)+'</div>';
+  }).join('');
+  drop.style.display='block';
+ }
+ inp.addEventListener('focus',renderDrop);
+ inp.addEventListener('click',renderDrop);
+ inp.addEventListener('input',renderDrop);
+ drop.addEventListener('mousedown',function(e){
+  var opt=e.target.closest('.pa-opt');
+  if(opt){e.preventDefault();inp.value=opt.dataset.v;drop.style.display='none'}
+ });
+ document.addEventListener('click',function(e){
+  if(!e.target.closest('#paGrp')&&!e.target.closest('#paGrpDrop'))drop.style.display='none';
+ });
+
+ $('paBtn').onclick=async function(){
+  var b={action:'create_padmin',name:$('paName').value.trim(),reg_no:$('paReg').value.trim(),course_group:$('paGrp').value.trim(),password:$('paPw').value,email:$('paEm').value.trim()};
+  if(!b.name||!b.reg_no||!b.course_group||b.password.length<4)return alert('Enter the name, staff ID, group and a password of at least 4 characters');
+  var r=await fn('padmin-users',b);
+  if(!r.ok)return alert('Could not register: '+r.message);
+  if(groups.indexOf(b.course_group)===-1){groups.push(b.course_group);groups.sort()}
+  $('paMsg').innerHTML='<div class="ok">Programme admin registered: '+esc(b.name)+' ('+esc(b.course_group)+')</div>';
+  ['paName','paReg','paGrp','paPw','paEm'].forEach(function(i){$(i).value=''});try{loadAll()}catch(e){}
+ };
+}
+
+/* ---------- programme admin shell ---------- */
+function showCustom(n,btn,open){
+ qa('.content > div').forEach(function(d){d.style.display='none'});$('t-'+n).style.display='block';
+ qa('.sidebar button').forEach(function(b){b.classList.remove('active')});if($(btn))$(btn).classList.add('active');
+ try{pauseMoris()}catch(e){}if(open)open();
+}
+function buildPadmin(){
+ if(role()!=='padmin'||$('t-pah'))return;
+ qa('.sidebar button').forEach(function(b){if(b.id!=='tset'&&!/doLogout/.test(b.getAttribute('onclick')||''))b.style.display='none'});
+ var ref=$('tset');
+ [['tpah','1. Home','pah'],['tpam','2. Modules','pam'],['tpaa','3. Attendance','paa'],['tpat','4. Timetable','pat']].forEach(function(x){var b=document.createElement('button');b.id=x[0];b.setAttribute('onclick',"tab('"+x[2]+"');closeMenu()");b.textContent=x[1];ref.parentNode.insertBefore(b,ref)});
+ ref.textContent='5. Settings';
+ sec('t-pah','<h3>1. Home</h3><div id="pahBody"></div>');
+ sec('t-pam','<h3>2. Modules</h3><div id="pamBody"></div>');
+ sec('t-paa','<h3>3. Attendance</h3><div id="paaBody"></div>');
+ sec('t-pat','<h3>4. Timetable</h3><div id="patBody"></div>');
+}
+async function loadBlocks(){
+ var g=cur.course_group;
+ var b=await sup.from('blocks').select('*').eq('course_group',g).order('start_date');BL=b.data||[];
+ var m=await sup.from('modules').select('*').eq('course_group',g);MODS=(m.data||[]).filter(function(x){return x.block_id});
+}
+function activeBlocks(){return BL.filter(function(b){return b.end_date>=today()})}
+
+/* ----- home ----- */
+async function openPaHome(){
+ await loadBlocks();
+ var s=await sup.rpc('padmin_list_students',{p_q:''});var st=s.data||[];
+ var soon=activeBlocks().filter(function(b){return (new Date(b.end_date)-new Date())<14*864e5});
+ $('pahBody').innerHTML='<div class="mc-cap" style="font-size:15px;margin:6px 0">PROGRAMME ADMIN - '+esc(cur.course_group||'')+'</div><div class="pa-stats"><div><b>'+st.length+'</b><span>STUDENTS</span></div><div><b>'+activeBlocks().length+'</b><span>ACTIVE BLOCKS</span></div><div><b>'+MODS.length+'</b><span>MODULES</span></div></div>'+
+  (soon.length?'<div class="mc-cap wnc" style="margin-top:10px">BLOCKS ENDING SOON: '+soon.map(function(b){return esc(blockLabel(b))}).join(', ')+'. THEIR MODULES AND TIMETABLE DELETE AUTOMATICALLY WHEN THE BLOCK ENDS.</div>':'')+
+  '<div style="margin-top:14px;font-size:13px;line-height:1.7">1. In <b>Modules</b>: add the programme details, the blocks and the modules with their notes.<br>2. In <b>Attendance</b>: search a student by registration number and set the year, semester and block.<br>3. In <b>Timetable</b>: choose a block and add the module, day and time.</div>';
+}
+
+/* ----- modules ----- */
+async function openPaModules(){
+ await loadBlocks();
+ var inf=await sup.from('programme_info').select('*').eq('course_group',cur.course_group).order('year_of_entry',{ascending:false});
+ var ab=activeBlocks();
+ var h='<h4>PROGRAMME DETAILS</h4><div class="pa-row"><input id="piYear" type="number" placeholder="Year of entry e.g. 2026"><input id="piProg" placeholder="Programme name"><input id="piYrs" type="number" placeholder="Years of study"><input id="piCnt" type="number" placeholder="Number of modules"></div><button class="btn btn-green" id="piSave">SAVE PROGRAMME DETAILS</button>'+
+  (inf.data||[]).map(function(x){return '<div class="module-item"><b>'+esc(x.course_group)+'</b> - YEAR OF ENTRY '+x.year_of_entry+' - '+esc(x.programme)+' - '+x.study_years+' YEARS - '+x.modules_count+' MODULES <button class="del" data-pi="'+esc(x.id)+'">DELETE</button></div>'}).join('')+
+  '<h4 style="margin-top:20px">BLOCKS</h4><div class="pa-row"><select id="bkYear">'+[1,2,3,4,5,6].map(function(n){return '<option value="'+n+'">Year '+n+'</option>'}).join('')+'</select><select id="bkSem"><option value="1">Semester 1</option><option value="2">Semester 2</option></select><input id="bkName" placeholder="Block name e.g. BLOCK ONE"><div><label>Starts</label><input id="bkStart" type="date"></div><div><label>Ends (it deletes itself after this date)</label><input id="bkEnd" type="date"></div></div><button class="btn btn-green" id="bkAdd">ADD BLOCK</button>'+
+  BL.map(function(b){return '<div class="module-item'+(b.end_date<today()?' pa-old':'')+'"><b>'+esc(place(b.course_group,b.year_of_study,b.semester))+'</b> - '+esc(blockLabel(b))+' <button class="del" data-bk="'+esc(b.id)+'">DELETE</button></div>'}).join('')+
+  '<h4 style="margin-top:20px">ADD MODULE</h4><div class="pa-row"><select id="mdBlock">'+(ab.length?ab.map(function(b){return '<option value="'+esc(b.id)+'">'+esc(place(b.course_group,b.year_of_study,b.semester)+' - '+blockLabel(b))+'</option>'}).join(''):'<option value="">Add a block first</option>')+'</select><input id="mdCode" placeholder="Module code"><input id="mdName" placeholder="Module name"><input id="mdCu" type="number" min="1" max="12" placeholder="Credit units"><input id="mdLec" placeholder="Lecturer (optional)"></div><button class="btn btn-green" id="mdAdd">ADD MODULE</button><div class="mc-cap" style="font-size:11px;margin-top:4px">YOU CAN ADD NOTES LATER, WHEN YOU ARE READY.</div>'+
+  '<h4 style="margin-top:20px">MODULES BY BLOCK</h4><div id="mdList"></div>';
+ $('pamBody').innerHTML=h;
+ $('piSave').onclick=savePi;$('bkAdd').onclick=addBlock;$('mdAdd').onclick=addModule;
