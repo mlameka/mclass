@@ -489,7 +489,7 @@ function speakText(text,slow=false,kind="step"){
   u.lang=voice?voice.lang:lang;if(voice)u.voice=voice;
   u.rate=slow?.8:.95;u.pitch=male?1:.7;
   u.onend=next;
-  u.onerror=ev=>{if(token!==speakToken)return;if(ev.error==="canceled"||ev.error==="interrupted")return;setSpeaking(false);finishBoard();showCaptionsOn();$("voiceStatus").textContent="The voice could not play on this device, so captions are shown. The lesson will continue.";advanceTimer=setTimeout(()=>afterSpeech(kind),Math.max(3000,clean.split(" ").length*420))};
+  u.onerror=ev=>{if(token!==speakToken)return;if(ev.error==="canceled"||ev.error==="interrupted")return;setSpeaking(false);finishBoard();showCaptionsOn();$("voiceStatus").textContent="The voice could not play on this device, so captions are shown. The lesson will continue.";advanceTimer=setTimeout(()=>afterSpeech(kind),3000)};
   window.speechSynthesis.speak(u);
  };
  next();
@@ -497,17 +497,17 @@ function speakText(text,slow=false,kind="step"){
 function afterSpeech(kind){
  if(paused||!activeLesson||kind==="final")return;
  if(voiceModeEnabled)openQuestionWindow();
- else scheduleAdvance(kind==="answer"?4000:1500);
+ else scheduleAdvance(3000);
 }
 function scheduleAdvance(ms){clearTimeout(advanceTimer);advanceTimer=setTimeout(()=>{if(!paused)nextStep(true)},ms)}
-function closeWindowIfIdle(){if(isAsking)return;questionWindow=false;stopRecognitionOnly();resetMicLabel();scheduleAdvance(200)}
+function closeWindowIfIdle(){if(isAsking)return;questionWindow=false;stopRecognitionOnly();resetMicLabel();scheduleAdvance(3000)}
 function openQuestionWindow(){
  questionWindow=true;heardSomething=false;
  $("voiceStatus").textContent="Any question? Speak now, or Tr. Moris will continue in a moment.";
  listenForStudent();
  if(!voiceModeEnabled){questionWindow=false;resetMicLabel();scheduleAdvance(800);return}
  clearTimeout(windowTimer);
- windowTimer=setTimeout(()=>{if(isAsking)return;if(heardSomething){windowTimer=setTimeout(closeWindowIfIdle,6000);return}closeWindowIfIdle()},5000);
+ windowTimer=setTimeout(()=>{if(isAsking)return;closeWindowIfIdle()},3000);
 }
 
 function stepCardHtml(){
