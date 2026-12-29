@@ -13,14 +13,14 @@ UPDATE public.lecture_log ll SET scheduled_date=l.scheduled_date, created_at=(l.
 
 CREATE OR REPLACE FUNCTION public.lecture_to_log()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'
-AS $
+AS $$
 BEGIN
   INSERT INTO public.lecture_log(id,title,course_group,created_at,scheduled_date)
   VALUES(NEW.id::text,NEW.title,NEW.course_group,coalesce(NEW.scheduled_date::timestamp AT TIME ZONE 'Africa/Kampala',NEW.created_at,now()),NEW.scheduled_date)
   ON CONFLICT(id) DO UPDATE SET title=EXCLUDED.title,course_group=EXCLUDED.course_group,scheduled_date=EXCLUDED.scheduled_date,created_at=EXCLUDED.created_at;
   RETURN NEW;
 END;
-$;
+$$;
 DROP TRIGGER IF EXISTS lecture_schedule_to_log_trg ON public.lectures;
 CREATE TRIGGER lecture_schedule_to_log_trg AFTER UPDATE OF scheduled_date ON public.lectures
 FOR EACH ROW EXECUTE FUNCTION public.lecture_to_log();
