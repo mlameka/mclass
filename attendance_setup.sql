@@ -6,6 +6,23 @@ ALTER TABLE public.lectures
   ADD COLUMN IF NOT EXISTS scheduled_start time,
   ADD COLUMN IF NOT EXISTS duration_minutes integer;
 
+ALTER TABLE public.lecture_log ADD COLUMN IF NOT EXISTS scheduled_date date;
+UPDATE public.lecture_log ll SET scheduled_date=l.scheduled_date FROM public.lectures l WHERE ll.id=l.id::text AND ll.scheduled_date IS NULL AND l.scheduled_date IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION public.lecture_to_log()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'
+AS $
+BEGIN
+  INSERT INTO public.lecture_log(id,title,course_group,created_at,scheduled_date)
+  VALUES(NEW.id::text,NEW.title,NEW.course_group,coalesce(NEW.created_at,now()),NEW.scheduled_date)
+  ON CONFLICT(id) DO UPDATE SET title=EXCLUDED.title,course_group=EXCLUDED.course_group,scheduled_date=EXCLUDED.scheduled_date;
+  RETURN NEW;
+END;
+$;
+DROP TRIGGER IF EXISTS lecture_schedule_to_log_trg ON public.lectures;
+CREATE TRIGGER lecture_schedule_to_log_trg AFTER UPDATE OF scheduled_date ON public.lectures
+FOR EACH ROW EXECUTE FUNCTION public.lecture_to_log();
+
 ALTER TABLE public.online_lecture_sessions
   ADD COLUMN IF NOT EXISTS checkin_count integer NOT NULL DEFAULT 0,
   ADD COLUMN IF NOT EXISTS qualified_at timestamptz,
@@ -201,7 +218,7 @@ RETURNS integer
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
 AS $$
 DECLARE v_reg text; v_lid uuid; v_seconds integer; v_last timestamptz;
-        v_duration integer; v_checks integer; v_user public.users%ROWTYPE;
+        v_duration integer; v_total integer; v_checks integer;
 BEGIN
   v_reg := public.me_reg();
   IF auth.uid() IS NULL OR v_reg IS NULL OR public.me_role()<>'student' THEN
@@ -215,14 +232,16 @@ BEGIN
   FOR UPDATE OF s;
   IF NOT FOUND THEN RAISE EXCEPTION 'Session not found or already ended'; END IF;
   v_seconds := v_seconds + LEAST(30,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM(now()-v_last)))::integer));
-  UPDATE public.online_lecture_sessions
-    SET active_seconds=v_seconds,last_ping_at=now(),ended_at=now(),
-        qualified_at=CASE WHEN v_seconds >= CEIL(v_duration*60*0.8)
-                           AND checkin_count>=1 THEN now() ELSE NULL END,
-        verification_status=CASE WHEN v_seconds >= CEIL(v_duration*60*0.8)
-                                  AND checkin_count>=1 THEN 'qualified' ELSE 'rejected' END
+  UPDATE public.online_lecture_sessions SET active_seconds=v_seconds,last_ping_at=now(),ended_at=now()
   WHERE id=p_session_id;
-  RETURN v_seconds;
+  SELECT coalesce(sum(active_seconds),0),coalesce(sum(checkin_count),0)
+    INTO v_total,v_checks FROM public.online_lecture_sessions
+    WHERE reg_no=v_reg AND lecture_id=v_lid;
+  UPDATE public.online_lecture_sessions
+    SET qualified_at=CASE WHEN v_total >= CEIL(v_duration*60*0.8) AND v_checks>=1 THEN now() ELSE NULL END,
+        verification_status=CASE WHEN v_total >= CEIL(v_duration*60*0.8) AND v_checks>=1 THEN 'qualified' ELSE 'rejected' END
+  WHERE id=p_session_id;
+  RETURN v_total;
 END;
 $$;
 
