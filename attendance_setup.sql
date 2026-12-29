@@ -9,15 +9,15 @@ ALTER TABLE public.lectures
   ADD COLUMN IF NOT EXISTS duration_minutes integer;
 
 ALTER TABLE public.lecture_log ADD COLUMN IF NOT EXISTS scheduled_date date;
-UPDATE public.lecture_log ll SET scheduled_date=l.scheduled_date FROM public.lectures l WHERE ll.id=l.id::text AND ll.scheduled_date IS NULL AND l.scheduled_date IS NOT NULL;
+UPDATE public.lecture_log ll SET scheduled_date=l.scheduled_date, created_at=(l.scheduled_date::timestamp AT TIME ZONE 'Africa/Kampala') FROM public.lectures l WHERE ll.id=l.id::text AND l.scheduled_date IS NOT NULL;
 
 CREATE OR REPLACE FUNCTION public.lecture_to_log()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'
 AS $
 BEGIN
   INSERT INTO public.lecture_log(id,title,course_group,created_at,scheduled_date)
-  VALUES(NEW.id::text,NEW.title,NEW.course_group,coalesce(NEW.created_at,now()),NEW.scheduled_date)
-  ON CONFLICT(id) DO UPDATE SET title=EXCLUDED.title,course_group=EXCLUDED.course_group,scheduled_date=EXCLUDED.scheduled_date;
+  VALUES(NEW.id::text,NEW.title,NEW.course_group,coalesce(NEW.scheduled_date::timestamp AT TIME ZONE 'Africa/Kampala',NEW.created_at,now()),NEW.scheduled_date)
+  ON CONFLICT(id) DO UPDATE SET title=EXCLUDED.title,course_group=EXCLUDED.course_group,scheduled_date=EXCLUDED.scheduled_date,created_at=EXCLUDED.created_at;
   RETURN NEW;
 END;
 $;
