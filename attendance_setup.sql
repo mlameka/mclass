@@ -1,4 +1,6 @@
 -- MCLASS attendance v2 migration
+-- Students must not be able to bypass the RPC attendance checks with direct table inserts.
+DROP POLICY IF EXISTS attendance_student_insert ON public.attendance;
 -- Run once in Supabase SQL Editor. Existing attendance and attendance_log rows are preserved.
 
 ALTER TABLE public.lectures
