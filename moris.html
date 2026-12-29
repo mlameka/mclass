@@ -518,9 +518,9 @@ function stepCardHtml(){
 }
 function refreshStepArea(){if(!activeLesson||!lessonSteps.length)return;$("stepArea").innerHTML=stepCardHtml();setSpeaking(isSpeaking)}
 /* ===== Classroom (stage) mode: the board fills the screen, controls sit just below it ===== */
-function enterStage(){document.body.classList.add("stage");window.scrollTo(0,0)}
+function enterStage(){document.body.classList.add("stage");window.scrollTo(0,0);try{window.parent.postMessage({type:"MCLASS_MORIS_STAGE",active:true},"*")}catch(e){}}
 try{if(window.self!==window.top){document.body.classList.add("embedded");document.body.classList.remove("stage")}}catch(e){document.body.classList.add("embedded");document.body.classList.remove("stage")}
-function leaveStage(){document.body.classList.remove("stage")}
+function leaveStage(){document.body.classList.remove("stage");try{window.parent.postMessage({type:"MCLASS_MORIS_STAGE",active:false},"*")}catch(e){}}
 function togglePanel(id){["askPanel","voicePanel"].forEach(p=>{const el=$(p);if(p===id)el.classList.toggle("hidden");else el.classList.add("hidden")});if(id==="askPanel"&&!$("askPanel").classList.contains("hidden"))$("studentQuestion").focus()}
 /* ===== Diagrams: Gemini draws SVG, page sanitises it and "draws" it on the board ===== */
 const SVG_TAGS=new Set(["svg","g","path","circle","ellipse","rect","line","polyline","polygon","text","tspan","defs","marker","lineargradient","radialgradient","stop","title"]);
