@@ -19,50 +19,16 @@ function sec(id,html){var d=document.createElement('div');d.id=id;d.className='c
 async function buildAdminReg(){
  var t=$('t-students');if(!t||$('paReg')||role()!=='admin')return;
  var g=await sup.from('course_groups').select('name').order('name');
- var groups=(g.data||[]).map(function(x){return x.name});
  var d=document.createElement('div');d.id='paRegBox';d.style.cssText='border-left:4px solid #a78bfa;padding:6px 10px;margin:10px 0';
- d.innerHTML='<h4>&#128188; Register PROGRAMME ADMIN</h4>'+
-  '<input id="paName" placeholder="Full Name">'+
-  '<input id="paReg" placeholder="Staff ID">'+
-  '<div style="position:relative;max-width:340px">'+
-   '<input id="paGrp" autocomplete="off" placeholder="Write or choose group (for example GBE)">'+
-   '<div id="paGrpDrop" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:999;max-height:180px;overflow-y:auto;background:#0f172a;border:1px solid rgba(255,255,255,.35);border-radius:8px"></div>'+
-  '</div>'+
-  '<input id="paPw" placeholder="Password" type="password">'+
-  '<input id="paEm" placeholder="Email">'+
-  '<button class="btn btn-green" id="paBtn">Register Programme Admin</button>'+
-  '<div id="paMsg"></div>';
+ d.innerHTML='<h4>&#128188; Register PROGRAMME ADMIN</h4><input id="paName" placeholder="Full Name"><input id="paReg" placeholder="Staff ID"><select id="paGrp"><option value="">Choose the group (for example GBE)</option>'+(g.data||[]).map(function(x){return '<option>'+esc(x.name)+'</option>'}).join('')+'</select><input id="paPw" placeholder="Password" type="password"><input id="paEm" placeholder="Email"><button class="btn btn-green" id="paBtn">Register Programme Admin</button><div id="paMsg"></div>';
  var h=t.querySelector('h3');h.parentNode.insertBefore(d,h.nextSibling);
-
- var inp=$('paGrp'),drop=$('paGrpDrop');
- function renderDrop(){
-  var q=inp.value.trim().toLowerCase();
-  var list=groups.filter(function(name){return !q||name.toLowerCase().indexOf(q)!==-1});
-  if(!list.length){drop.style.display='none';return}
-  drop.innerHTML=list.map(function(name){
-   return '<div class="pa-opt" data-v="'+esc(name)+'" style="padding:8px 10px;cursor:pointer;font-size:12px;color:#fff;border-bottom:1px solid rgba(255,255,255,.1)">'+esc(name)+'</div>';
-  }).join('');
-  drop.style.display='block';
- }
- inp.addEventListener('focus',renderDrop);
- inp.addEventListener('click',renderDrop);
- inp.addEventListener('input',renderDrop);
- drop.addEventListener('mousedown',function(e){
-  var opt=e.target.closest('.pa-opt');
-  if(opt){e.preventDefault();inp.value=opt.dataset.v;drop.style.display='none'}
- });
- document.addEventListener('click',function(e){
-  if(!e.target.closest('#paGrp')&&!e.target.closest('#paGrpDrop'))drop.style.display='none';
- });
-
  $('paBtn').onclick=async function(){
-  var b={action:'create_padmin',name:$('paName').value.trim(),reg_no:$('paReg').value.trim(),course_group:$('paGrp').value.trim(),password:$('paPw').value,email:$('paEm').value.trim()};
+  var b={action:'create_padmin',name:$('paName').value.trim(),reg_no:$('paReg').value.trim(),course_group:$('paGrp').value,password:$('paPw').value,email:$('paEm').value.trim()};
   if(!b.name||!b.reg_no||!b.course_group||b.password.length<4)return alert('Enter the name, staff ID, group and a password of at least 4 characters');
   var r=await fn('padmin-users',b);
   if(!r.ok)return alert('Could not register: '+r.message);
-  if(groups.indexOf(b.course_group)===-1){groups.push(b.course_group);groups.sort()}
   $('paMsg').innerHTML='<div class="ok">Programme admin registered: '+esc(b.name)+' ('+esc(b.course_group)+')</div>';
-  ['paName','paReg','paGrp','paPw','paEm'].forEach(function(i){$(i).value=''});try{loadAll()}catch(e){}
+  ['paName','paReg','paPw','paEm'].forEach(function(i){$(i).value=''});try{loadAll()}catch(e){}
  };
 }
 
@@ -214,7 +180,7 @@ async function loadStudents(){
 /* ----- settings: change a student's password ----- */
 function padminSettings(){
  var t=$('t-settings');if(!t||$('paPwBox')||role()!=='padmin')return;
- var d=document.createElement('div');d.id='paPwBox';d.innerHTML='<h4>CHANGE A STUDENT'S PASSWORD</h4><input id="spReg" placeholder="Student registration number"><input id="spPw" type="password" placeholder="New password"><button class="btn btn-green" id="spBtn">Change Student Password</button>';
+ var d=document.createElement('div');d.id='paPwBox';d.innerHTML='<h4>CHANGE A STUDENT\'S PASSWORD</h4><input id="spReg" placeholder="Student registration number"><input id="spPw" type="password" placeholder="New password"><button class="btn btn-green" id="spBtn">Change Student Password</button>';
  var h=t.querySelector('h3');h.parentNode.insertBefore(d,h.nextSibling);
  $('spBtn').onclick=async function(){var reg=$('spReg').value.trim(),pw=$('spPw').value;if(!reg||pw.length<4)return alert('Enter the registration number and a password of at least 4 characters');
   var r=await fn('padmin-users',{action:'reset_student_password',reg_no:reg,new_password:pw});if(!r.ok)return alert('Could not change: '+r.message);alert('Password changed for '+reg);$('spReg').value='';$('spPw').value=''};
