@@ -149,6 +149,22 @@ body.embedded .card {
   border-color: transparent !important;
 }
 
+/* Transparent writing areas throughout embedded TR MORIS AI; keep outlines and text clear. */
+body.embedded input:not([type="checkbox"]):not([type="radio"]),
+body.embedded select,
+body.embedded textarea {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: inherit !important;
+  border: 1px solid currentColor !important;
+  box-shadow: none !important;
+}
+body.embedded input::placeholder,
+body.embedded textarea::placeholder {
+  color: inherit !important;
+  opacity: .65;
+}
+
 /* Initial TR MORIS AI screen: transparent lesson-setup panel before a lesson starts. */
 body.embedded .layout > aside.panel {
   background: transparent !important;
