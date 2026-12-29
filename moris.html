@@ -122,6 +122,32 @@ body.embedded .panel label,
 body.embedded .panel p,
 body.embedded .card h2,
 body.embedded .card p{color:inherit}
+
+/* Final embedded overrides: stage mode is activated after a lesson starts. */
+body.embedded.stage #lessonCard,
+body.embedded.stage .panel,
+body.embedded.stage .card,
+body.embedded.stage .panel2,
+body.embedded.stage .talkbox,
+body.embedded.stage .layout>aside,
+body.embedded #lessonCard,
+body.embedded .panel,
+body.embedded .card,
+body.embedded .panel2,
+body.embedded .talkbox,
+body.embedded .layout>aside {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+body.embedded.stage #lessonCard,
+body.embedded.stage .panel,
+body.embedded.stage .card,
+body.embedded #lessonCard,
+body.embedded .panel,
+body.embedded .card {
+  border-color: transparent !important;
+}
 </style>
 </head>
 <body>
