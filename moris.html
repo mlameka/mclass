@@ -103,28 +103,25 @@ body.embedded header,body.embedded .stats,body.embedded footer{display:none!impo
 body.embedded main{max-width:none!important;width:100%;min-height:100dvh;padding:8px!important;margin:0!important}
 body.embedded .layout{display:grid!important;grid-template-columns:minmax(230px,280px) minmax(0,1fr);gap:10px;height:calc(100dvh - 16px);align-items:stretch}
 body.embedded .layout>aside{display:block!important;position:relative;top:auto;min-width:0;max-height:100%;overflow-y:auto;background:#ffffff;backdrop-filter:none}
-/* Match the transparent MCLASS surfaces while keeping all text readable */
-.panel,.card{background:transparent!important;box-shadow:none!important;border-color:rgba(100,116,139,.22)!important}
-body.embedded .layout>aside{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
-body.embedded #lessonCard{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
-.panel2,.talkbox{background:transparent!important}
-
-body.embedded .layout>section{height:100%;min-height:0;min-width:0;overflow-y:auto}
-body.embedded #lessonCard{min-height:calc(100dvh - 16px);height:calc(100dvh - 16px);margin:0;padding:10px;display:flex;flex-direction:column;overflow:hidden;background:#f8fbff;border-color:#cbd8e8}
-body.embedded #lessonCard>.lessonhead,body.embedded #lessonTitle{display:none!important}
-body.embedded .classroom{flex:1;min-height:0;display:flex!important}
-body.embedded .board{flex:1;min-height:0;display:flex;flex-direction:column;background:#173b46;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:#45636b}
-body.embedded .boardbody{flex:1;min-height:0}
-body.embedded #boardContent{max-height:none;flex:1;min-height:0}
-body.embedded .toolbar{flex:0 0 auto}
-@media(max-width:780px){
- body.embedded main{padding:5px!important}
- body.embedded .layout{display:flex!important;flex-direction:column;height:auto;min-height:calc(100dvh - 10px)}
- body.embedded .layout>aside{max-height:34dvh;flex:0 0 auto;position:relative}
- body.embedded .layout>section{height:auto;overflow:visible}
- body.embedded #lessonCard{height:auto;min-height:62dvh;overflow:visible;padding:7px}
- body.embedded .board{min-height:48dvh;padding:9px}
+/* Match MCLASS: remove panel/card fills, leave text and controls readable */
+body.embedded .panel,
+body.embedded .card,
+body.embedded .layout>aside,
+body.embedded #lessonCard,
+body.embedded .panel2,
+body.embedded .talkbox{
+ background:transparent!important;
+ background-color:transparent!important;
+ box-shadow:none!important;
 }
+body.embedded .panel,
+body.embedded .card,
+body.embedded #lessonCard{border-color:transparent!important}
+body.embedded .panel h2,
+body.embedded .panel label,
+body.embedded .panel p,
+body.embedded .card h2,
+body.embedded .card p{color:inherit}
 </style>
 </head>
 <body>
