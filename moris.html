@@ -102,12 +102,12 @@ body.embedded{min-height:100%;background:transparent}
 body.embedded header,body.embedded .stats,body.embedded footer{display:none!important}
 body.embedded main{max-width:none!important;width:100%;min-height:100dvh;padding:8px!important;margin:0!important}
 body.embedded .layout{display:grid!important;grid-template-columns:minmax(230px,280px) minmax(0,1fr);gap:10px;height:calc(100dvh - 16px);align-items:stretch}
-body.embedded .layout>aside{display:block!important;position:relative;top:auto;min-width:0;max-height:100%;overflow-y:auto;background:rgba(255,255,255,.72);backdrop-filter:blur(8px)}
+body.embedded .layout>aside{display:block!important;position:relative;top:auto;min-width:0;max-height:100%;overflow-y:auto;background:#ffffff;backdrop-filter:none}
 body.embedded .layout>section{height:100%;min-height:0;min-width:0;overflow-y:auto}
-body.embedded #lessonCard{min-height:calc(100dvh - 16px);height:calc(100dvh - 16px);margin:0;padding:10px;display:flex;flex-direction:column;overflow:hidden;background:rgba(255,255,255,.55);border-color:rgba(148,163,184,.35)}
+body.embedded #lessonCard{min-height:calc(100dvh - 16px);height:calc(100dvh - 16px);margin:0;padding:10px;display:flex;flex-direction:column;overflow:hidden;background:#f8fbff;border-color:#cbd8e8}
 body.embedded #lessonCard>.lessonhead,body.embedded #lessonTitle{display:none!important}
 body.embedded .classroom{flex:1;min-height:0;display:flex!important}
-body.embedded .board{flex:1;min-height:0;display:flex;flex-direction:column;background:rgba(14,42,50,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:rgba(255,255,255,.24)}
+body.embedded .board{flex:1;min-height:0;display:flex;flex-direction:column;background:#173b46;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:#45636b}
 body.embedded .boardbody{flex:1;min-height:0}
 body.embedded #boardContent{max-height:none;flex:1;min-height:0}
 body.embedded .toolbar{flex:0 0 auto}
@@ -386,7 +386,7 @@ function stepCardHtml(){
 function refreshStepArea(){if(!activeLesson||!lessonSteps.length)return;$("stepArea").innerHTML=stepCardHtml();setSpeaking(isSpeaking)}
 /* ===== Classroom (stage) mode: the board fills the screen, controls sit just below it ===== */
 function enterStage(){document.body.classList.add("stage");window.scrollTo(0,0)}
-try{if(window.self!==window.top){document.body.classList.add("embedded");document.body.classList.add("stage")}}catch(e){document.body.classList.add("embedded");document.body.classList.add("stage")}
+try{if(window.self!==window.top){document.body.classList.add("embedded");document.body.classList.remove("stage")}}catch(e){document.body.classList.add("embedded");document.body.classList.remove("stage")}
 function leaveStage(){document.body.classList.remove("stage")}
 function togglePanel(id){["askPanel","voicePanel"].forEach(p=>{const el=$(p);if(p===id)el.classList.toggle("hidden");else el.classList.add("hidden")});if(id==="askPanel"&&!$("askPanel").classList.contains("hidden"))$("studentQuestion").focus()}
 /* ===== Diagrams: Gemini draws SVG, page sanitises it and "draws" it on the board ===== */
