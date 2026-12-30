@@ -242,6 +242,22 @@ async function loadDailyInspiration(){
   var vd=await vr.json();
   document.querySelector('#mcVerse span').textContent=(vd.text||'').trim().replace(/\\s+/g,' ')+' — '+(vd.reference||ref);
  }catch(e){document.querySelector('#mcVerse span').textContent='“Your word is a lamp to my feet and a light to my path.” — Psalm 119:105 (offline fallback)'}
+ startDailyInspirationMarquees();
+}
+
+function startDailyInspirationMarquees(){
+ document.querySelectorAll('#mcDailyInspiration .mc-inspire-row span').forEach(function(viewport){
+  if(viewport.dataset.marqueeReady==='1')return;
+  var message=(viewport.textContent||'').trim();if(!message)return;
+  viewport.textContent='';
+  viewport.classList.add('mc-inspire-viewport');
+  var track=document.createElement('div');track.className='mc-inspire-track';
+  for(var i=0;i<2;i++){
+   var item=document.createElement('span');item.className='mc-inspire-message';
+   item.textContent=message;track.appendChild(item);
+  }
+  viewport.appendChild(track);viewport.dataset.marqueeReady='1';
+ });
 }
 
 /* MCLASS AUTOMATIC SEASONAL & COUNTRY CELEBRATIONS */
