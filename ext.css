@@ -770,3 +770,49 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-occasion-copy{padding-lef
  #mcOccasionBanner .mc-country-choice select{font-size:13px!important;padding:7px!important}
  body[data-mc-season="christmas"] #mcOccasionBanner .mc-santa-cat{max-height:62px!important;width:100px!important}
 }
+
+
+/* MCLASS: RESTORE MOVING INSPIRATION TEXT + CENTER COUNTRY CONTROL */
+@keyframes mcInspireMarquee{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-100%)}
+}
+#mcDailyInspiration .mc-inspire-row{overflow:hidden!important}
+#mcDailyInspiration .mc-inspire-row span{
+  display:block!important;
+  width:max-content!important;
+  min-width:100%!important;
+  max-width:none!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  animation:mcInspireMarquee 26s linear infinite!important;
+  will-change:transform;
+}
+#mcDailyInspiration .mc-inspire-row:hover span{animation-play-state:paused!important}
+#mcOccasionBanner .mc-country-choice{
+  left:64%!important;
+  right:auto!important;
+  top:50%!important;
+  bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+  width:158px!important;
+  min-width:158px!important;
+}
+@media(max-width:900px){
+  #mcOccasionBanner .mc-country-choice{
+    left:67%!important;right:auto!important;top:50%!important;bottom:auto!important;
+    transform:translate(-50%,-50%)!important;width:145px!important;min-width:145px!important;
+  }
+}
+@media(max-width:650px){
+  #mcOccasionBanner .mc-country-choice{
+    left:50%!important;right:auto!important;top:auto!important;bottom:7px!important;
+    transform:translateX(-50%)!important;width:138px!important;min-width:138px!important;
+    padding:5px 7px!important;gap:3px!important;
+  }
+  #mcOccasionBanner .mc-country-choice select{padding:5px 6px!important}
+  #mcDailyInspiration .mc-inspire-row span{animation-duration:22s!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #mcDailyInspiration .mc-inspire-row span{animation-duration:60s!important}
+}
