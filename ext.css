@@ -970,3 +970,33 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{
  #mcOccasionBanner .mc-country-choice select{min-height:34px!important;font-size:14px!important}
  body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{max-height:90px!important}
 }
+
+
+/* COUNTRY PICKER: place it in the open centre area marked by the user */
+#mcOccasionBanner{position:relative!important;isolation:isolate!important}
+#mcOccasionBanner .mc-country-choice{
+  position:absolute!important;left:56%!important;right:auto!important;
+  top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  flex-direction:column!important;gap:5px!important;
+  width:190px!important;min-width:190px!important;max-width:190px!important;
+  padding:8px 10px!important;box-sizing:border-box!important;
+  border:1px solid rgba(255,255,255,.88)!important;border-radius:11px!important;
+  background:rgba(5,18,34,.94)!important;color:#fff!important;
+  box-shadow:0 3px 14px rgba(0,0,0,.38)!important;
+  font-size:12px!important;line-height:1.2!important;z-index:30!important;
+}
+#mcOccasionBanner .mc-country-choice select{
+  display:block!important;width:100%!important;max-width:none!important;min-width:0!important;
+  min-height:34px!important;padding:6px 9px!important;box-sizing:border-box!important;
+  border:1px solid rgba(255,255,255,.85)!important;border-radius:7px!important;
+  background:#142b46!important;color:#fff!important;font-size:13px!important;
+}
+@media(max-width:650px){
+  #mcOccasionBanner .mc-country-choice{
+    left:58%!important;top:72%!important;right:auto!important;bottom:auto!important;
+    width:155px!important;min-width:155px!important;max-width:155px!important;
+    padding:6px 8px!important;font-size:11px!important;
+  }
+  #mcOccasionBanner .mc-country-choice select{min-height:30px!important;font-size:12px!important}
+}
