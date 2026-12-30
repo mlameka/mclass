@@ -279,3 +279,14 @@ body[data-role="admin"] #mlist .del,body[data-role="lecturer"] #mlist .del,body[
 #t-elections #electionList .el-vote-count,
 #t-elections #electionList .el-vote-note{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #t-elections #electionList .el-period>div{border-color:rgba(255,255,255,.22)!important}
+
+
+/* Candidate cards: show side by side on laptop/desktop; stack on phones */
+@media(min-width:761px){
+ #t-elections #electionList .el-candidate-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch;gap:16px}
+ #t-elections #electionList .el-candidate{min-width:0;height:100%}
+ #t-elections #electionList .el-candidate-photo{height:190px}
+}
+@media(max-width:760px){
+ #t-elections #electionList .el-candidate-grid{grid-template-columns:1fr!important}
+}
