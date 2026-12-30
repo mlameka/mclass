@@ -17,7 +17,14 @@ var feeds=[
  {id:'champions',label:'Champions League',q:'(UEFA Champions League fixtures OR matchday OR results OR table OR football)'},
  {id:'international',label:'International Football',q:'(FIFA international football fixtures OR national team football results OR World Cup qualifiers OR AFCON qualifiers)' },
  {id:'transfers',label:'Transfers & Contract News',q:'(football transfers OR transfer rumours OR transfer window OR contract renewal OR player signing OR loan deal) Premier League LaLiga Bundesliga Serie A Ligue 1'},
- {id:'clubplans',label:'Club Plans & Strategy',q:'(football club plans OR stadium plans OR club ownership OR manager appointment OR youth academy OR financial strategy OR club rebuild) Europe'}
+ {id:'clubplans',label:'Club Plans & Strategy',q:'(football club plans OR stadium plans OR club ownership OR manager appointment OR youth academy OR financial strategy OR club rebuild) Europe'},
+ {id:'music',label:'Music & Entertainment',q:'(Uganda music OR East Africa music OR Afrobeats OR amapiano OR hip hop OR new music releases OR concerts OR celebrity entertainment) 2026'},
+ {id:'creators',label:'Creators & Viral Culture',q:'(Ugandan creators OR African influencers OR TikTok trends OR YouTube creators OR podcasts OR viral internet culture OR creator economy) 2026'},
+ {id:'gaming',label:'Gaming & Esports',q:'(mobile gaming OR esports OR EA Sports FC OR FIFA gaming OR PUBG Mobile OR gaming tournaments OR African gamers) 2026'},
+ {id:'techai',label:'Tech, AI & Social Media',q:'(AI tools for students OR smartphones OR apps OR social media trends OR cybersecurity OR digital skills OR tech startups Africa) 2026'},
+ {id:'campus',label:'Campus, Careers & Money',q:'(Uganda university students OR scholarships OR internships OR graduate jobs OR side hustles OR youth entrepreneurship OR personal finance young people) 2026'},
+ {id:'style',label:'Fashion, Beauty & Lifestyle',q:'(African streetwear OR Uganda fashion OR beauty trends OR sneakers OR hairstyles OR lifestyle trends young people) 2026'},
+ {id:'events',label:'Events & Youth Culture',q:'(Uganda youth events OR Kampala concerts OR festivals OR campus events OR African pop culture OR cultural festivals) 2026'}
 ];
 var active='premier',cache={},usdToUgx=null,rateChecked=false;
 async function getRate(){if(rateChecked)return usdToUgx;rateChecked=true;try{var r=await fetch('https://open.er-api.com/v6/latest/USD');var j=await r.json();if(j&&j.result==='success'&&Number(j.rates&&j.rates.UGX)>0)usdToUgx=Number(j.rates.UGX)}catch(e){}return usdToUgx}
