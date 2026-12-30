@@ -1,26 +1,28 @@
 #!/usr/bin/env python3
 """Fetch MCLASS news feeds server-side for static GitHub Pages delivery."""
 import json
+import os
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
 FEEDS = {
-    "uganda": "Uganda news politics business education health society",
-    "world": "international world news politics business science technology",
-    "cars": "(cars OR automotive OR vehicle launches OR electric vehicles OR car reviews OR motor industry)",
-    "phones": "(smartphones OR mobile phones OR Android phones OR iPhone OR phone launches OR consumer gadgets)",
-    "fashion": "(fashion trends OR clothing OR footwear OR designers OR apparel collections OR style)",
-    "home": "(building materials OR cement OR steel OR roofing OR tiles OR interior design OR home improvement OR construction products)",
-    "sports": "(Uganda sports OR Uganda football OR Uganda athletics OR Uganda basketball OR international football OR international athletics OR rugby OR cricket)",
+    "uganda": ["Uganda news politics business education health society", "Uganda latest news today"],
+    "world": ["international world news politics business science technology", "world latest news today"],
+    "cars": ["(cars OR automotive OR vehicle launches OR electric vehicles OR car reviews OR motor industry)", "car news vehicle launches automotive industry"],
+    "phones": ["(smartphones OR mobile phones OR Android phones OR iPhone OR phone launches OR consumer gadgets)", "smartphone mobile phone technology news"],
+    "fashion": ["(fashion trends OR clothing OR footwear OR designers OR apparel collections OR style)", "fashion clothing style trends news"],
+    "home": ["(building materials OR cement OR steel OR roofing OR tiles OR interior design OR home improvement OR construction products)", "construction building materials home design news"],
+    "sports": ["(Uganda sports OR Uganda football OR Uganda athletics OR Uganda basketball OR international football OR international athletics OR rugby OR cricket)", "Uganda sports football international sports latest"],
 }
 NS = {"media": "http://search.yahoo.com/mrss/"}
 
-def fetch(key, query):
+def fetch(query):
     url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(query) + "&hl=en-UG&gl=UG&ceid=UG:en"
-    req = urllib.request.Request(url, headers={"User-Agent": "MCLASS-NewsBot/1.0 (headline feed)"})
-    with urllib.request.urlopen(req, timeout=25) as response:
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; MCLASS-NewsBot/1.0)"})
+    with urllib.request.urlopen(req, timeout=30) as response:
         root = ET.fromstring(response.read())
     items = []
     for node in root.findall(".//item")[:30]:
@@ -41,13 +43,35 @@ def fetch(key, query):
         })
     return items
 
-data = {"updatedAt": datetime.now(timezone.utc).isoformat(), "feeds": {}}
-for key, query in FEEDS.items():
+path = "news-feed.json"
+previous = {}
+if os.path.exists(path):
     try:
-        data["feeds"][key] = fetch(key, query)
-    except Exception as exc:
-        print(f"{key}: {exc}")
-        data["feeds"][key] = []
-with open("news-feed.json", "w", encoding="utf-8") as output:
+        with open(path, encoding="utf-8") as source:
+            previous = json.load(source).get("feeds", {})
+    except Exception:
+        previous = {}
+
+data = {"updatedAt": datetime.now(timezone.utc).isoformat(), "feeds": {}}
+for key, queries in FEEDS.items():
+    items = []
+    errors = []
+    for query in queries:
+        try:
+            items = fetch(query)
+            if items:
+                break
+            errors.append("query returned no stories")
+        except Exception as exc:
+            errors.append(str(exc))
+        time.sleep(1)
+    if not items:
+        items = previous.get(key, [])
+        print(f"{key}: keeping {len(items)} previously published stories; " + " | ".join(errors))
+    else:
+        print(f"{key}: fetched {len(items)} stories")
+    data["feeds"][key] = items[:30]
+
+with open(path, "w", encoding="utf-8") as output:
     json.dump(data, output, ensure_ascii=False, separators=(",", ":"))
 print("Wrote news-feed.json")
