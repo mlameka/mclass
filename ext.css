@@ -1026,3 +1026,15 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{
 #llist .mc-lecture-card-actions a{font-size:13px;text-decoration:none}
 @media(max-width:1050px){#llist .mc-lecture-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
 @media(max-width:650px){#llist .mc-lecture-grid{grid-template-columns:1fr;gap:13px}#llist .mc-lecture-card-main{padding:18px}#llist .mc-lecture-card-actions{padding:12px 18px}}
+
+/* Student module selection: durable saved/active tick */
+#mlist .mc-student-module{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;background:rgba(255,255,255,.82);border:1px solid rgba(148,163,184,.38);border-left:4px solid #94a3b8;border-radius:11px}
+#mlist .mc-student-module-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;color:#172033;font-weight:750}
+#mlist .mc-student-module-copy small{font-size:11px;font-weight:600;color:#64748b}
+#mlist .mc-module-toggle{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;padding:7px 10px;border-radius:8px;background:rgba(241,245,249,.95);border:1px solid #cbd5e1;color:#475569;font-size:11px;font-weight:900;cursor:pointer}
+#mlist .mc-module-toggle input{width:17px;height:17px;margin:0;accent-color:#059669;cursor:pointer}
+#mlist .mc-module-toggle.is-active{background:#dcfce7;border:1px solid #16a34a;color:#047857}
+#mlist .mc-module-toggle.is-active span{letter-spacing:.02em}
+#mlist .mc-student-module-intro{padding:12px 14px;margin-bottom:8px;border-radius:10px;background:rgba(239,246,255,.8);border:1px solid #bfdbfe;color:#1e3a8a}
+#mlist .mc-student-module-intro p{margin-top:4px;font-size:12px;line-height:1.5}
+#mlist button[onclick="saveStudentModules()"]:disabled{opacity:.65;cursor:wait}
