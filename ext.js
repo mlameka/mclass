@@ -288,6 +288,7 @@ function occasionFor(d,code){
  if(code==='RW'&&key==='7-1')return ['🇷🇼','Happy Independence Day!','Wishing Rwanda peace, unity and progress.','independence'];
  if(key===easterSunday(y))return ['✝️','Happy Easter!','Wishing you a peaceful Easter filled with hope and renewal.','easter'];
  if(key===easterSunday(y).split('-')[0]+'-'+(Number(easterSunday(y).split('-')[1])-2))return ['✝️','Good Friday','A day for reflection, compassion and hope.','easter'];
+ if(m===12&&key!=='12-25')return ['🎅','The Christmas Season is here!','MCLASS wishes you joy, peace, love and beautiful moments this festive season.','christmas'];
  return fixed[key]||null;
 }
 function applyOccasion(){
@@ -300,7 +301,7 @@ function applyOccasion(){
  if(!bar){bar=document.createElement('section');bar.id='mcOccasionBanner';var header=app.querySelector('.header');if(header&&header.parentNode)header.parentNode.insertBefore(bar,header.nextSibling);else app.insertBefore(bar,app.firstChild)}
  document.body.setAttribute('data-mc-season',o[3]);
  var options=countries.map(function(x){return '<option value="'+x[0]+'" '+(x[0]===code?'selected':'')+'>'+x[1]+'</option>'}).join('');
- bar.innerHTML='<div class="mc-occasion-art" aria-hidden="true">'+o[0]+'</div><div class="mc-occasion-copy"><span class="mc-occasion-kicker">TODAY’S CELEBRATION · '+d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})+'</span><h2>'+o[1]+'</h2><p>'+o[2]+'</p></div><label class="mc-country-choice">Your country <select id="mcCelebrationCountry">'+options+'</select></label>';
+ bar.innerHTML='<div class="mc-festive-decor" aria-hidden="true"><span>🌸</span><span>🎅</span><span>🌺</span><span>❄️</span><span>💐</span><span>🎄</span></div><div class="mc-occasion-art" aria-hidden="true">'+o[0]+'</div><div class="mc-occasion-copy"><span class="mc-occasion-kicker">TODAY’S CELEBRATION · '+d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})+'</span><h2>'+o[1]+'</h2><p>'+o[2]+'</p></div><label class="mc-country-choice">Your country <select id="mcCelebrationCountry">'+options+'</select></label>';
  var select=document.getElementById('mcCelebrationCountry');
  if(select)select.addEventListener('change',function(){try{localStorage.setItem('mclass_celebration_country',this.value)}catch(e){}applyOccasion()});
 }
