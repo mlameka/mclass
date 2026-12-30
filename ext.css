@@ -708,3 +708,65 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-occasion-copy{padding-lef
     -webkit-line-clamp:2!important;
   }
 }
+
+
+/* MCLASS READABLE INSPIRATION ROWS + VISIBLE COUNTRY PICKER */
+#mcDailyInspiration{margin:18px 0 24px!important;padding:14px 0 20px!important;overflow:visible!important}
+#mcDailyInspiration .mc-inspire-heading{font-size:25px!important;line-height:1.25!important;margin:0 0 16px!important}
+#mcDailyInspiration .mc-inspire-row{
+ display:grid!important;grid-template-columns:minmax(175px,220px) minmax(0,1fr)!important;
+ align-items:center!important;gap:16px!important;min-height:86px!important;height:auto!important;
+ margin:12px 0!important;padding:16px 20px!important;overflow:hidden!important;
+ background:rgba(3,10,24,.72)!important;border:1px solid rgba(255,255,255,.32)!important;
+ border-left:6px solid #fbbf24!important;border-radius:14px!important;
+}
+#mcDailyInspiration .mc-inspire-row b{
+ display:block!important;flex:none!important;width:auto!important;font-size:17px!important;
+ line-height:1.4!important;white-space:normal!important;color:#ffe08a!important;
+}
+#mcDailyInspiration .mc-inspire-row span{
+ display:block!important;flex:none!important;width:auto!important;min-width:0!important;
+ white-space:normal!important;font-size:17px!important;line-height:1.65!important;
+ font-weight:650!important;overflow-wrap:anywhere!important;word-break:normal!important;
+ animation:none!important;transform:none!important;
+}
+#mcDailyInspiration .mc-inspire-note{font-size:14px!important;line-height:1.5!important;margin-top:12px!important}
+#mcOccasionBanner .mc-occasion-kicker{font-size:14px!important;line-height:1.4!important}
+#mcOccasionBanner .mc-occasion-copy h2{font-size:clamp(24px,2.5vw,32px)!important;line-height:1.2!important}
+#mcOccasionBanner .mc-occasion-copy p{font-size:17px!important;line-height:1.5!important}
+#mcOccasionBanner .mc-country-choice{
+ position:absolute!important;left:auto!important;right:clamp(125px,12vw,180px)!important;
+ top:12px!important;bottom:auto!important;z-index:30!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:5px!important;width:160px!important;min-width:160px!important;
+ padding:9px 11px!important;border:1px solid rgba(255,255,255,.5)!important;
+ border-radius:12px!important;background:rgba(3,12,28,.88)!important;
+ color:#fff!important;font-size:13px!important;line-height:1.25!important;
+ box-sizing:border-box!important;
+}
+#mcOccasionBanner .mc-country-choice select{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:100%!important;max-width:none!important;min-width:0!important;
+ padding:8px 9px!important;border:1px solid rgba(255,255,255,.65)!important;
+ border-radius:8px!important;background:#10233c!important;color:#fff!important;
+ font-size:14px!important;line-height:1.3!important;
+}
+@media(max-width:900px){
+ #mcOccasionBanner .mc-country-choice{right:120px!important;width:145px!important;min-width:145px!important}
+ #mcDailyInspiration .mc-inspire-row{grid-template-columns:1fr!important;gap:7px!important}
+}
+@media(max-width:650px){
+ #mcDailyInspiration .mc-inspire-heading{font-size:22px!important}
+ #mcDailyInspiration .mc-inspire-row{min-height:0!important;padding:14px!important;margin:10px 0!important}
+ #mcDailyInspiration .mc-inspire-row b{font-size:16px!important}
+ #mcDailyInspiration .mc-inspire-row span{font-size:16px!important;line-height:1.55!important}
+ #mcDailyInspiration .mc-inspire-note{font-size:13px!important}
+ #mcOccasionBanner .mc-occasion-copy h2{font-size:21px!important}
+ #mcOccasionBanner .mc-occasion-copy p{font-size:14px!important;line-height:1.4!important}
+ #mcOccasionBanner .mc-country-choice{
+  top:auto!important;bottom:10px!important;left:10px!important;right:auto!important;
+  width:142px!important;min-width:142px!important;padding:7px 8px!important;
+ }
+ #mcOccasionBanner .mc-country-choice select{font-size:13px!important;padding:7px!important}
+ body[data-mc-season="christmas"] #mcOccasionBanner .mc-santa-cat{max-height:62px!important;width:100px!important}
+}
