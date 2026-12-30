@@ -402,5 +402,15 @@ body[data-mc-season="valentine"] #mcOccasionBanner{background:linear-gradient(11
 body[data-mc-season="christmas"] #mcOccasionBanner{background:linear-gradient(110deg,rgba(8,65,51,.94),rgba(150,37,48,.82))}
 body[data-mc-season="martyrs"] #mcOccasionBanner,body[data-mc-season="heroes"] #mcOccasionBanner,body[data-mc-season="independence"] #mcOccasionBanner{background:linear-gradient(110deg,rgba(9,45,39,.94),rgba(143,91,20,.8))}
 body[data-mc-season="easter"] #mcOccasionBanner{background:linear-gradient(110deg,rgba(47,38,89,.94),rgba(115,83,142,.82))}
+
+body[data-mc-season="daily-sunday"] #mcOccasionBanner{background:linear-gradient(115deg,rgba(35,55,93,.94),rgba(83,105,139,.82))}
+body[data-mc-season="daily-monday"] #mcOccasionBanner{background:linear-gradient(115deg,rgba(12,65,105,.95),rgba(28,125,155,.84))}
+body[data-mc-season="daily-tuesday"] #mcOccasionBanner{background:linear-gradient(115deg,rgba(40,43,105,.95),rgba(26,117,145,.84))}
+body[data-mc-season="daily-wednesday"] #mcOccasionBanner{background:linear-gradient(115deg,rgba(13,86,65,.95),rgba(93,133,72,.84))}
+body[data-mc-season="daily-thursday"] #mcOccasionBanner{background:linear-gradient(115deg,rgba(75,53,112,.95),rgba(43,105,135,.84))}
+body[data-mc-season="daily-friday"] #mcOccasionBanner{background:linear-gradient(115deg,rgba(105,45,73,.95),rgba(158,91,48,.84))}
+body[data-mc-season="daily-saturday"] #mcOccasionBanner{background:linear-gradient(115deg,rgba(18,91,103,.95),rgba(91,91,143,.84))}
+#mcOccasionBanner .mc-festive-decor span{animation-duration:6s}
+
 @media(max-width:650px){#mcOccasionBanner{margin:9px 10px 13px;align-items:flex-start;flex-wrap:wrap;gap:12px;padding:16px}#mcOccasionBanner .mc-occasion-art{font-size:48px}#mcOccasionBanner .mc-occasion-copy{flex:1 1 calc(100% - 65px)}#mcOccasionBanner .mc-country-choice{flex:1 1 100%;align-self:auto;max-width:220px}}
 @media(prefers-reduced-motion:reduce){#mcOccasionBanner .mc-occasion-art{animation:none}}
