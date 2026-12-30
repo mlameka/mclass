@@ -461,3 +461,43 @@ body[data-mc-season="christmas"] #mcOccasionBanner:after{content:"🎄";position
 @keyframes mcTreeTwinkle{0%{filter:brightness(.9) drop-shadow(0 4px 7px rgba(0,0,0,.5))}100%{filter:brightness(1.2) drop-shadow(0 0 14px rgba(255,215,100,.8))}}
 @media(max-width:650px){body[data-mc-season="christmas"] #mcOccasionBanner{padding-right:105px!important}body[data-mc-season="christmas"] #mcOccasionBanner:after{right:8px;font-size:92px}}
 @media(prefers-reduced-motion:reduce){body[data-mc-season="christmas"] #mcOccasionBanner:after{animation:none}}
+
+
+/* MCLASS CHRISTMAS BANNER - VISIBLE PHOTO, TREE AND EDGE LIGHTS */
+body[data-mc-season="christmas"] #mcOccasionBanner{
+  min-height:220px!important;
+  padding:24px clamp(145px,20vw,245px) 24px 24px!important;
+  border:3px solid #ffd36a!important;
+  border-radius:20px!important;
+  background-image:linear-gradient(90deg,rgba(3,28,23,.84),rgba(4,35,28,.52) 58%,rgba(4,20,18,.16)),url("https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1800&q=85")!important;
+  background-size:cover!important;
+  background-position:center 48%!important;
+  box-shadow:0 0 0 3px rgba(255,205,90,.25),0 0 14px 4px rgba(255,193,65,.75),0 0 34px 8px rgba(255,168,45,.42),inset 0 0 22px rgba(255,230,160,.2)!important;
+}
+body[data-mc-season="christmas"] #mcOccasionBanner:before{
+  content:""!important;position:absolute!important;inset:0!important;z-index:2!important;pointer-events:none!important;
+  background:
+    radial-gradient(circle,#fff8d7 0 2px,#ffc85a 3px,transparent 7px) 0 0/28px 12px repeat-x,
+    radial-gradient(circle,#fff8d7 0 2px,#ffc85a 3px,transparent 7px) 0 100%/28px 12px repeat-x,
+    radial-gradient(circle,#fff8d7 0 2px,#ffc85a 3px,transparent 7px) 0 0/12px 28px repeat-y,
+    radial-gradient(circle,#fff8d7 0 2px,#ffc85a 3px,transparent 7px) 100% 0/12px 28px repeat-y,
+    linear-gradient(110deg,rgba(2,18,14,.18),transparent 70%)!important;
+  animation:mcChristmasEdgePulse 2s ease-in-out infinite alternate!important;
+}
+body[data-mc-season="christmas"] #mcOccasionBanner:after{
+  content:"🎄"!important;position:absolute!important;z-index:5!important;right:18px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;
+  font-size:clamp(100px,14vw,170px)!important;line-height:1!important;opacity:1!important;
+  filter:drop-shadow(0 5px 8px rgba(0,0,0,.7)) drop-shadow(0 0 16px rgba(255,213,95,.9))!important;
+  animation:mcChristmasTreeGlow 2.4s ease-in-out infinite alternate!important;pointer-events:none!important;
+}
+body[data-mc-season="christmas"] #mcOccasionBanner .mc-occasion-copy,
+body[data-mc-season="christmas"] #mcOccasionBanner .mc-country-choice{position:relative!important;z-index:4!important}
+body[data-mc-season="christmas"] #mcOccasionBanner .mc-santa-cat{z-index:6!important;width:clamp(220px,30vw,350px)!important;max-height:205px!important;bottom:-8px!important}
+@keyframes mcChristmasEdgePulse{from{filter:brightness(.8) drop-shadow(0 0 2px rgba(255,193,75,.3))}to{filter:brightness(1.35) drop-shadow(0 0 9px rgba(255,221,130,.9))}}
+@keyframes mcChristmasTreeGlow{from{filter:brightness(.88) drop-shadow(0 5px 8px rgba(0,0,0,.7)) drop-shadow(0 0 5px rgba(255,213,95,.4))}to{filter:brightness(1.25) drop-shadow(0 5px 8px rgba(0,0,0,.7)) drop-shadow(0 0 20px rgba(255,213,95,1))}}
+@media(max-width:650px){
+ body[data-mc-season="christmas"] #mcOccasionBanner{min-height:190px!important;padding:18px 108px 18px 16px!important}
+ body[data-mc-season="christmas"] #mcOccasionBanner:after{right:7px!important;font-size:88px!important}
+ body[data-mc-season="christmas"] #mcOccasionBanner .mc-santa-cat{width:205px!important;max-height:140px!important}
+}
+@media(prefers-reduced-motion:reduce){body[data-mc-season="christmas"] #mcOccasionBanner:before,body[data-mc-season="christmas"] #mcOccasionBanner:after{animation:none!important}}
