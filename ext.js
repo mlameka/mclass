@@ -105,6 +105,15 @@ function updateTimedProgress(){
    var pct=(now-a)/(b-a)*100;wrap.innerHTML=progressMarkup(pct,'EXAM TIME ELAPSED',Math.floor(pct)+'%');
   }else if(wrap)wrap.remove();
  });
+ qa('.mc-time-range[data-mc-start][data-mc-end]').forEach(function(el){
+  var a=new Date(el.dataset.mcStart).getTime(),b=new Date(el.dataset.mcEnd).getTime();
+  if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)return;
+  var wrap=el.querySelector('.mc-coursework-progress');
+  if(now>=a&&now<b){
+   if(!wrap){wrap=document.createElement('div');wrap.className='mc-time-progress mc-coursework-progress';el.appendChild(wrap)}
+   var pct=(now-a)/(b-a)*100;wrap.innerHTML=progressMarkup(pct,'COURSEWORK TIME ELAPSED',Math.floor(pct)+'%');
+  }else if(wrap)wrap.remove();
+ });
 }
 /* ---------- 3. Search bars ---------- */
 function mkSearch(ph){var i=document.createElement('input');i.type='search';i.className='mc-search';i.placeholder=ph||'Search...';i.setAttribute('autocomplete','off');return i}
