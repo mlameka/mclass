@@ -216,3 +216,30 @@ function start(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+
+/* MCLASS ONLINE DAILY INSPIRATION */
+async function loadDailyInspiration(){
+ var host=document.getElementById('myGroupInfo');if(!host||document.getElementById('mcDailyInspiration'))return;
+ var box=document.createElement('section');box.id='mcDailyInspiration';box.innerHTML='<h3 class="mc-inspire-heading">🌟 Daily Inspiration Centre</h3><div class="mc-inspire-row" id="mcVerse"><b>📖 Bible verse</b><span>Loading today’s verse online…</span></div><div class="mc-inspire-row" id="mcPrayer"><b>🙏 Daily prayer</b><span>Fetching today’s prayer…</span></div><div class="mc-inspire-row" id="mcQuote"><b>🎓 Academic inspiration</b><span>Loading an educational thought…</span></div><div class="mc-inspire-row" id="mcReflection"><b>💭 Daily reflection</b><span>Preparing a reflection…</span></div><p class="mc-inspire-note" id="mcInspireStatus">Daily content is refreshed automatically when Home opens.</p>';
+ host.appendChild(box);
+ var day=Math.floor(Date.now()/86400000);
+ try{
+  var response=await fetch('daily-inspiration.json?day='+day,{cache:'no-store'});
+  if(!response.ok)throw new Error('Online inspiration feed unavailable');
+  var feed=await response.json();
+  var pick=function(list){return list&&list.length?list[day%list.length]:null};
+  var prayer=pick(feed.prayers),quote=pick(feed.quotes),reflection=pick(feed.reflections);
+  if(prayer)document.querySelector('#mcPrayer span').textContent=prayer;
+  if(quote)document.querySelector('#mcQuote span').textContent='“'+quote.text+'” — '+quote.author;
+  if(reflection)document.querySelector('#mcReflection span').textContent=reflection;
+  document.getElementById('mcInspireStatus').textContent='Online inspiration feed updated for '+new Date().toLocaleDateString()+'.';
+ }catch(e){document.getElementById('mcInspireStatus').textContent='Some inspiration content could not be fetched. Please check your internet connection.'}
+ try{
+  var verses=['John 3:16','Proverbs 3:5-6','Philippians 4:13','Joshua 1:9','Psalm 119:105','Isaiah 40:31','Romans 12:2'];
+  var ref=verses[day%verses.length];
+  var vr=await fetch('https://bible-api.com/'+encodeURIComponent(ref));
+  if(!vr.ok)throw new Error('Bible feed unavailable');
+  var vd=await vr.json();
+  document.querySelector('#mcVerse span').textContent=(vd.text||'').trim().replace(/\\s+/g,' ')+' — '+(vd.reference||ref);
+ }catch(e){document.querySelector('#mcVerse span').textContent='“Your word is a lamp to my feet and a light to my path.” — Psalm 119:105 (offline fallback)'}
+}
