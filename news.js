@@ -8,9 +8,16 @@ var feeds=[
  {id:'phones',label:'Phones & Gadgets',q:'(smartphones OR mobile phones OR Android phones OR iPhone OR phone launches OR consumer gadgets)'},
  {id:'fashion',label:'Fashion & Clothing',q:'(fashion trends OR clothing OR footwear OR designers OR apparel collections OR style)'},
  {id:'home',label:'Home & Building Materials',q:'(building materials OR cement OR steel OR roofing OR tiles OR interior design OR home improvement OR construction products)'},
- {id:'sports',label:'Local & International Sports',q:'(Uganda sports OR Uganda football OR Uganda athletics OR Uganda basketball OR international football OR international athletics OR rugby OR cricket)'}
+ {id:'sports',label:'Local & International Sports',q:'(Uganda sports OR Uganda football OR Uganda athletics OR Uganda basketball OR international football OR international athletics OR rugby OR cricket)'},
+ {id:'premier',label:'Premier League',q:'(English Premier League OR Premier League fixtures OR matchday OR results OR table OR transfer news) football'},
+ {id:'laliga',label:'LaLiga',q:'(LaLiga OR Spanish league football OR LaLiga fixtures OR matchday OR results OR table)'},
+ {id:'bundesliga',label:'Bundesliga',q:'(Bundesliga OR German league football OR Bundesliga fixtures OR matchday OR results OR table)'},
+ {id:'seriea',label:'Serie A',q:'(Serie A OR Italian league football OR Serie A fixtures OR matchday OR results OR table)'},
+ {id:'ligue1',label:'Ligue 1',q:'(Ligue 1 OR French league football OR Ligue 1 fixtures OR matchday OR results OR table)'},
+ {id:'champions',label:'Champions League',q:'(UEFA Champions League fixtures OR matchday OR results OR table OR football)'},
+ {id:'international',label:'International Football',q:'(FIFA international football fixtures OR national team football results OR World Cup qualifiers OR AFCON qualifiers)' }
 ];
-var active='uganda',cache={},usdToUgx=null,rateChecked=false;
+var active='premier',cache={},usdToUgx=null,rateChecked=false;
 async function getRate(){if(rateChecked)return usdToUgx;rateChecked=true;try{var r=await fetch('https://open.er-api.com/v6/latest/USD');var j=await r.json();if(j&&j.result==='success'&&Number(j.rates&&j.rates.UGX)>0)usdToUgx=Number(j.rates.UGX)}catch(e){}return usdToUgx}
 function priceLine(a){var raw=[a.title||'',(a.description||'').replace(/<[^>]*>/g,' ')].join(' ');var m=raw.match(/(?:USD\s*\$?\s*|US\$\s*|\$\s*)([0-9][0-9,]*(?:\.\d{1,2})?)/i);if(m){var usd=Number(m[1].replace(/,/g,''));if(usd>0){var out='Approx. $'+usd.toLocaleString('en-US',{maximumFractionDigits:2})+' USD';if(usdToUgx)out+=' · UGX '+Math.round(usd*usdToUgx).toLocaleString('en-UG');return '<div class="news-price">'+out+'</div>'}}var u=raw.match(/(?:UGX|USh|USH|Shs\.?|Shillings)\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i);if(u){var ugx=Number(u[1].replace(/,/g,''));if(ugx>0){var local='UGX '+Math.round(ugx).toLocaleString('en-UG');if(usdToUgx)local+=' · Approx. $'+(ugx/usdToUgx).toLocaleString('en-US',{maximumFractionDigits:2})+' USD';return '<div class="news-price">'+local+'</div>'}}return ''}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
