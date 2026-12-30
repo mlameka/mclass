@@ -16,6 +16,7 @@
 <button onclick="tab('banned');closeMenu()" id="tb">12. Banned</button>
 <button onclick="tab('settings');closeMenu()" id="tset">13. Settings (BANK)</button>
 <button onclick="tab('moris');closeMenu()" id="tmoris" style="display:none;background:#eef2ff;border-left-color:#6366f1">14. 🎓 Tr. Moris AI</button>
+<button onclick="tab('elections');closeMenu()" id="telections">15. 🗳️ Elections</button>
 <button onclick="doLogout()" style="background:#fee2e2;border-left-color:#ef4444;color:#ef4444">Logout</button>
 </div><div class="content">
 
@@ -68,6 +69,38 @@
 
 <div id="t-banned" class="card" style="display:none"><h3>12. Banned</h3><input id="br" placeholder="Reg No" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="bre" placeholder="Reason" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><button class="btn btn-red" onclick="addBan()" style="width:100%;padding:11px">Ban</button><div id="bList" style="margin-top:10px"></div></div>
 
+
+<div id="t-elections" class="card" style="display:none">
+<h3>15. 🗳️ MCLASS ELECTIONS</h3>
+<div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:12px;padding:13px;margin:10px 0;text-align:center">
+<div style="font-size:20px;font-weight:900;color:#1d4ed8">Your Vote, Your Voice.</div>
+<div style="font-size:12px;margin-top:4px">Every registered MCLASS user can participate, including students and lecturers.</div>
+</div>
+<div id="electionAdmin" style="display:none;background:#f0fdf4;border:2px solid #16a34a;padding:13px;border-radius:12px;margin-bottom:14px">
+<h4>ADMIN · Create an election</h4>
+<input id="eTitle" placeholder="Election title" style="width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px">
+<textarea id="eDescription" placeholder="Election description / details" style="width:100%;min-height:65px;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
+<textarea id="eAnnouncement" placeholder="Opening announcement" style="width:100%;min-height:55px;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
+<label style="font-size:12px;font-weight:800">Opening date and time</label><input id="eStart" type="datetime-local" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
+<label style="font-size:12px;font-weight:800">Closing date and time</label><input id="eEnd" type="datetime-local" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
+<button class="btn btn-green" onclick="createElection()" style="width:100%;padding:12px">＋ Create Election</button><p id="eCreateStatus" style="font-size:12px;margin-top:6px"></p>
+<hr style="margin:14px 0;border:0;border-top:1px solid #bbf7d0">
+<h4>ADD CANDIDATE</h4>
+<select id="eCandidateElection" style="width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"><option value="">Select election</option></select>
+<input id="eCandidateName" placeholder="Candidate full name" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
+<input id="eCandidatePosition" placeholder="Position being contested" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
+<textarea id="eCandidateBio" placeholder="Candidate biography" style="width:100%;min-height:55px;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
+<textarea id="eCandidateManifesto" placeholder="Campaign manifesto" style="width:100%;min-height:75px;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
+<label style="font-size:12px;font-weight:800">Candidate photo</label><input id="eCandidatePhoto" type="file" accept="image/*" style="width:100%;padding:8px;margin:5px 0">
+<button class="btn btn-blue" onclick="addElectionCandidate()" style="width:100%;padding:11px">Add Candidate</button><p id="eCandidateStatus" style="font-size:12px;margin-top:6px"></p>
+<hr style="margin:14px 0;border:0;border-top:1px solid #bbf7d0">
+<h4>PUBLISH ELECTION MESSAGE</h4>
+<select id="eMessageElection" style="width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"><option value="">Select election</option></select>
+<textarea id="eMessageText" placeholder="Write an election announcement or campaign update" style="width:100%;min-height:70px;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
+<button class="btn btn-blue" onclick="publishElectionMessage()" style="width:100%;padding:11px">Publish Message</button><p id="eMessageStatus" style="font-size:12px;margin-top:6px"></p>
+</div>
+<div id="electionList"><p>Loading elections...</p></div>
+</div>
 <div id="t-settings" class="card" style="display:none"><h3 id="settingsTitle">13. Settings - ADMIN BANK</h3><div id="adminSettingsOnly"><div style="background:#fef3c7;padding:12px;border-radius:12px;border:2px solid #f59e0b;margin-bottom:12px"><h4>📧 Emails</h4><input id="adminEmailSet" placeholder="Admin Email" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="bursarEmailSet" placeholder="Bursar Email" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"></div><div style="background:#f0fdf4;padding:12px;border-radius:12px;border:2px solid #16a34a;margin-bottom:12px"><h4>🏦 BANK</h4><input id="bankNameSet" placeholder="Bank Name" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="bankAccountSet" placeholder="Account Number" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="bankBranchSet" placeholder="Branch" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="bankAccountNameSet" placeholder="Account Name" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"></div><div style="background:#f0f9ff;padding:12px;border-radius:12px;border:2px solid #3b82f6;margin-bottom:12px"><h4>📱 Mobile Money</h4><input id="mtnNumberSet" placeholder="MTN Number" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="airtelNumberSet" placeholder="Airtel Number" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"></div><button class="btn btn-green" onclick="saveAdminSettings()" style="width:100%;padding:14px">💾 SAVE TO SUPABASE</button><p id="adminSetStatus"></p><hr style="margin:18px 0"></div><h4>Change Password</h4><input id="oldP" type="password" placeholder="Current" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="newP" type="password" placeholder="New" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="confP" type="password" placeholder="Confirm" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><button class="btn btn-blue" onclick="changePass()" style="width:100%">Change</button></div>
 
 <div id="t-moris" class="card" style="display:none;padding:0"><iframe id="morisFrame" title="Tr. Moris AI" allow="microphone; autoplay; fullscreen" style="width:100%;height:calc(100vh - 100px);min-height:520px;border:0;display:block;border-radius:14px"></iframe></div>
@@ -133,8 +166,8 @@ function getMyGroups(){if(!cur||!cur.course_group)return[];return cur.course_gro
 function isMyGroup(g){if(!g)return false;return getMyGroups().includes(g)}
 function canManageGroup(g){if(cur.role==='admin')return true;if(cur.role==='lecturer'){if(!g)return false;return isMyGroup(g)}return false}
 function filterForView(items){if(!items)return[];if(cur.role==='admin')return items;if(cur.role==='lecturer'){let my=getMyGroups();return items.filter(it=>{if(!it.course_group)return true;return my.includes(it.course_group)})}if(cur.role==='student'){return items.filter(it=>{if(!it.course_group)return true;return it.course_group===cur.course_group})}return items}
-async function init(){if(!cur)return;startSessionWatch();startHeartbeat();login.style.display='none';app.style.display='block';ui.innerText=cur.reg_no;ri.innerText=(cur.role||'').toUpperCase();let isStudent=cur.role==='student',isLect=cur.role==='lecturer',isBursar=cur.role==='bursar',isAdmin=cur.role==='admin';document.getElementById('ta').style.display=isStudent?'none':'block';document.getElementById('t-tuition-btn').style.display=isStudent?'block':'none';document.getElementById('tbu').style.display=isBursar||isAdmin?'block':'none';document.getElementById('ts').style.display=isAdmin?'block':'none';document.getElementById('tb').style.display=isAdmin?'block':'none';document.getElementById('tmoris').style.display=(isStudent||isLect||isAdmin)?'block':'none';document.getElementById('tset').style.display='block';if(!isAdmin){document.getElementById('adminSettingsOnly').style.display='none';document.getElementById('settingsTitle').innerText='13. Settings - Change Password';document.getElementById('tset').innerText='13. Settings'}document.getElementById('semesterBox').style.display=isAdmin?'block':'none';document.getElementById('lectAdmin').style.display='none';document.getElementById('modAdmin').style.display=isLect||isAdmin?'block':'none';document.getElementById('timeAdmin').style.display=isLect||isAdmin?'block':'none';document.getElementById('assAdmin').style.display=isLect||isAdmin?'block':'none';document.getElementById('tutAdmin').style.display=isLect||isAdmin?'block':'none';document.getElementById('examAdminBox').style.display=isLect||isAdmin?'block':'none';document.getElementById('lecturerAnswersBox').style.display=isLect||isAdmin?'block':'none';document.getElementById('studentUploadBox').style.display=isStudent?'block':'none';document.getElementById('studentExamUploadBox').style.display='none';document.getElementById('lecturerExamAnswersBox').style.display=isLect||isAdmin?'block':'none';document.getElementById('lecturerExamMarksBox').style.display=isLect||isAdmin?'block':'none';if(isStudent){document.getElementById('myTuitionPct').innerText=(cur.tuition_pct||0)+'%';document.getElementById('myTuitionLock').innerText=(cur.tuition_pct||0)>=100?'✅ Can view Exams if 75%':'🔒 Need 100%';}await loadSystemSettings();await loadSemester(true);loadGroups();loadHome();loadAll();loadBursarPays();loadFees();if(cur.role!=='student')loadExams();loadExamAnswers();loadExamMarksTable();startMclassRealtime();}
-function tab(n){if(n==='moris'){if(!cur||['student','lecturer','admin'].indexOf(cur.role)<0)return;loadMoris()}else pauseMoris();if(cur&&cur.role==='student'){softRefreshStudent();if(n==='exams')loadExams()}if(n==='tuition')loadMyFees();if(n==='bursar')loadFees();if(n==='attendance' && cur && cur.role==='student'){alert('Attendance hidden for students');return;}document.querySelectorAll('.content > div').forEach(d=>d.style.display='none');document.getElementById('t-'+n).style.display='block';document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));let m={home:'th',lectures:'tl',modules:'tm',attendance:'ta',timetable:'tt',assignments:'tas',tutorials:'ttu',tuition:'t-tuition-btn',exams:'te',bursar:'tbu',students:'ts',banned:'tb',settings:'tset',moris:'tmoris'};if(m[n])document.getElementById(m[n])?.classList.add('active')}
+async function init(){if(!cur)return;document.getElementById('electionAdmin').style.display=cur.role==='admin'?'block':'none';startSessionWatch();startHeartbeat();login.style.display='none';app.style.display='block';ui.innerText=cur.reg_no;ri.innerText=(cur.role||'').toUpperCase();let isStudent=cur.role==='student',isLect=cur.role==='lecturer',isBursar=cur.role==='bursar',isAdmin=cur.role==='admin';document.getElementById('ta').style.display=isStudent?'none':'block';document.getElementById('t-tuition-btn').style.display=isStudent?'block':'none';document.getElementById('tbu').style.display=isBursar||isAdmin?'block':'none';document.getElementById('ts').style.display=isAdmin?'block':'none';document.getElementById('tb').style.display=isAdmin?'block':'none';document.getElementById('tmoris').style.display=(isStudent||isLect||isAdmin)?'block':'none';document.getElementById('tset').style.display='block';if(!isAdmin){document.getElementById('adminSettingsOnly').style.display='none';document.getElementById('settingsTitle').innerText='13. Settings - Change Password';document.getElementById('tset').innerText='13. Settings'}document.getElementById('semesterBox').style.display=isAdmin?'block':'none';document.getElementById('lectAdmin').style.display='none';document.getElementById('modAdmin').style.display=isLect||isAdmin?'block':'none';document.getElementById('timeAdmin').style.display=isLect||isAdmin?'block':'none';document.getElementById('assAdmin').style.display=isLect||isAdmin?'block':'none';document.getElementById('tutAdmin').style.display=isLect||isAdmin?'block':'none';document.getElementById('examAdminBox').style.display=isLect||isAdmin?'block':'none';document.getElementById('lecturerAnswersBox').style.display=isLect||isAdmin?'block':'none';document.getElementById('studentUploadBox').style.display=isStudent?'block':'none';document.getElementById('studentExamUploadBox').style.display='none';document.getElementById('lecturerExamAnswersBox').style.display=isLect||isAdmin?'block':'none';document.getElementById('lecturerExamMarksBox').style.display=isLect||isAdmin?'block':'none';if(isStudent){document.getElementById('myTuitionPct').innerText=(cur.tuition_pct||0)+'%';document.getElementById('myTuitionLock').innerText=(cur.tuition_pct||0)>=100?'✅ Can view Exams if 75%':'🔒 Need 100%';}await loadSystemSettings();await loadSemester(true);loadGroups();loadHome();loadAll();loadBursarPays();loadFees();if(cur.role!=='student')loadExams();loadExamAnswers();loadExamMarksTable();startMclassRealtime();}
+function tab(n){if(n==='elections')loadElections();if(n==='moris'){if(!cur||['student','lecturer','admin'].indexOf(cur.role)<0)return;loadMoris()}else pauseMoris();if(cur&&cur.role==='student'){softRefreshStudent();if(n==='exams')loadExams()}if(n==='tuition')loadMyFees();if(n==='bursar')loadFees();if(n==='attendance' && cur && cur.role==='student'){alert('Attendance hidden for students');return;}document.querySelectorAll('.content > div').forEach(d=>d.style.display='none');document.getElementById('t-'+n).style.display='block';document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));let m={home:'th',lectures:'tl',modules:'tm',attendance:'ta',timetable:'tt',assignments:'tas',tutorials:'ttu',tuition:'t-tuition-btn',exams:'te',bursar:'tbu',students:'ts',banned:'tb',settings:'tset',moris:'tmoris',elections:'telections'};if(m[n])document.getElementById(m[n])?.classList.add('active')}
 // REALTIME: synchronize signed-in browsers after database changes.
 // Supabase Realtime must be enabled for the watched public tables and RLS must
 // allow each signed-in role to receive the events it is permitted to see.
@@ -447,6 +480,118 @@ async function autoCleanMorish(){
  if(!confirm('Delete '+bad.length+' wrong file(s)?'))return;
  for(let x of bad){await sup.from('assignment_answers').delete().eq('id',x.id)}
  alert('✅ Deleted '+bad.length+' wrong file(s)');loadAll();
+}
+
+
+// --- MCLASS ELECTIONS ---
+let electionCache=[];
+function electionDateValue(v){if(!v)return '';let d=new Date(v);return d.toLocaleString()}
+function electionIsOpen(e){let n=Date.now();return n>=new Date(e.starts_at).getTime()&&n<=new Date(e.ends_at).getTime()}
+async function loadElections(){
+ const host=document.getElementById('electionList');if(!host)return;
+ host.innerHTML='<p>Loading elections...</p>';
+ try{
+  let q=sup.from('elections').select('*').order('created_at',{ascending:false});
+  let {data,error}=await q;if(error)throw error;
+  electionCache=data||[];
+  let active=electionCache.filter(e=>cur&&cur.role==='admin'||electionIsOpen(e));
+  let ids=active.map(e=>e.id);
+  let candidates=[],messages=[];
+  if(ids.length){
+   let cr=await sup.from('election_candidates').select('*').in('election_id',ids).order('created_at');
+   if(cr.error)throw cr.error;candidates=cr.data||[];
+   let mr=await sup.from('election_messages').select('*').in('election_id',ids).order('created_at',{ascending:false});
+   if(mr.error)throw mr.error;messages=mr.data||[];
+  }
+  if(cur&&cur.role==='admin'){
+   let opts='<option value="">Select election</option>'+electionCache.map(e=>'<option value="'+e.id+'">'+escapeElectionText(e.title)+'</option>').join('');
+   document.getElementById('eCandidateElection').innerHTML=opts;
+   document.getElementById('eMessageElection').innerHTML=opts;
+  }
+  if(!active.length){host.innerHTML='<div class="module-item">There are no elections currently open. Please check again during the announced election period.</div>';return}
+  let out='';
+  for(const e of active){
+   let open=electionIsOpen(e),cs=candidates.filter(c=>c.election_id===e.id),ms=messages.filter(m=>m.election_id===e.id);
+   let votes={};
+   if(cur&&cur.role==='admin'){
+    let vr=await sup.from('election_votes').select('candidate_id').eq('election_id',e.id);
+    if(!vr.error)(vr.data||[]).forEach(v=>votes[v.candidate_id]=(votes[v.candidate_id]||0)+1);
+   }
+   out+='<section class="card" style="border:2px solid '+(open?'#3b82f6':'#cbd5e1')+';margin:12px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>'+escapeElectionText(e.title)+'</h3><span class="group-pill" style="background:'+(open?'#16a34a':'#64748b')+'">'+(open?'OPEN':'CLOSED')+'</span></div>';
+   if(e.description)out+='<p style="margin:8px 0;white-space:pre-wrap">'+escapeElectionText(e.description)+'</p>';
+   out+='<p style="font-size:11px;color:#475569">Opens: '+electionDateValue(e.starts_at)+'<br>Closes: '+electionDateValue(e.ends_at)+'</p>';
+   if(e.announcement)out+='<div style="background:#eff6ff;padding:10px;border-radius:8px;margin:9px 0;white-space:pre-wrap"><b>Election announcement</b><br>'+escapeElectionText(e.announcement)+'</div>';
+   ms.forEach(m=>{out+='<div style="background:#f8fafc;border-left:3px solid #3b82f6;padding:9px;margin:7px 0;font-size:13px;white-space:pre-wrap">'+escapeElectionText(m.message)+'<div style="font-size:10px;color:#64748b;margin-top:4px">'+electionDateValue(m.created_at)+'</div></div>'});
+   out+='<h4 style="margin:12px 0 7px">Candidates & Campaigns</h4>';
+   if(!cs.length)out+='<p>No candidates have been added yet.</p>';
+   cs.forEach(c=>{
+    out+='<div class="module-item" style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">';
+    if(c.photo_url)out+='<img src="'+escapeElectionAttr(c.photo_url)+'" alt="Candidate photo" style="width:105px;height:105px;object-fit:cover;border-radius:10px">';
+    out+='<div style="flex:1;min-width:180px"><b>'+escapeElectionText(c.name)+'</b><div style="font-size:12px;color:#2563eb;font-weight:800">'+escapeElectionText(c.position)+'</div>';
+    if(c.biography)out+='<p style="font-size:12px;margin-top:5px;white-space:pre-wrap">'+escapeElectionText(c.biography)+'</p>';
+    if(c.manifesto)out+='<p style="font-size:12px;margin-top:5px;white-space:pre-wrap"><b>Manifesto:</b> '+escapeElectionText(c.manifesto)+'</p>';
+    if(open)out+='<button class="btn btn-green" style="margin-top:8px" onclick="castElectionVote(\''+e.id+'\',\''+c.id+'\')">🗳️ Vote for this candidate</button>';
+    if(cur&&cur.role==='admin')out+='<div style="font-size:11px;margin-top:7px">Votes: <b>'+Number(votes[c.id]||0)+'</b> <button class="btn btn-red" onclick="deleteElectionCandidate(\''+c.id+'\')">Delete candidate</button></div>';
+    out+='</div></div>';
+   });
+   if(cur&&cur.role==='admin')out+='<button class="btn btn-red" onclick="deleteElection(\''+e.id+'\')">Delete election</button>';
+   out+='</section>';
+  }
+  host.innerHTML=out;
+ }catch(err){host.innerHTML='<div class="warn">Could not load elections: '+escapeElectionText(err.message||String(err))+'</div>'}
+}
+function escapeElectionText(v){return String(v==null?'':v).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}
+function escapeElectionAttr(v){return escapeElectionText(v).replace(/'/g,'&#39;')}
+async function createElection(){
+ if(!cur||cur.role!=='admin')return alert('Admin only');
+ let title=document.getElementById('eTitle').value.trim(),description=document.getElementById('eDescription').value.trim(),announcement=document.getElementById('eAnnouncement').value.trim(),starts=document.getElementById('eStart').value,ends=document.getElementById('eEnd').value,st=document.getElementById('eCreateStatus');
+ if(!title||!starts||!ends)return alert('Enter the election title, opening time and closing time');
+ if(new Date(ends)<=new Date(starts))return alert('Closing time must be after opening time');
+ st.innerText='Creating election...';
+ let {error}=await sup.from('elections').insert([{title,description,announcement,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString()}]);
+ if(error){st.innerText='Could not create: '+error.message;return}
+ st.innerText='Election created successfully.';['eTitle','eDescription','eAnnouncement','eStart','eEnd'].forEach(id=>document.getElementById(id).value='');await loadElections();
+}
+async function addElectionCandidate(){
+ if(!cur||cur.role!=='admin')return alert('Admin only');
+ let election_id=document.getElementById('eCandidateElection').value,name=document.getElementById('eCandidateName').value.trim(),position=document.getElementById('eCandidatePosition').value.trim(),biography=document.getElementById('eCandidateBio').value.trim(),manifesto=document.getElementById('eCandidateManifesto').value.trim(),file=document.getElementById('eCandidatePhoto').files[0],st=document.getElementById('eCandidateStatus');
+ if(!election_id||!name||!position)return alert('Select an election and enter candidate name and position');
+ st.innerText='Saving candidate...';let photo_url=null;
+ if(file){
+  if(!file.type.startsWith('image/'))return alert('Choose an image file');
+  if(file.size>5*1024*1024)return alert('Candidate photo must be 5 MB or smaller');
+  let path='election-candidates/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  let up=await sup.storage.from('mclass-files').upload(path,file,{upsert:false});
+  if(up.error){st.innerText='Photo upload failed: '+up.error.message;return}
+  photo_url=sup.storage.from('mclass-files').getPublicUrl(path).data.publicUrl;
+ }
+ let {error}=await sup.from('election_candidates').insert([{election_id,name,position,biography,manifesto,photo_url}]);
+ if(error){st.innerText='Could not add candidate: '+error.message;return}
+ st.innerText='Candidate added.';['eCandidateName','eCandidatePosition','eCandidateBio','eCandidateManifesto','eCandidatePhoto'].forEach(id=>{let el=document.getElementById(id);if(el.type==='file')el.value='';else el.value=''});await loadElections();
+}
+async function publishElectionMessage(){
+ if(!cur||cur.role!=='admin')return alert('Admin only');
+ let election_id=document.getElementById('eMessageElection').value,message=document.getElementById('eMessageText').value.trim(),st=document.getElementById('eMessageStatus');
+ if(!election_id||!message)return alert('Select an election and enter a message');
+ let {error}=await sup.from('election_messages').insert([{election_id,message}]);
+ if(error){st.innerText='Could not publish: '+error.message;return}
+ st.innerText='Message published.';document.getElementById('eMessageText').value='';await loadElections();
+}
+async function castElectionVote(electionId,candidateId){
+ if(!cur||!cur.id)return alert('Please sign in first');
+ if(!confirm('Confirm your vote? You can vote only once in this election and cannot change it.'))return;
+ let {data,error}=await sup.rpc('cast_election_vote',{p_election_id:electionId,p_candidate_id:candidateId});
+ if(error)return alert('Vote not recorded: '+error.message);
+ alert(data==='already_voted'?'You have already voted in this election.':'Your vote has been recorded. Thank you for participating!');
+ await loadElections();
+}
+async function deleteElectionCandidate(id){
+ if(!cur||cur.role!=='admin'||!confirm('Delete this candidate?'))return;
+ let {error}=await sup.from('election_candidates').delete().eq('id',id);if(error)return alert(error.message);await loadElections();
+}
+async function deleteElection(id){
+ if(!cur||cur.role!=='admin'||!confirm('Delete this election and its candidates, messages and votes? This cannot be undone.'))return;
+ let {error}=await sup.from('elections').delete().eq('id',id);if(error)return alert(error.message);await loadElections();
 }
 
 // --- LECTURE-BASED ATTENDANCE ---
