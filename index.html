@@ -71,7 +71,7 @@
 
 
 <div id="t-elections" class="card" style="display:none">
-<div id="electionWelcome"><div class="el-hero"><div class="el-group-photo"><img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="University students gathered together on campus"></div><div class="el-hero-copy"><div class="el-kicker">MCLASS · DEMOCRATIC COMMUNITY</div><h2>STUDENT LEADERSHIP ELECTIONS</h2><div class="el-slogan">YOUR VOTE, YOUR VOICE.</div><p>Take part in shaping the future of MCLASS. Meet the candidates, read their manifestos and choose the leaders you believe will represent our community.</p><div class="el-eligibility"><span>✓ Students</span><span>✓ Lecturers</span><span>✓ Programme Admins</span><span>✓ All registered users</span></div><button class="el-start-btn" onclick="showElectionVoting()">GET STARTED <span>→</span></button></div></div></div>
+<div id="electionWelcome"><div class="el-hero"><div class="el-group-photo"><img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="University students gathered together on campus"></div><div class="el-hero-copy"><div class="el-kicker">MCLASS · DEMOCRATIC COMMUNITY</div><h2>STUDENT LEADERSHIP ELECTIONS</h2><div class="el-slogan">YOUR VOTE, YOUR VOICE.</div><p>Take part in shaping the future of MCLASS. Meet the candidates and choose the leaders you believe will represent our community.</p><div class="el-eligibility"><span>✓ Students</span><span>✓ Lecturers</span><span>✓ Programme Admins</span><span>✓ All registered users</span></div><button class="el-start-btn" onclick="showElectionVoting()">GET STARTED <span>→</span></button></div></div></div>
 <div id="electionAdmin" style="display:none;background:#f0fdf4;border:2px solid #16a34a;padding:13px;border-radius:12px;margin-bottom:14px">
 <h4>ADMIN / PROGRAMME ADMIN · Manage elections</h4>
 
@@ -86,8 +86,6 @@
 <select id="eCandidateElection" style="width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"><option value="">Select election</option></select>
 <input id="eCandidateName" placeholder="Candidate full name" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
 <input id="eCandidatePosition" placeholder="Position being contested" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
-<textarea id="eCandidateBio" placeholder="Candidate biography" style="width:100%;min-height:55px;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
-<textarea id="eCandidateManifesto" placeholder="Campaign manifesto" style="width:100%;min-height:75px;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
 <label style="font-size:12px;font-weight:800">Candidate photo</label><input id="eCandidatePhoto" type="file" accept="image/*" style="width:100%;padding:8px;margin:5px 0">
 <button class="btn btn-blue" onclick="addElectionCandidate()" style="width:100%;padding:11px">Add Candidate</button><p id="eCandidateStatus" style="font-size:12px;margin-top:6px"></p>
 <hr style="margin:14px 0;border:0;border-top:1px solid #bbf7d0">
@@ -533,8 +531,6 @@ async function loadElections(){
     out+='<article class="el-candidate">';
     out+='<div class="el-candidate-photo">'+(c.photo_url?'<img src="'+escapeElectionAttr(c.photo_url)+'" alt="Photograph of '+escapeElectionAttr(c.name)+'">':'<div class="el-photo-placeholder">👤</div>')+'</div>';
     out+='<div class="el-candidate-body"><div class="el-candidate-label">CANDIDATE</div><b class="el-candidate-name">'+escapeElectionText(c.name)+'</b><div class="el-candidate-position">'+escapeElectionText(c.position)+'</div>';
-    if(c.biography)out+='<details style="margin:6px 0"><summary style="font-weight:800;cursor:pointer">Candidate profile</summary><p style="font-size:13px;margin-top:6px;white-space:pre-wrap">'+escapeElectionText(c.biography)+'</p></details>';
-    if(c.manifesto)out+='<details style="margin:6px 0"><summary style="font-weight:800;cursor:pointer">Read campaign manifesto</summary><p style="font-size:13px;margin-top:6px;white-space:pre-wrap">'+escapeElectionText(c.manifesto)+'</p></details>';
     if(open)out+=voted?'<div class="el-voted">✓ Your vote has been recorded for this election.</div>':'<button class="el-vote-btn" onclick="castElectionVote(\''+e.id+'\',\''+c.id+'\')">🗳️ Vote for this candidate</button>';
     if(isElectionManager()||e.results_public)out+='<div class="el-vote-count">Votes recorded: <b>'+Number(votes[c.id]||0)+'</b>'+(isElectionManager()?' <button class="btn btn-red" onclick="deleteElectionCandidate(\''+c.id+'\')">Delete candidate</button>':'')+'</div>';
     out+='</div></article>';
@@ -560,13 +556,13 @@ async function createElection(){
 }
 async function addElectionCandidate(){
  if(!cur||!isElectionManager())return alert('Admin or Programme Admin only');
- let election_id=document.getElementById('eCandidateElection').value,name=document.getElementById('eCandidateName').value.trim(),position=document.getElementById('eCandidatePosition').value.trim(),biography=document.getElementById('eCandidateBio').value.trim(),manifesto=document.getElementById('eCandidateManifesto').value.trim(),file=document.getElementById('eCandidatePhoto').files[0],st=document.getElementById('eCandidateStatus');
+ let election_id=document.getElementById('eCandidateElection').value,name=document.getElementById('eCandidateName').value.trim(),position=document.getElementById('eCandidatePosition').value.trim(),file=document.getElementById('eCandidatePhoto').files[0],st=document.getElementById('eCandidateStatus');
  if(!election_id||!name||!position)return alert('Select an election and enter candidate name and position');
  st.innerText='Saving candidate...';let photo_url=null;
  if(file){if(!file.type.startsWith('image/'))return alert('Choose an image file');if(file.size>5*1024*1024)return alert('Candidate photo must be 5 MB or smaller');let path='election-candidates/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');let up=await sup.storage.from('mclass-files').upload(path,file,{upsert:false});if(up.error){st.innerText='Photo upload failed: '+up.error.message;return}photo_url=sup.storage.from('mclass-files').getPublicUrl(path).data.publicUrl}
- let {error}=await sup.from('election_candidates').insert([{election_id,name,position,biography,manifesto,photo_url}]);
+ let {error}=await sup.from('election_candidates').insert([{election_id,name,position,photo_url}]);
  if(error){st.innerText='Could not add candidate: '+error.message;return}
- st.innerText='Candidate added.';['eCandidateName','eCandidatePosition','eCandidateBio','eCandidateManifesto','eCandidatePhoto'].forEach(id=>{let el=document.getElementById(id);if(el.type==='file')el.value='';else el.value=''});await loadElections();
+ st.innerText='Candidate added.';['eCandidateName','eCandidatePosition','eCandidatePhoto'].forEach(id=>{let el=document.getElementById(id);if(el.type==='file')el.value='';else el.value=''});await loadElections();
 }
 async function publishElectionMessage(){
  if(!cur||!isElectionManager())return alert('Admin or Programme Admin only');
