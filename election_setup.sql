@@ -167,3 +167,37 @@ $$;
 
 revoke all on function public.mc_election_has_voted(uuid) from public;
 grant execute on function public.mc_election_has_voted(uuid) to authenticated;
+
+-- Optional live result publication. Managers can always view totals; voters
+-- can view aggregate totals only when the manager enables this setting.
+alter table public.elections
+  add column if not exists results_public boolean not null default false;
+
+create or replace function public.mc_election_tally(p_election_id uuid)
+returns table(candidate_id uuid, vote_count bigint)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  if not (
+    public.mc_is_election_manager()
+    or exists (
+      select 1 from public.elections e
+      where e.id = p_election_id and e.results_public = true
+    )
+  ) then
+    raise exception 'Election results have not been published';
+  end if;
+
+  return query
+    select v.candidate_id, count(*)::bigint
+    from public.election_votes v
+    where v.election_id = p_election_id
+    group by v.candidate_id;
+end;
+$$;
+
+revoke all on function public.mc_election_tally(uuid) from public;
+grant execute on function public.mc_election_tally(uuid) to authenticated;
