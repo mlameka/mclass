@@ -1000,3 +1000,29 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{
   }
   #mcOccasionBanner .mc-country-choice select{min-height:30px!important;font-size:12px!important}
 }
+
+
+/* VClass-inspired lecture schedule cards */
+#llist .mc-lecture-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:18px 0}
+#llist .mc-lecture-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:rgba(255,255,255,.94);border:1px solid #e1e6ee;border-radius:15px;box-shadow:0 3px 12px rgba(15,23,42,.06);color:#1f2937}
+#llist .mc-lecture-card-main{padding:22px 24px 18px;flex:1}
+#llist .mc-lecture-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+#llist .mc-lecture-mode{display:inline-flex;padding:4px 11px;border-radius:4px;background:#e8f3ff;color:#3684c8;font-size:12px;font-weight:800}
+#llist .mc-lecture-status{display:inline-flex;padding:4px 9px;border-radius:5px;font-size:11px;font-weight:800;letter-spacing:.02em}
+#llist .mc-lecture-status.is-live{background:#fee2e2;color:#b91c1c}
+#llist .mc-lecture-status.is-upcoming{background:#e8f1ff;color:#2563eb}
+#llist .mc-lecture-status.is-ended{background:#eef0f3;color:#64748b}
+#llist .mc-lecture-card h4{margin:0 0 17px;color:#172033;font-size:16px;line-height:1.45;font-weight:800}
+#llist .mc-lecture-meta{display:grid;gap:10px;color:#7b8491;font-size:14px}
+#llist .mc-lecture-meta>div{display:flex;gap:10px;align-items:flex-start}
+#llist .mc-lecture-meta>div:first-letter{color:#9aa3af}
+#llist .mc-lecture-meta span{color:#626d7b}
+#llist .mc-lecture-group{display:inline-flex;margin-top:16px;padding:4px 9px;border-radius:6px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:700}
+#llist .mc-lecture-hint{margin:14px 0 0;color:#64748b;font-size:13px;line-height:1.45}
+#llist .mc-lecture-hint.live-hint{color:#b91c1c;font-weight:700}
+#llist .mc-lecture-hint.upcoming-hint{color:#2563eb;font-weight:700}
+#llist .mc-lecture-card-actions{display:flex;flex-direction:column;gap:8px;padding:14px 24px 16px;border-top:1px solid #e8ebef}
+#llist .mc-lecture-card-actions .btn{width:100%;min-height:44px;border-radius:8px;font-weight:800}
+#llist .mc-lecture-card-actions a{font-size:13px;text-decoration:none}
+@media(max-width:1050px){#llist .mc-lecture-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(max-width:650px){#llist .mc-lecture-grid{grid-template-columns:1fr;gap:13px}#llist .mc-lecture-card-main{padding:18px}#llist .mc-lecture-card-actions{padding:12px 18px}}
