@@ -558,3 +558,34 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{
 @media(prefers-reduced-motion:reduce){
   #mcOccasionBanner .mc-santa-cat{animation:none!important;translate:0 0!important;rotate:0deg!important}
 }
+
+
+/* MCLASS CHRISTMAS PHOTO VISIBILITY FIX */
+body[data-mc-season="christmas"] #mcOccasionBanner{
+  display:flex!important;position:relative!important;isolation:isolate!important;
+  min-height:260px!important;overflow:hidden!important;
+  background-color:#123d2c!important;
+  background-image:linear-gradient(90deg,rgba(2,24,17,.48),rgba(2,24,17,.08)),url("https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1800&q=90")!important;
+  background-size:cover!important;background-position:center!important;
+}
+body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:absolute!important;z-index:12!important;right:12px!important;top:50%!important;
+  width:clamp(155px,20vw,245px)!important;height:92%!important;max-height:245px!important;
+  object-fit:contain!important;object-position:center bottom!important;
+  transform:translateY(-50%)!important;mix-blend-mode:normal!important;
+}
+body[data-mc-season="christmas"] #mcOccasionBanner .mc-santa-cat{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:absolute!important;z-index:13!important;left:0!important;bottom:0!important;
+  width:clamp(210px,28vw,340px)!important;height:auto!important;max-height:205px!important;
+  object-fit:contain!important;mix-blend-mode:normal!important;
+  animation:mcSantaCatRide 12s linear infinite!important;
+}
+body[data-mc-season="christmas"] #mcOccasionBanner .mc-occasion-copy,
+body[data-mc-season="christmas"] #mcOccasionBanner .mc-country-choice{z-index:14!important;position:relative!important}
+@media(max-width:650px){
+ body[data-mc-season="christmas"] #mcOccasionBanner{min-height:225px!important;padding:18px 118px 18px 16px!important}
+ body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{width:112px!important;right:2px!important}
+ body[data-mc-season="christmas"] #mcOccasionBanner .mc-santa-cat{width:205px!important;max-height:145px!important}
+}
