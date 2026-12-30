@@ -441,6 +441,13 @@ body[data-mc-season="daily-saturday"] #mcOccasionBanner{background:linear-gradie
 @media(max-width:650px){#mcOccasionBanner{margin:9px 10px 13px;align-items:flex-start;flex-wrap:wrap;gap:12px;padding:16px}#mcOccasionBanner .mc-occasion-art{font-size:48px}#mcOccasionBanner .mc-occasion-copy{flex:1 1 calc(100% - 65px)}#mcOccasionBanner .mc-country-choice{flex:1 1 100%;align-self:auto;max-width:220px}}
 @media(prefers-reduced-motion:reduce){#mcOccasionBanner .mc-occasion-art{animation:none}}
 
+
+/* MCLASS ARCHITECTURAL PERIMETER LIGHTING */
+#mcOccasionBanner{border:2px solid rgba(255,220,130,.9)!important;box-shadow:0 0 0 2px rgba(255,190,70,.22),0 0 13px rgba(255,194,76,.48),0 0 28px rgba(255,174,55,.22),inset 0 0 18px rgba(255,211,125,.12)!important}
+#mcOccasionBanner:before{background:radial-gradient(circle,rgba(255,250,210,1) 0 2px,rgba(255,196,75,.95) 3px,rgba(255,174,55,.18) 6px,transparent 8px) 0 0/30px 13px repeat-x,radial-gradient(circle,rgba(255,250,210,1) 0 2px,rgba(255,196,75,.95) 3px,rgba(255,174,55,.18) 6px,transparent 8px) 0 100%/30px 13px repeat-x,radial-gradient(circle,rgba(255,250,210,1) 0 2px,rgba(255,196,75,.95) 3px,rgba(255,174,55,.18) 6px,transparent 8px) 0 0/13px 30px repeat-y,radial-gradient(circle,rgba(255,250,210,1) 0 2px,rgba(255,196,75,.95) 3px,rgba(255,174,55,.18) 6px,transparent 8px) 100% 0/13px 30px repeat-y,linear-gradient(120deg,rgba(3,10,24,.34),rgba(3,10,24,.08))!important;animation:mcBuildingEdgeGlow 3.2s ease-in-out infinite alternate}
+@keyframes mcBuildingEdgeGlow{0%{filter:brightness(.88) drop-shadow(0 0 2px rgba(255,193,75,.25))}100%{filter:brightness(1.22) drop-shadow(0 0 7px rgba(255,211,112,.72))}}
+@media(prefers-reduced-motion:reduce){#mcOccasionBanner:before{animation:none}}
+
 /* MCLASS CHRISTMAS SANTA CAT RIDE */
 #mcOccasionBanner .mc-santa-cat{position:absolute!important;z-index:4!important;left:0;bottom:-12px;width:clamp(210px,29vw,330px);height:auto;max-height:205px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 8px 9px rgba(0,0,0,.38));mix-blend-mode:screen;animation:mcSantaCatRide 16s linear infinite;}
 @keyframes mcSantaCatRide{0%{transform:translateX(-110%) translateY(5px)}8%{transform:translateX(-70%) translateY(-5px)}50%{transform:translateX(38vw) translateY(0)}92%{transform:translateX(calc(100vw - 40px)) translateY(-5px)}100%{transform:translateX(calc(100vw + 20px)) translateY(5px)}}
