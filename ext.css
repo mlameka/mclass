@@ -375,6 +375,32 @@ body[data-role="admin"] #mlist .del,body[data-role="lecturer"] #mlist .del,body[
 
 /* MCLASS AUTOMATIC SEASONAL CELEBRATION BANNER */
 
+/* MCLASS REAL-PHOTOGRAPH DAILY DESIGNS */
+#mcOccasionBanner .mc-festive-decor,#mcOccasionBanner .mc-occasion-art{display:none!important}
+#mcOccasionBanner{background-size:cover!important;background-position:center 48%!important;min-height:205px!important;padding:30px!important;border:1px solid rgba(255,255,255,.35)!important}
+#mcOccasionBanner:before{z-index:0!important;background:linear-gradient(90deg,rgba(3,10,24,.88),rgba(3,10,24,.58) 58%,rgba(3,10,24,.2))!important}
+#mcOccasionBanner .mc-occasion-copy,#mcOccasionBanner .mc-country-choice{position:relative;z-index:2}
+#mcOccasionBanner .mc-occasion-copy{max-width:760px}
+#mcOccasionBanner .mc-occasion-kicker{display:inline-block;padding:6px 10px;border-radius:30px;background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(8px)}
+#mcOccasionBanner h2{font-size:clamp(25px,4vw,42px)!important;max-width:720px}
+#mcOccasionBanner p{font-size:14px!important;max-width:620px}
+body[data-mc-season="christmas"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(3,32,22,.8),rgba(3,32,22,.22)),url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="newyear"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(12,18,48,.82),rgba(12,18,48,.2)),url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="valentine"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(75,8,38,.82),rgba(75,8,38,.2)),url('https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="daily-monday"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(5,25,48,.82),rgba(5,25,48,.2)),url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="daily-tuesday"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(5,24,50,.82),rgba(5,24,50,.2)),url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="daily-wednesday"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(5,38,29,.82),rgba(5,38,29,.2)),url('https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="daily-thursday"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(18,24,48,.84),rgba(18,24,48,.2)),url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="daily-friday"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(48,16,28,.82),rgba(48,16,28,.2)),url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="daily-saturday"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(9,32,42,.82),rgba(9,32,42,.2)),url('https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="women"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(54,18,42,.8),rgba(54,18,42,.2)),url('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="earth"] #mcOccasionBanner,body[data-mc-season="health"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(5,39,31,.82),rgba(5,39,31,.2)),url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="workers"] #mcOccasionBanner,body[data-mc-season="heroes"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(29,29,36,.84),rgba(29,29,36,.2)),url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="teachers"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(22,26,48,.84),rgba(22,26,48,.2)),url('https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="independence"] #mcOccasionBanner,body[data-mc-season="martyrs"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(7,35,31,.84),rgba(7,35,31,.2)),url('https://images.unsplash.com/photo-1523805009345-7448845a9e53?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="easter"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(33,25,48,.84),rgba(33,25,48,.2)),url('https://images.unsplash.com/photo-1455390582262-044c dead?auto=format&fit=crop&w=1800&q=85')!important}
+@media(max-width:650px){#mcOccasionBanner{min-height:230px!important;padding:20px!important;background-position:center!important}#mcOccasionBanner .mc-country-choice{max-width:100%}}
+
 /* MCLASS FESTIVE CHRISTMAS SEASON: SANTA, FLOWERS AND SNOW */
 #mcOccasionBanner .mc-festive-decor{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:space-around;gap:8px;padding:7px 12px;pointer-events:none;overflow:hidden;z-index:0}
 #mcOccasionBanner .mc-festive-decor span{font-size:clamp(19px,2.5vw,31px);opacity:.9;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28));animation:mcFestiveDrift 5s ease-in-out infinite}
