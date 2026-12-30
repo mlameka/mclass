@@ -453,3 +453,11 @@ body[data-mc-season="daily-saturday"] #mcOccasionBanner{background:linear-gradie
 @keyframes mcSantaCatRide{0%{transform:translateX(-110%) translateY(5px)}8%{transform:translateX(-70%) translateY(-5px)}50%{transform:translateX(38vw) translateY(0)}92%{transform:translateX(calc(100vw - 40px)) translateY(-5px)}100%{transform:translateX(calc(100vw + 20px)) translateY(5px)}}
 @media(max-width:650px){#mcOccasionBanner .mc-santa-cat{width:210px;max-height:150px;bottom:-5px;animation-duration:13s}}
 @media(prefers-reduced-motion:reduce){#mcOccasionBanner .mc-santa-cat{animation:none;left:auto;right:0;transform:none}}
+
+
+/* MCLASS LARGE CHRISTMAS TREE AT THE BANNER EDGE */
+body[data-mc-season="christmas"] #mcOccasionBanner{padding-right:clamp(125px,18vw,220px)!important}
+body[data-mc-season="christmas"] #mcOccasionBanner:after{content:"🎄";position:absolute;z-index:3;right:clamp(12px,3vw,34px);top:50%;bottom:auto;transform:translateY(-50%);font-size:clamp(92px,13vw,158px);line-height:1;letter-spacing:0;opacity:1;filter:drop-shadow(0 5px 9px rgba(0,0,0,.55)) drop-shadow(0 0 12px rgba(255,207,90,.38));animation:mcTreeTwinkle 3s ease-in-out infinite alternate;pointer-events:none}
+@keyframes mcTreeTwinkle{0%{filter:brightness(.9) drop-shadow(0 4px 7px rgba(0,0,0,.5))}100%{filter:brightness(1.2) drop-shadow(0 0 14px rgba(255,215,100,.8))}}
+@media(max-width:650px){body[data-mc-season="christmas"] #mcOccasionBanner{padding-right:105px!important}body[data-mc-season="christmas"] #mcOccasionBanner:after{right:8px;font-size:92px}}
+@media(prefers-reduced-motion:reduce){body[data-mc-season="christmas"] #mcOccasionBanner:after{animation:none}}
