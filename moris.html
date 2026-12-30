@@ -414,6 +414,55 @@ body.stage .bline{overflow-wrap:anywhere}
  body.stage .figsvg svg{max-height:36vh!important}
 }
 
+
+/* Improve text clarity and thickness throughout TR MORIS AI. */
+body.embedded,
+body.embedded p,
+body.embedded span,
+body.embedded label,
+body.embedded small,
+body.embedded .small,
+body.embedded .muted,
+body.embedded .caption,
+body.embedded .speech-note,
+body.embedded .status,
+body.embedded .step,
+body.embedded .option,
+body.embedded .historyrow {
+  font-weight: 650 !important;
+  -webkit-font-smoothing: antialiased;
+  text-shadow: 0 0 .25px currentColor;
+}
+body.embedded h1,
+body.embedded h2,
+body.embedded h3,
+body.embedded b,
+body.embedded strong,
+body.embedded .bheading,
+body.embedded .bterm,
+body.embedded .stepno,
+body.embedded .blabel,
+body.embedded .figtitle {
+  font-weight: 800 !important;
+}
+body.embedded .bline,
+body.embedded .boardline,
+body.embedded .equation,
+body.embedded .board .step,
+body.embedded .board .caption {
+  font-weight: 700 !important;
+  text-shadow: 0 0 .45px currentColor;
+}
+body.embedded:not(.stage) #lessonForm input,
+body.embedded:not(.stage) #lessonForm select {
+  font-weight: 700 !important;
+}
+body.embedded input::placeholder,
+body.embedded textarea::placeholder {
+  font-weight: 600 !important;
+  opacity: .9 !important;
+}
+
 </style>
 </head>
 <body>
