@@ -47,20 +47,12 @@ begin
   ),
   inserted as (
     insert into public.lectures
-      (title, module, room, lecturer_name, course_group, university,
+      (title, module, room, course_group, university,
        scheduled_date, scheduled_start, scheduled_end, duration_minutes)
     select
       'Scheduled Lecture',
       tr.module_name,
       tr.room,
-      (
-        select m.lecturer
-        from public.modules m
-        where lower(trim(m.name)) = lower(tr.module_name)
-          and (tr.course_group is null or m.course_group = tr.course_group or m.course_group is null)
-        order by (m.course_group = tr.course_group) desc nulls last
-        limit 1
-      ),
       tr.course_group,
       tr.university,
       v_date,
