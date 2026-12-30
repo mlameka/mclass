@@ -502,7 +502,29 @@ async function uploadElectionGroupPhoto(){
  input.value='';
 }
 
-let electionRefreshTimer=null;
+let electionRefreshTimer=null,electionCountdownTimer=null;
+function updateElectionCountdowns(){
+ const now=Date.now();
+ document.querySelectorAll('#electionList .el-countdown').forEach(el=>{
+  const start=new Date(el.dataset.start||'').getTime(),end=new Date(el.dataset.end||'').getTime();
+  let target,label;
+  if(Number.isFinite(start)&&now<start){target=start;label='Voting starts in';}
+  else if(Number.isFinite(end)&&now<end){target=end;label='Voting closes in';}
+  else {el.textContent='Voting period ended';el.classList.add('is-ended');return;}
+  let seconds=Math.max(0,Math.floor((target-now)/1000));
+  const days=Math.floor(seconds/86400);seconds%=86400;
+  const hours=Math.floor(seconds/3600);seconds%=3600;
+  const minutes=Math.floor(seconds/60);seconds%=60;
+  const pad=n=>String(n).padStart(2,'0');
+  el.textContent=label+' '+(days?days+'d ':'')+pad(hours)+':'+pad(minutes)+':'+pad(seconds);
+  el.classList.remove('is-ended');
+ });
+}
+function startElectionCountdowns(){
+ if(electionCountdownTimer)clearInterval(electionCountdownTimer);
+ updateElectionCountdowns();
+ electionCountdownTimer=setInterval(updateElectionCountdowns,1000);
+}
 function scheduleElectionRefresh(){
  if(electionRefreshTimer){clearTimeout(electionRefreshTimer);electionRefreshTimer=null}
  let now=Date.now(),next=null;
@@ -550,6 +572,7 @@ async function loadElections(){
    out+='<div class="el-election-head"><div><div class="el-overline">OFFICIAL ELECTION</div><h3>'+escapeElectionText(e.title)+'</h3></div><span class="el-status '+(open?'is-open':'is-closed')+'">'+(open?'● VOTING OPEN':'VOTING CLOSED')+'</span></div>';
    if(e.description)out+='<p class="el-description">'+escapeElectionText(e.description)+'</p>';
    out+='<div class="el-period"><div><span>VOTING OPENS</span><b>'+electionDateValue(e.starts_at)+'</b></div><div><span>VOTING CLOSES</span><b>'+electionDateValue(e.ends_at)+'</b></div></div>';
+   out+='<div class="el-countdown" data-start="'+escapeElectionAttr(e.starts_at)+'" data-end="'+escapeElectionAttr(e.ends_at)+'" aria-live="off">Checking voting time…</div>';
    if(winner){
     if(winner.result_status==='winner')out+='<div class="el-winner-card"><div class="el-overline">OFFICIAL ELECTION WINNER</div><div class="el-winner-content">'+(winner.winner_photo_url?'<img src="'+escapeElectionAttr(winner.winner_photo_url)+'" alt="Photograph of '+escapeElectionAttr(winner.winner_name)+'">':'<div class="el-winner-placeholder">👤</div>')+'<div><div class="el-winner-name">'+escapeElectionText([winner.honorific,winner.winner_name].filter(Boolean).join(' '))+'</div><div class="el-winner-position">'+escapeElectionText(winner.winner_position)+'</div><div class="el-winner-caption">ELECTED · '+electionDateValue(winner.finalized_at)+'</div></div></div></div>';
     else if(winner.result_status==='tied')out+='<div class="el-winner-card"><div class="el-overline">OFFICIAL RESULT</div><h3>There is a tie</h3><p>The highest vote count was shared by more than one candidate. A runoff or official resolution is required.</p></div>';
@@ -572,6 +595,7 @@ async function loadElections(){
    out+='</section>';
   }
   host.innerHTML=out;
+  startElectionCountdowns();
   scheduleElectionRefresh();
  }catch(err){host.innerHTML='<div class="warn">Could not load elections: '+escapeElectionText(err.message||String(err))+'</div>'}
 }
