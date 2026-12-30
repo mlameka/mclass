@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: mclass-news-refresh
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   refresh:
@@ -34,4 +34,8 @@ jobs:
             exit 0
           fi
           git commit -m "Refresh MCLASS news headlines"
-          git push
+          # Another MCLASS change may reach main while the feed is being collected.
+          # Rebase this feed-only commit onto the latest main before publishing.
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
