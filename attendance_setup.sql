@@ -167,8 +167,8 @@ BEGIN
   END IF;
   v_start := (v_l.scheduled_date + v_l.scheduled_start) AT TIME ZONE 'Africa/Kampala';
   v_end := v_start + make_interval(mins=>v_l.duration_minutes);
-  IF now() < v_start - interval '15 minutes' OR now() > v_end THEN
-    RAISE EXCEPTION 'Online attendance can only start from 15 minutes before the lecture until it ends';
+  IF now() < v_start OR now() >= v_end THEN
+    RAISE EXCEPTION 'Online attendance can only start while the lecture is live';
   END IF;
   IF EXISTS (SELECT 1 FROM public.attendance_log
              WHERE reg_no=v_reg AND lecture_id=p_lecture_id::text) THEN
