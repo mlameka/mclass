@@ -78,7 +78,7 @@
 
 <input id="eTitle" placeholder="Election title" style="width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px">
 <textarea id="eDescription" placeholder="Election description / details" style="width:100%;min-height:65px;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
-<textarea id="eAnnouncement" placeholder="Opening announcement" style="width:100%;min-height:55px;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
+
 <label style="display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800;margin:8px 0"><input id="eResultsPublic" type="checkbox" style="width:auto"> Publish live vote totals to all voters</label><label style="font-size:12px;font-weight:800">Opening date and time</label><input id="eStart" type="datetime-local" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
 <label style="font-size:12px;font-weight:800">Closing date and time</label><input id="eEnd" type="datetime-local" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
 <button class="btn btn-green" onclick="createElection()" style="width:100%;padding:12px">＋ Create Election</button><p id="eCreateStatus" style="font-size:12px;margin-top:6px"></p>
@@ -89,11 +89,7 @@
 <input id="eCandidatePosition" placeholder="Position being contested" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
 <label style="font-size:12px;font-weight:800">Candidate photo</label><input id="eCandidatePhoto" type="file" accept="image/*" style="width:100%;padding:8px;margin:5px 0">
 <button class="btn btn-blue" onclick="addElectionCandidate()" style="width:100%;padding:11px">Add Candidate</button><p id="eCandidateStatus" style="font-size:12px;margin-top:6px"></p>
-<hr style="margin:14px 0;border:0;border-top:1px solid #bbf7d0">
-<h4>PUBLISH ELECTION MESSAGE</h4>
-<select id="eMessageElection" style="width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"><option value="">Select election</option></select>
-<textarea id="eMessageText" placeholder="Write an election announcement or campaign update" style="width:100%;min-height:70px;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
-<button class="btn btn-blue" onclick="publishElectionMessage()" style="width:100%;padding:11px">Publish Message</button><p id="eMessageStatus" style="font-size:12px;margin-top:6px"></p>
+
 </div>
 <div id="electionList" style="display:none"><p>Loading elections...</p></div>
 </div>
@@ -519,21 +515,19 @@ async function loadElections(){
   let {data,error}=await sup.from('elections').select('*').order('created_at',{ascending:false});
   if(error)throw error;electionCache=data||[];
   let active=electionCache.filter(e=>isElectionManager()||electionIsOpen(e));
-  let ids=active.map(e=>e.id),candidates=[],messages=[];
+  let ids=active.map(e=>e.id),candidates=[];
   if(ids.length){
    let cr=await sup.from('election_candidates').select('*').in('election_id',ids).order('created_at');
    if(cr.error)throw cr.error;candidates=cr.data||[];
-   let mr=await sup.from('election_messages').select('*').in('election_id',ids).order('created_at',{ascending:false});
-   if(mr.error)throw mr.error;messages=mr.data||[];
   }
   if(isElectionManager()){
    let opts='<option value="">Select election</option>'+electionCache.map(e=>'<option value="'+e.id+'">'+escapeElectionText(e.title)+'</option>').join('');
-   document.getElementById('eCandidateElection').innerHTML=opts;document.getElementById('eMessageElection').innerHTML=opts;
+   document.getElementById('eCandidateElection').innerHTML=opts;
   }
   if(!active.length){host.innerHTML='<div class="module-item"><b>No election is open right now.</b><p style="margin-top:6px">Published elections will appear here during their announced voting period.</p></div>';return}
   let out='';
   for(const e of active){
-   let open=electionIsOpen(e),cs=candidates.filter(c=>c.election_id===e.id),ms=messages.filter(m=>m.election_id===e.id),voted=false,votes={};
+   let open=electionIsOpen(e),cs=candidates.filter(c=>c.election_id===e.id),voted=false,votes={};
    if(cur){
     let vr=await sup.rpc('mc_election_has_voted',{p_election_id:e.id});
     if(vr.error)throw vr.error;voted=!!vr.data;
@@ -546,8 +540,6 @@ async function loadElections(){
    out+='<div class="el-election-head"><div><div class="el-overline">OFFICIAL ELECTION</div><h3>'+escapeElectionText(e.title)+'</h3></div><span class="el-status '+(open?'is-open':'is-closed')+'">'+(open?'● VOTING OPEN':'VOTING CLOSED')+'</span></div>';
    if(e.description)out+='<p class="el-description">'+escapeElectionText(e.description)+'</p>';
    out+='<div class="el-period"><div><span>VOTING OPENS</span><b>'+electionDateValue(e.starts_at)+'</b></div><div><span>VOTING CLOSES</span><b>'+electionDateValue(e.ends_at)+'</b></div></div>';
-   if(e.announcement)out+='<div class="el-announcement"><b>📢 Election announcement</b><p>'+escapeElectionText(e.announcement)+'</p></div>';
-   ms.forEach(m=>{out+='<div class="el-message"><p>'+escapeElectionText(m.message)+'</p><small>'+electionDateValue(m.created_at)+'</small></div>'});
    out+='<div class="el-candidate-heading"><div><span class="el-overline">MEET THE CONTESTANTS</span><h4>Candidates &amp; Campaigns</h4></div><span class="el-candidate-count">'+cs.length+' candidate'+(cs.length===1?'':'s')+'</span></div>';
    if(!cs.length)out+='<div class="el-empty">Candidate profiles will appear here once they are published.</div>';
    out+='<div class="el-candidate-grid">';
@@ -571,12 +563,12 @@ function escapeElectionText(v){return String(v==null?'':v).replace(/[&<>"]/g,ch=
 function escapeElectionAttr(v){return escapeElectionText(v).replace(/'/g,'&#39;')}
 async function createElection(){
  if(!cur||!isElectionManager())return alert('Admin or Programme Admin only');
- let title=document.getElementById('eTitle').value.trim(),description=document.getElementById('eDescription').value.trim(),announcement=document.getElementById('eAnnouncement').value.trim(),starts=document.getElementById('eStart').value,ends=document.getElementById('eEnd').value,st=document.getElementById('eCreateStatus');
+ let title=document.getElementById('eTitle').value.trim(),description=document.getElementById('eDescription').value.trim(),starts=document.getElementById('eStart').value,ends=document.getElementById('eEnd').value,st=document.getElementById('eCreateStatus');
  if(!title||!starts||!ends)return alert('Enter the election title, opening time and closing time');
  if(new Date(ends)<=new Date(starts))return alert('Closing time must be after opening time');
- st.innerText='Creating election...';let {error}=await sup.from('elections').insert([{title,description,announcement,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString(),results_public:document.getElementById('eResultsPublic').checked}]);
+ st.innerText='Creating election...';let {error}=await sup.from('elections').insert([{title,description,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString(),results_public:document.getElementById('eResultsPublic').checked}]);
  if(error){st.innerText='Could not create: '+error.message;return}
- st.innerText='Election created successfully.';['eTitle','eDescription','eAnnouncement','eStart','eEnd'].forEach(id=>document.getElementById(id).value='');await loadElections();
+ st.innerText='Election created successfully.';['eTitle','eDescription','eStart','eEnd'].forEach(id=>document.getElementById(id).value='');await loadElections();
 }
 async function addElectionCandidate(){
  if(!cur||!isElectionManager())return alert('Admin or Programme Admin only');
@@ -587,14 +579,6 @@ async function addElectionCandidate(){
  let {error}=await sup.from('election_candidates').insert([{election_id,name,position,photo_url}]);
  if(error){st.innerText='Could not add candidate: '+error.message;return}
  st.innerText='Candidate added.';['eCandidateName','eCandidatePosition','eCandidatePhoto'].forEach(id=>{let el=document.getElementById(id);if(el.type==='file')el.value='';else el.value=''});await loadElections();
-}
-async function publishElectionMessage(){
- if(!cur||!isElectionManager())return alert('Admin or Programme Admin only');
- let election_id=document.getElementById('eMessageElection').value,message=document.getElementById('eMessageText').value.trim(),st=document.getElementById('eMessageStatus');
- if(!election_id||!message)return alert('Select an election and enter a message');
- let {error}=await sup.from('election_messages').insert([{election_id,message}]);
- if(error){st.innerText='Could not publish: '+error.message;return}
- st.innerText='Message published.';document.getElementById('eMessageText').value='';await loadElections();
 }
 async function castElectionVote(electionId,candidateId){
  if(!cur||!cur.id)return alert('Please sign in first');
