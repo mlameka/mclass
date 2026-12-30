@@ -372,3 +372,22 @@ body[data-role="admin"] #mlist .del,body[data-role="lecturer"] #mlist .del,body[
 @media(max-width:650px){#t-news .news-feed{grid-template-columns:1fr}#t-news .news-story{grid-template-columns:112px minmax(0,1fr);gap:10px}#t-news .news-thumb{min-height:155px;max-height:190px}#t-news .news-copy{padding:10px 10px 11px 0}#t-news .news-story h3{font-size:13px}#t-news .news-story p{font-size:11px}}
 @media(max-width:390px){#t-news .news-story{grid-template-columns:96px minmax(0,1fr)}#t-news .news-thumb{min-height:145px}}
 @media(prefers-reduced-motion:reduce){#t-news .news-story,#t-news .news-cat{transition:none}}
+
+/* MCLASS AUTOMATIC SEASONAL CELEBRATION BANNER */
+#mcOccasionBanner{position:relative;isolation:isolate;display:flex;align-items:center;gap:clamp(12px,3vw,30px);min-height:150px;margin:12px 18px 16px;padding:clamp(17px,3vw,28px);overflow:hidden;border:1px solid rgba(255,255,255,.34);border-radius:18px;color:#fff;background:linear-gradient(110deg,rgba(8,20,48,.91),rgba(20,65,105,.73));box-shadow:0 12px 30px rgba(0,0,0,.2)}
+#mcOccasionBanner:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.22),transparent 32%),linear-gradient(120deg,transparent,rgba(255,255,255,.07));pointer-events:none}
+#mcOccasionBanner .mc-occasion-art{font-size:clamp(48px,7vw,78px);line-height:1;filter:drop-shadow(0 5px 8px rgba(0,0,0,.3));animation:mcOccasionFloat 4s ease-in-out infinite}
+#mcOccasionBanner .mc-occasion-copy{flex:1;min-width:0}
+#mcOccasionBanner .mc-occasion-kicker{font-size:9px;font-weight:950;letter-spacing:1.6px;color:#fde68a}
+#mcOccasionBanner h2{font-size:clamp(22px,3.5vw,34px);line-height:1.15;margin:7px 0;color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.45)}
+#mcOccasionBanner p{font-size:13px;line-height:1.5;font-weight:700;color:#f1f5f9;max-width:700px}
+#mcOccasionBanner .mc-country-choice{display:flex;flex-direction:column;gap:5px;align-self:flex-end;min-width:145px;font-size:10px;font-weight:900;color:#fff}
+#mcOccasionBanner select{width:100%;padding:8px 10px;border:1px solid rgba(255,255,255,.5);border-radius:8px;background:rgba(3,12,28,.75);color:#fff;font-weight:800}
+@keyframes mcOccasionFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+body[data-mc-season="newyear"] #mcOccasionBanner{background:linear-gradient(110deg,rgba(22,30,76,.94),rgba(115,61,133,.82))}
+body[data-mc-season="valentine"] #mcOccasionBanner{background:linear-gradient(110deg,rgba(91,12,49,.94),rgba(190,45,91,.8))}
+body[data-mc-season="christmas"] #mcOccasionBanner{background:linear-gradient(110deg,rgba(8,65,51,.94),rgba(150,37,48,.82))}
+body[data-mc-season="martyrs"] #mcOccasionBanner,body[data-mc-season="heroes"] #mcOccasionBanner,body[data-mc-season="independence"] #mcOccasionBanner{background:linear-gradient(110deg,rgba(9,45,39,.94),rgba(143,91,20,.8))}
+body[data-mc-season="easter"] #mcOccasionBanner{background:linear-gradient(110deg,rgba(47,38,89,.94),rgba(115,83,142,.82))}
+@media(max-width:650px){#mcOccasionBanner{margin:9px 10px 13px;align-items:flex-start;flex-wrap:wrap;gap:12px;padding:16px}#mcOccasionBanner .mc-occasion-art{font-size:48px}#mcOccasionBanner .mc-occasion-copy{flex:1 1 calc(100% - 65px)}#mcOccasionBanner .mc-country-choice{flex:1 1 100%;align-self:auto;max-width:220px}}
+@media(prefers-reduced-motion:reduce){#mcOccasionBanner .mc-occasion-art{animation:none}}
