@@ -54,6 +54,58 @@ function drawTuCircle(){
  '<div class="mc-cap" style="color:'+(pct>=100&&unlocked?'#86efac':'#fde68a')+';max-width:260px;line-height:1.4;margin-top:4px">'+msg+'</div></div>';
 }
 
+/* ---------- 2b. Shared progress indicators ---------- */
+function ensureProgressStyle(){
+ if($('mcProgressStyle'))return;
+ var st=document.createElement('style');st.id='mcProgressStyle';
+ st.textContent='.mc-progress{height:10px;background:rgba(148,163,184,.24);border-radius:999px;overflow:hidden;margin:7px 0 3px;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}.mc-progress>i{display:block;height:100%;width:0;border-radius:999px;transition:width .35s ease;background:linear-gradient(90deg,#38bdf8,#2563eb)}.mc-progress-label{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:#475569}.mc-time-progress{margin-top:8px;padding:8px 10px;background:rgba(255,255,255,.78);border:1px solid rgba(148,163,184,.25);border-radius:10px}.mc-time-progress .mc-progress>i{background:linear-gradient(90deg,#22c55e,#0ea5e9)}';
+ document.head.appendChild(st);
+}
+function progressMarkup(pct,label,right){
+ pct=Math.max(0,Math.min(100,Number(pct)||0));
+ return '<div class="mc-progress-label"><span>'+label+'</span><span>'+right+'</span></div><div class="mc-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>';
+}
+function drawTuProgress(){
+ var box=$('tuCircle');if(!box)return;
+ var ring=box.querySelector('.ring');if(!ring)return;
+ var fee=num($('myFee')&&$('myFee').innerText),paid=num($('myPaid')&&$('myPaid').innerText),unlocked=!!cur.fees_unlocked;
+ var pct=unlocked?(fee>0?Math.min(100,Math.round(paid/fee*100)):(Number(cur.tuition_pct)||0)):0;
+ var old=$('mcTuProgress');if(!old){old=document.createElement('div');old.id='mcTuProgress';old.style.cssText='width:100%;max-width:390px;margin:12px auto 0;text-align:left';box.appendChild(old)}
+ old.innerHTML=progressMarkup(pct,'TUITION PAID',unlocked?(pct+'%'):'LOCKED');
+}
+function drawAttendanceProgress(){
+ var host=$('myGroupInfo');if(!host)return;
+ var cards=host.querySelectorAll('div[style*="border:3px solid"]');
+ cards.forEach(function(card){
+  var label=card.textContent||'',m=/(\\d{1,3})%/.exec(label);
+  if(!m||!/Attendance/i.test(label))return;
+  var pct=Math.min(100,Number(m[1])||0),id='mcAttProgress'+(label.indexOf('Semester')>=0?'Sem':'Week');
+  var old=$(id);if(!old){old=document.createElement('div');old.id=id;old.style.cssText='margin-top:8px;text-align:left';card.appendChild(old)}
+  old.innerHTML=progressMarkup(pct,label.indexOf('Semester')>=0?'SEMESTER ATTENDANCE':'WEEKLY ATTENDANCE',pct+'%');
+ });
+}
+function updateTimedProgress(){
+ var now=Date.now();
+ qa('#electionList .el-countdown').forEach(function(el){
+  var start=new Date(el.dataset.start||'').getTime(),end=new Date(el.dataset.end||'').getTime();
+  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return;
+  var wrap=el.parentNode.querySelector('.mc-election-progress');
+  if(now>=start&&now<end){
+   if(!wrap){wrap=document.createElement('div');wrap.className='mc-time-progress mc-election-progress';el.insertAdjacentElement('afterend',wrap)}
+   var pct=Math.min(100,Math.max(0,(now-start)/(end-start)*100));
+   wrap.innerHTML=progressMarkup(pct,'VOTING PERIOD ELAPSED',Math.floor(pct)+'%');
+  }else if(wrap)wrap.remove();
+ });
+ qa('#examList [data-exam-start][data-exam-end]').forEach(function(el){
+  var a=new Date(el.dataset.examStart).getTime(),b=new Date(el.dataset.examEnd).getTime();
+  if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)return;
+  var wrap=el.querySelector('.mc-exam-progress');
+  if(now>=a&&now<b){
+   if(!wrap){wrap=document.createElement('div');wrap.className='mc-time-progress mc-exam-progress';el.appendChild(wrap)}
+   var pct=(now-a)/(b-a)*100;wrap.innerHTML=progressMarkup(pct,'EXAM TIME ELAPSED',Math.floor(pct)+'%');
+  }else if(wrap)wrap.remove();
+ });
+}
 /* ---------- 3. Search bars ---------- */
 function mkSearch(ph){var i=document.createElement('input');i.type='search';i.className='mc-search';i.placeholder=ph||'Search...';i.setAttribute('autocomplete','off');return i}
 function applyFilter(rows,inp){
@@ -160,8 +212,8 @@ function wrapFees(){
 }
 
 function start(){
- initBackground();wrapTab();wrapInit();wrapFees();
- setInterval(function(){try{scanTables();scanLists();drawTuCircle();adminLayout()}catch(e){}},2500);
+ initBackground();ensureProgressStyle();wrapTab();wrapInit();wrapFees();
+ setInterval(function(){try{scanTables();scanLists();drawTuCircle();drawTuProgress();drawAttendanceProgress();updateTimedProgress();adminLayout()}catch(e){}},1000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
