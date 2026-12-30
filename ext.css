@@ -300,3 +300,8 @@ body[data-role="admin"] #mlist .del,body[data-role="lecturer"] #mlist .del,body[
 #t-elections .el-winner-position{font-size:16px;font-weight:900;text-transform:uppercase;margin-top:4px;color:#9a6700}
 #t-elections .el-winner-caption{font-size:11px;font-weight:850;letter-spacing:.08em;margin-top:8px;color:#475569}
 @media(max-width:480px){#t-elections .el-winner-content{align-items:flex-start}#t-elections .el-winner-content img,#t-elections .el-winner-placeholder{width:84px;height:84px;flex-basis:84px}}
+
+
+/* Live election voting countdown */
+#t-elections #electionList .el-countdown{display:inline-flex;align-items:center;margin:10px 0 14px;padding:9px 14px;border:1px solid rgba(245,185,39,.7);border-radius:8px;background:rgba(7,21,47,.72);color:#fef3c7;font-size:13px;font-weight:900;letter-spacing:.04em;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#t-elections #electionList .el-countdown.is-ended{border-color:rgba(255,255,255,.3);color:#fff;background:rgba(30,41,59,.65)}
