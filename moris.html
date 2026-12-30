@@ -326,6 +326,80 @@ body.embedded:not(.stage) .layout>aside.panel .actions{
  body.embedded:not(.stage) #lessonForm button{grid-column:1!important}
 }
 
+/* Balanced teaching-board layout: figures on the left, lesson overview on the right. */
+body.embedded.stage .boardbody,
+body.stage .boardbody{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ align-items:start!important;
+ gap:clamp(14px,2vw,26px)!important;
+ width:100%!important;
+ height:calc(100% - 70px)!important;
+ min-height:0!important;
+ margin-top:14px!important;
+}
+body.embedded.stage #boardFigure,
+body.stage #boardFigure{
+ display:block!important;
+ min-width:0!important;
+ width:100%!important;
+ max-height:100%!important;
+ overflow:auto!important;
+ margin:0!important;
+ padding:clamp(10px,1.5vw,18px)!important;
+}
+body.embedded.stage #boardFigure.hidden,
+body.stage #boardFigure.hidden{display:none!important}
+body.embedded.stage .boardbody:not(:has(#boardFigure:not(.hidden))) #boardContent,
+body.stage .boardbody:not(:has(#boardFigure:not(.hidden))) #boardContent{
+ grid-column:1/-1!important;
+}
+body.embedded.stage #boardContent,
+body.stage #boardContent{
+ min-width:0!important;
+ width:100%!important;
+ max-height:100%!important;
+ height:100%!important;
+ overflow-y:auto!important;
+ padding:8px 14px 90px!important;
+ border-left:1px solid #ffffff35!important;
+}
+body.embedded.stage .figsvg svg,
+body.stage .figsvg svg{
+ width:100%!important;
+ max-width:100%!important;
+ max-height:calc(100dvh - 250px)!important;
+ object-fit:contain!important;
+}
+body.embedded.stage .figtitle,
+body.stage .figtitle{font-size:clamp(15px,1.3vw,19px)!important}
+body.embedded.stage .bline,
+body.stage .bline{overflow-wrap:anywhere}
+@media(max-width:780px){
+ body.embedded.stage .boardbody,
+ body.stage .boardbody{
+  display:flex!important;
+  flex-direction:column!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+ }
+ body.embedded.stage #boardFigure,
+ body.stage #boardFigure{width:100%!important;max-height:42vh!important}
+ body.embedded.stage #boardContent,
+ body.stage #boardContent{
+  width:100%!important;
+  height:auto!important;
+  max-height:38vh!important;
+  overflow-y:auto!important;
+  border-left:0!important;
+  border-top:1px solid #ffffff35!important;
+  padding:12px 4px 100px!important;
+ }
+ body.embedded.stage .figsvg svg,
+ body.stage .figsvg svg{max-height:36vh!important}
+}
+
 </style>
 </head>
 <body>
