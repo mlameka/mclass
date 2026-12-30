@@ -589,3 +589,92 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-country-choice{z-index:14
  body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{width:112px!important;right:2px!important}
  body[data-mc-season="christmas"] #mcOccasionBanner .mc-santa-cat{width:205px!important;max-height:145px!important}
 }
+
+
+/* MCLASS: COMPACT, CONSISTENT DAILY BANNER ACROSS EVERY TAB */
+#mcOccasionBanner{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  min-height:104px!important;
+  height:104px!important;
+  max-height:104px!important;
+  margin:10px 16px 14px!important;
+  padding:12px 190px 12px 18px!important;
+  border-radius:16px!important;
+  overflow:hidden!important;
+}
+#mcOccasionBanner .mc-occasion-copy{
+  position:relative!important;
+  z-index:14!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+#mcOccasionBanner .mc-occasion-kicker{
+  display:block!important;
+  font-size:10px!important;
+  line-height:1.2!important;
+  margin:0 0 3px!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+#mcOccasionBanner .mc-occasion-copy h2{
+  font-size:clamp(16px,2vw,22px)!important;
+  line-height:1.15!important;
+  margin:0 0 4px!important;
+}
+#mcOccasionBanner .mc-occasion-copy p{
+  font-size:12px!important;
+  line-height:1.3!important;
+  margin:0!important;
+  max-width:620px!important;
+  display:-webkit-box!important;
+  -webkit-line-clamp:2!important;
+  -webkit-box-orient:vertical!important;
+  overflow:hidden!important;
+}
+#mcOccasionBanner .mc-occasion-art{font-size:34px!important;line-height:1!important}
+#mcOccasionBanner .mc-festive-decor{opacity:.45!important;pointer-events:none!important}
+#mcOccasionBanner .mc-country-choice{
+  position:absolute!important;
+  z-index:16!important;
+  right:12px!important;
+  bottom:8px!important;
+  font-size:10px!important;
+}
+#mcOccasionBanner .mc-country-choice select{
+  max-width:112px!important;
+  font-size:11px!important;
+  padding:3px 5px!important;
+}
+body[data-mc-season="christmas"] #mcOccasionBanner{
+  min-height:116px!important;height:116px!important;max-height:116px!important;
+  padding:10px 126px 10px 14px!important;
+}
+body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{
+  width:92px!important;height:96%!important;max-height:108px!important;
+  right:5px!important;top:50%!important;
+}
+body[data-mc-season="christmas"] #mcOccasionBanner .mc-santa-cat{
+  width:150px!important;max-height:88px!important;bottom:-2px!important;
+}
+body[data-mc-season="christmas"] #mcOccasionBanner .mc-occasion-copy{padding-left:94px!important}
+@media(max-width:650px){
+  #mcOccasionBanner{
+    min-height:94px!important;height:94px!important;max-height:94px!important;
+    margin:8px 8px 10px!important;padding:9px 12px!important;
+  }
+  #mcOccasionBanner .mc-occasion-copy h2{font-size:16px!important}
+  #mcOccasionBanner .mc-occasion-copy p{-webkit-line-clamp:1!important;font-size:11px!important}
+  #mcOccasionBanner .mc-occasion-art{font-size:25px!important}
+  #mcOccasionBanner .mc-country-choice{right:7px!important;bottom:5px!important}
+  body[data-mc-season="christmas"] #mcOccasionBanner{
+    min-height:104px!important;height:104px!important;max-height:104px!important;
+    padding:8px 82px 8px 8px!important;
+  }
+  body[data-mc-season="christmas"] #mcOccasionBanner .mc-occasion-copy{padding-left:0!important}
+  body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{width:70px!important;right:2px!important}
+  body[data-mc-season="christmas"] #mcOccasionBanner .mc-santa-cat{width:110px!important;max-height:68px!important}
+  body[data-mc-season="christmas"] #mcOccasionBanner .mc-country-choice{display:none!important}
+}
