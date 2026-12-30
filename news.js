@@ -15,7 +15,9 @@ var feeds=[
  {id:'seriea',label:'Serie A',q:'(Serie A OR Italian league football OR Serie A fixtures OR matchday OR results OR table)'},
  {id:'ligue1',label:'Ligue 1',q:'(Ligue 1 OR French league football OR Ligue 1 fixtures OR matchday OR results OR table)'},
  {id:'champions',label:'Champions League',q:'(UEFA Champions League fixtures OR matchday OR results OR table OR football)'},
- {id:'international',label:'International Football',q:'(FIFA international football fixtures OR national team football results OR World Cup qualifiers OR AFCON qualifiers)' }
+ {id:'international',label:'International Football',q:'(FIFA international football fixtures OR national team football results OR World Cup qualifiers OR AFCON qualifiers)' },
+ {id:'transfers',label:'Transfers & Contract News',q:'(football transfers OR transfer rumours OR transfer window OR contract renewal OR player signing OR loan deal) Premier League LaLiga Bundesliga Serie A Ligue 1'},
+ {id:'clubplans',label:'Club Plans & Strategy',q:'(football club plans OR stadium plans OR club ownership OR manager appointment OR youth academy OR financial strategy OR club rebuild) Europe'}
 ];
 var active='premier',cache={},usdToUgx=null,rateChecked=false;
 async function getRate(){if(rateChecked)return usdToUgx;rateChecked=true;try{var r=await fetch('https://open.er-api.com/v6/latest/USD');var j=await r.json();if(j&&j.result==='success'&&Number(j.rates&&j.rates.UGX)>0)usdToUgx=Number(j.rates.UGX)}catch(e){}return usdToUgx}
