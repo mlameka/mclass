@@ -837,3 +837,32 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-occasion-copy{padding-lef
 @media(max-width:650px){
   #mcDailyInspiration .mc-inspire-row span{animation-duration:20s!important}
 }
+
+
+/* Seamless, duplicated continuous right-to-left Daily Inspiration ticker */
+@keyframes mcInspireContinuousLoop{
+  from{transform:translateX(0)}
+  to{transform:translateX(-50%)}
+}
+#mcDailyInspiration .mc-inspire-row .mc-inspire-viewport{
+  display:block!important;position:relative!important;width:100%!important;min-width:0!important;
+  max-width:100%!important;overflow:hidden!important;white-space:nowrap!important;
+  animation:none!important;transform:none!important;
+}
+#mcDailyInspiration .mc-inspire-row .mc-inspire-track{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  width:max-content!important;max-width:none!important;
+  animation:mcInspireContinuousLoop 28s linear infinite!important;
+  will-change:transform;
+}
+#mcDailyInspiration .mc-inspire-row .mc-inspire-message{
+  display:block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;
+  padding-right:90px!important;white-space:nowrap!important;overflow:visible!important;
+  font-size:17px!important;line-height:1.6!important;
+  animation:none!important;transform:none!important;
+}
+#mcDailyInspiration .mc-inspire-row:hover .mc-inspire-track{animation-play-state:paused!important}
+@media(max-width:650px){
+ #mcDailyInspiration .mc-inspire-row .mc-inspire-message{font-size:16px!important;padding-right:60px!important}
+ #mcDailyInspiration .mc-inspire-row .mc-inspire-track{animation-duration:24s!important}
+}
