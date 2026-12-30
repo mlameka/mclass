@@ -283,7 +283,7 @@ body[data-role="admin"] #mlist .del,body[data-role="lecturer"] #mlist .del,body[
 
 /* Candidate cards: show side by side on laptop/desktop; stack on phones */
 @media(min-width:761px){
- #t-elections #electionList .el-candidate-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch;gap:16px}
+ #t-elections #electionList .el-candidate-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch;gap:16px}
  #t-elections #electionList .el-candidate{min-width:0;height:100%}
  #t-elections #electionList .el-candidate-photo{height:190px}
 }
