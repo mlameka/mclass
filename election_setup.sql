@@ -58,38 +58,38 @@ alter table public.election_votes enable row level security;
 -- during their scheduled period; the app also hides expired campaigns.
 drop policy if exists elections_read on public.elections;
 create policy elections_read on public.elections for select to authenticated
-  using (mc_role() = 'admin' or now() between starts_at and ends_at);
+  using (mc_role() in ('admin', 'padmin') or now() between starts_at and ends_at);
 drop policy if exists elections_admin on public.elections;
 create policy elections_admin on public.elections for all to authenticated
-  using (mc_role() = 'admin') with check (mc_role() = 'admin');
+  using (mc_role() in ('admin', 'padmin')) with check (mc_role() in ('admin', 'padmin'));
 
 drop policy if exists candidates_read on public.election_candidates;
 create policy candidates_read on public.election_candidates for select to authenticated
-  using (mc_role() = 'admin' or exists (
+  using (mc_role() in ('admin', 'padmin') or exists (
     select 1 from public.elections e
     where e.id = election_id and now() between e.starts_at and e.ends_at
   ));
 drop policy if exists candidates_admin on public.election_candidates;
 create policy candidates_admin on public.election_candidates for all to authenticated
-  using (mc_role() = 'admin') with check (mc_role() = 'admin');
+  using (mc_role() in ('admin', 'padmin')) with check (mc_role() in ('admin', 'padmin'));
 
 drop policy if exists election_messages_read on public.election_messages;
 create policy election_messages_read on public.election_messages for select to authenticated
-  using (mc_role() = 'admin' or exists (
+  using (mc_role() in ('admin', 'padmin') or exists (
     select 1 from public.elections e
     where e.id = election_id and now() between e.starts_at and e.ends_at
   ));
 drop policy if exists election_messages_admin on public.election_messages;
 create policy election_messages_admin on public.election_messages for all to authenticated
-  using (mc_role() = 'admin') with check (mc_role() = 'admin');
+  using (mc_role() in ('admin', 'padmin')) with check (mc_role() in ('admin', 'padmin'));
 
 -- Raw ballots are visible only to admins. Users cannot insert ballots directly.
 drop policy if exists election_votes_admin_read on public.election_votes;
 create policy election_votes_admin_read on public.election_votes for select to authenticated
-  using (mc_role() = 'admin');
+  using (mc_role() in ('admin', 'padmin'));
 drop policy if exists election_votes_admin_manage on public.election_votes;
 create policy election_votes_admin_manage on public.election_votes for all to authenticated
-  using (mc_role() = 'admin') with check (mc_role() = 'admin');
+  using (mc_role() in ('admin', 'padmin')) with check (mc_role() in ('admin', 'padmin'));
 
 create or replace function public.cast_election_vote(
   p_election_id uuid,
