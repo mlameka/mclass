@@ -816,3 +816,24 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-occasion-copy{padding-lef
 @media(prefers-reduced-motion:reduce){
   #mcDailyInspiration .mc-inspire-row span{animation-duration:60s!important}
 }
+
+
+/* Ensure every Daily Inspiration message visibly travels across its row */
+@keyframes mcInspireTicker{
+  from{transform:translateX(100%)}
+  to{transform:translateX(-100%)}
+}
+#mcDailyInspiration .mc-inspire-row span{
+  display:inline-block!important;
+  width:max-content!important;
+  min-width:max-content!important;
+  white-space:nowrap!important;
+  animation:mcInspireTicker 24s linear infinite!important;
+  animation-fill-mode:both!important;
+  will-change:transform;
+}
+#mcDailyInspiration .mc-inspire-row{position:relative!important}
+#mcDailyInspiration .mc-inspire-row:hover span{animation-play-state:paused!important}
+@media(max-width:650px){
+  #mcDailyInspiration .mc-inspire-row span{animation-duration:20s!important}
+}
