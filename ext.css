@@ -544,3 +544,17 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{
  body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{width:112px!important;height:88%!important;right:2px!important}
 }
 @media(prefers-reduced-motion:reduce){body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{animation:none!important}}
+
+/* MCLASS SANTA CAT GALLOP MOTION */
+#mcOccasionBanner .mc-santa-cat{
+  animation:mcSantaCatRide 16s linear infinite,mcSantaGallopBounce .34s ease-in-out infinite alternate!important;
+  transform-origin:55% 75%!important;
+  will-change:transform,translate,rotate;
+}
+@keyframes mcSantaGallopBounce{
+  0%{translate:0 5px;rotate:-1.2deg;filter:drop-shadow(0 8px 9px rgba(0,0,0,.38))}
+  100%{translate:0 -7px;rotate:1.2deg;filter:drop-shadow(0 12px 11px rgba(0,0,0,.32))}
+}
+@media(prefers-reduced-motion:reduce){
+  #mcOccasionBanner .mc-santa-cat{animation:none!important;translate:0 0!important;rotate:0deg!important}
+}
