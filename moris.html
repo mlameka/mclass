@@ -465,8 +465,8 @@ body.embedded textarea::placeholder {
 
 
 /* Multiple-choice quiz: soft translucent panels keep MCLASS photos visible behind the questions. */
-body.embedded #quizCard,
-body.embedded #quizCard.card {
+#quizCard,
+#quizCard.card {
   background: rgba(255,255,255,.76) !important;
   background-color: rgba(255,255,255,.76) !important;
   border: 1px solid rgba(255,255,255,.55) !important;
@@ -475,28 +475,28 @@ body.embedded #quizCard.card {
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
 }
-body.embedded #quizCard h2,
-body.embedded #quizCard .quizq b,
-body.embedded #quizCard .option,
-body.embedded #quizCard .feedback {
+#quizCard h2,
+#quizCard .quizq b,
+#quizCard .option,
+#quizCard .feedback {
   color: #142b49 !important;
   font-weight: 750 !important;
   text-shadow: 0 0 .3px currentColor;
 }
-body.embedded #quizCard .option {
+#quizCard .option {
   background: rgba(255,255,255,.48) !important;
   border: 1px solid rgba(54,82,117,.32) !important;
   border-radius: 10px !important;
   padding: 11px 12px !important;
 }
-body.embedded #quizCard .option:has(input:checked) {
+#quizCard .option:has(input:checked) {
   background: rgba(218,235,255,.78) !important;
   border-color: #3977c5 !important;
 }
-body.embedded #quizCard .quizq {
+#quizCard .quizq {
   border-bottom-color: rgba(35,60,90,.24) !important;
 }
-body.embedded #quizCard .status {
+#quizCard .status {
   background: rgba(232,247,239,.82) !important;
 }
 
@@ -627,6 +627,7 @@ async function callTeacher(action,payload){
  if(data.error)throw new Error(data.error);return data;
 }
 function normalizeLesson(data){const raw=data.steps;if(!Array.isArray(raw))throw new Error("The AI response did not contain lesson steps. Please try again.");const cleaned=raw.map(s=>typeof s==="string"?s:(s.text||JSON.stringify(s))).filter(s=>s.trim());if(!cleaned.length)throw new Error("The AI returned an empty lesson. Try another topic.");return cleaned.slice(0,14)}
+function normalizeQuiz(raw,steps){const valid=Array.isArray(raw)?raw.filter(q=>q&&typeof q.question==="string"&&Array.isArray(q.options)&&q.options.length>=2&&Number.isInteger(Number(q.answer))&&Number(q.answer)>=0&&Number(q.answer)<q.options.length).slice(0,8):[];if(valid.length)return valid;const pool=steps.map((text,index)=>({text:String(text).trim(),index})).filter(x=>x.text.length>20).slice(0,8);if(!pool.length)return [];return pool.slice(0,Math.min(5,pool.length)).map((item,n)=>{const choices=[item,...pool.filter(x=>x.index!==item.index).sort((a,b)=>((a.index*7+n*3)%11)-((b.index*7+n*3)%11)).slice(0,3)];const ordered=choices.map(x=>({text:x.text,correct:x.index===item.index,sort:(x.index*13+n*7)%17})).sort((a,b)=>a.sort-b.sort);return {question:`Which statement matches lesson point ${item.index+1}?`,options:ordered.map(x=>x.text),answer:ordered.findIndex(x=>x.correct),explanation:"This statement is the one presented in that lesson point. Review the teaching board if you need a reminder."}})}
 function languageCode(){const lang=activeLesson?.language||$("language").value;return lang==="Kiswahili"?"sw-KE":lang==="Luganda"?"lg-UG":"en-US"}
 /* ===== Continuous classroom: male voice, board-only display, auto-advance ===== */
 function loadVoices(){voiceCache=("speechSynthesis" in window)?window.speechSynthesis.getVoices():[];populateVoices()}
@@ -910,7 +911,7 @@ async function teach(event){
  setBusy(true);
  try{
   const data=await callTeacher("lesson",payload);
-  lessonSteps=normalizeLesson(data);boardSteps=Array.isArray(data.board)?data.board:[];currentQuiz=Array.isArray(data.quiz)?data.quiz:[];
+  lessonSteps=normalizeLesson(data);boardSteps=Array.isArray(data.board)?data.board:[];currentQuiz=normalizeQuiz(data.quiz,lessonSteps);
   activeLesson=payload;completedCurrent=false;currentStep=0;conversation=[];extraBoard=[];paused=false;lastQuestion="";
   const lid=++lessonCounter;hideFigure();figures=(Array.isArray(data.diagrams)?data.diagrams:[]).map(d=>({step:Number(d.step)-1,title:String(d.title||"Diagram"),description:String(d.description||""),status:"loading",svg:"",animated:false}));renderFigureBar();
   $("studentQuestion").value="";renderLesson(true);
