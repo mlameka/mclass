@@ -7,6 +7,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
+from email.utils import parsedate_to_datetime
 
 FEEDS = {
     "uganda": ["Uganda news politics business education health society", "Uganda latest news today"],
@@ -72,29 +73,37 @@ data = {"updatedAt": datetime.now(timezone.utc).isoformat(), "feeds": {}}
 for key, queries in FEEDS.items():
     items = []
     errors = []
+    cutoff = datetime.now(timezone.utc) - timedelta(days=7)
+    now = datetime.now(timezone.utc)
+    def published_at(item):
+        try:
+            published = parsedate_to_datetime(item.get("pubDate", ""))
+            if published.tzinfo is None:
+                published = published.replace(tzinfo=timezone.utc)
+            return published.astimezone(timezone.utc)
+        except (ValueError, TypeError, OverflowError):
+            return None
+
+    # Try each query until one actually supplies headlines from the last seven days.
     for query in queries:
         try:
-            items = fetch(query)
-            if items:
+            candidate = fetch(query)
+            candidate = [item for item in candidate if published_at(item) and cutoff <= published_at(item) <= now]
+            if candidate:
+                items = candidate
                 break
-            errors.append("query returned no stories")
+            errors.append("query returned no headlines from the last seven days")
         except Exception as exc:
             errors.append(str(exc))
         time.sleep(1)
-    cutoff = datetime.now(timezone.utc) - timedelta(days=14)
-    def is_recent(item):
-        try:
-            published = datetime.strptime(item.get("pubDate", ""), "%a, %d %b %Y %H:%M:%S %Z").replace(tzinfo=timezone.utc)
-            return published >= cutoff
-        except (ValueError, TypeError):
-            return False
 
-    items = [item for item in items if is_recent(item)]
     if not items:
-        items = [item for item in previous.get(key, []) if is_recent(item)]
-        print(f"{key}: {len(items)} recent previously published stories retained; " + " | ".join(errors))
+        items = [item for item in previous.get(key, []) if published_at(item) and cutoff <= published_at(item) <= now]
+        print(f"{key}: {len(items)} previously published headlines within seven days retained; " + " | ".join(errors))
     else:
-        print(f"{key}: fetched {len(items)} recent stories")
+        print(f"{key}: fetched {len(items)} headlines within seven days")
+    # Put today's headlines first, then the newest remaining stories.
+    items.sort(key=lambda item: published_at(item), reverse=True)
     data["feeds"][key] = items[:30]
 
 with open(path, "w", encoding="utf-8") as output:
