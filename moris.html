@@ -522,7 +522,7 @@ body.embedded textarea::placeholder {
     <label for="language">Teaching language</label>
     <select id="language"><option value="English">English</option><option value="Kiswahili">Kiswahili</option><option value="Luganda">Luganda</option></select>
     <label for="voiceSelectForm">Teacher voice</label>
-    <select id="voiceSelectForm" class="voiceSelect"><option value="">Automatic (male teacher voice)</option></select>
+    <select id="voiceSelectForm" class="voiceSelect"><option value="">Automatic device voice</option></select>
     <label for="topic">Topic</label><input id="topic" maxlength="120" placeholder="e.g. Photosynthesis" required>
     <button class="full" id="teachBtn" type="submit">Teach me, Tr. Moris 🎤</button>
    </form>
@@ -557,7 +557,7 @@ body.embedded textarea::placeholder {
      <button class="secondary" id="exitStageBtn" type="button">🏠 New lesson</button>
     </div>
     <div id="askPanel" class="panel2 hidden no-print"><textarea id="studentQuestion" placeholder="Type your question for Tr. Moris…"></textarea><div class="actions"><button type="button" id="sendQuestionBtn">Ask ➜</button></div></div>
-    <div id="voicePanel" class="panel2 hidden no-print"><label class="small" for="voiceSelectLesson"><b>Teacher voice</b></label><select id="voiceSelectLesson" class="voiceSelect"><option value="">Automatic (male teacher voice)</option></select><label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="captionsToggle" style="width:auto"> Show captions (what the teacher says)</label></div>
+    <div id="voicePanel" class="panel2 hidden no-print"><label class="small" for="voiceSelectLesson"><b>Teacher voice</b></label><select id="voiceSelectLesson" class="voiceSelect"><option value="">Automatic device voice</option></select><label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="captionsToggle" style="width:auto"> Show captions (what the teacher says)</label></div>
     <div id="voiceStatus" class="speech-note no-print" aria-live="polite">The lesson plays on its own. Press Start voice to ask by voice, or use Ask typed question.</div>
     <div id="lessonStatus" class="status hidden"></div>
    </div>
@@ -633,21 +633,20 @@ function languageCode(){const lang=activeLesson?.language||$("language").value;r
 function loadVoices(){voiceCache=("speechSynthesis" in window)?window.speechSynthesis.getVoices():[];populateVoices()}
 const MALE_RE=/(guy|ryan|christopher|eric|davis|andrew|brian|roger|steffan|mark|david|george|james|richard|daniel|alex|fred|aaron|arthur|male|thomas|oliver|rishi|rafiki|jorge|diego|juan|paul|liam|connor|william|henry|ravi|prabhat|hemant)/i;
 const FEMALE_RE=/(female|woman|zira|hazel|susan|samantha|karen|moira|tessa|victoria|aria|jenny|sonia|libby|natasha|emma|michelle|\bana\b|\beva\b|heera|catherine|linda|zuri|fiona|veena|joanna|kendra|kimberly|salli|amy|ivy|olivia|elsa|helena|laura|paola|sabina|monica|nora)/i;
-const CLOUD="__cloud__";
 const VOICE_KEY="morisVoiceV1";
-function savedVoice(){try{const v=localStorage.getItem(VOICE_KEY);return v===null?CLOUD:v}catch{return CLOUD}}
+function savedVoice(){try{const v=localStorage.getItem(VOICE_KEY)||"";if(v==="__cloud__"){localStorage.setItem(VOICE_KEY,"");return ""}return v}catch{return ""}}
 function populateVoices(){
  const base=languageCode().toLowerCase().split("-")[0];
  let pool=voiceCache.filter(v=>v.lang.toLowerCase().startsWith(base));
  if(!pool.length)pool=voiceCache.filter(v=>v.lang.toLowerCase().startsWith("en"));
  pool=pool.slice().sort((a,b)=>a.name.localeCompare(b.name));
  const cur=savedVoice();
- const opts='<option value="'+CLOUD+'">⭐ Premium AI voice (internet)</option><option value="">Device voice (free, no data)</option>'+pool.map(v=>'<option value="'+escapeHtml(v.name)+'">'+escapeHtml(v.name.replace(/^Microsoft |^Google /,"").slice(0,50))+(FEMALE_RE.test(v.name)?" (female)":MALE_RE.test(v.name)?" (male)":"")+'</option>').join("");
- document.querySelectorAll(".voiceSelect").forEach(sel=>{sel.innerHTML=opts;sel.value=cur===CLOUD?CLOUD:(pool.some(v=>v.name===cur)?cur:"")});
+ const opts='<option value="">Automatic device voice</option>'+pool.map(v=>'<option value="'+escapeHtml(v.name)+'">'+escapeHtml(v.name.replace(/^Microsoft |^Google /,"").slice(0,50))+(FEMALE_RE.test(v.name)?" (female)":MALE_RE.test(v.name)?" (male)":"")+'</option>').join("");
+ document.querySelectorAll(".voiceSelect").forEach(sel=>{sel.innerHTML=opts;sel.value=pool.some(v=>v.name===cur)?cur:""});
 }
 function pickVoice(langCode){
  const chosen=savedVoice();
- if(chosen){const v=voiceCache.find(x=>x.name===chosen);if(v)return {voice:v,male:true}}
+ if(chosen){const v=voiceCache.find(x=>x.name===chosen);if(v)return {voice:v,male:MALE_RE.test(v.name)&&!FEMALE_RE.test(v.name)}}
  const base=langCode.toLowerCase().split("-")[0];
  const rank=v=>{const n=v.name;let r=0;if(FEMALE_RE.test(n))r-=100;else if(MALE_RE.test(n))r+=50;if(/natural|online/i.test(n))r+=20;if(v.lang.toLowerCase()===langCode.toLowerCase())r+=10;return r};
  let pool=voiceCache.filter(v=>v.lang.toLowerCase().startsWith(base));
@@ -659,7 +658,7 @@ function pickVoice(langCode){
 if("speechSynthesis" in window){loadVoices();window.speechSynthesis.onvoiceschanged=loadVoices}
 document.querySelectorAll(".voiceSelect").forEach(sel=>sel.addEventListener("change",e=>{
  try{localStorage.setItem(VOICE_KEY,e.target.value)}catch{}
- cloudBroken=false;stopAllSpeech();populateVoices();
+ stopAllSpeech();populateVoices();
  if(activeLesson&&lessonSteps.length){paused=false;updatePauseBtn();speakText(lessonSteps[currentStep])}
  else speakText("Hello, I am Tr. Moris. This is how my voice sounds.",false,"final");
 }));
@@ -675,27 +674,7 @@ function showCaptionsOn(){showCaptions=true;$("captionsToggle").checked=true;ref
 
 function revealTo(n){if(liveShown!==Infinity&&n>liveShown){liveShown=n;renderBoardLog()}}
 function revealForChunk(i,count){const total=liveGroupTotal();if(!total)return;revealTo(Math.max(1,Math.ceil((i+1)/count*total)))}
-/* ===== Premium internet voice (Supabase function "speak" + Gemini text-to-speech) ===== */
-let cloudBroken=false,cloudSkip=false,ttsAudio=null,ttsDone=null,ttsUnlocked=false;const ttsCache=new Map();
-function silentWavUrl(){const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
-function unlockAudio(){if(ttsUnlocked)return;try{if(!ttsAudio)ttsAudio=new Audio();ttsUnlocked=true;ttsAudio.src=silentWavUrl();const p=ttsAudio.play();if(p&&p.catch)p.catch(()=>{ttsUnlocked=false})}catch{ttsUnlocked=false}}
-["click","touchend"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
-function stopAllSpeech(){try{if(ttsAudio)ttsAudio.pause()}catch{}if(ttsDone){const d=ttsDone;ttsDone=null;d()}try{if("speechSynthesis" in window)window.speechSynthesis.cancel()}catch{}}
-function cloudFetch(text,lang){
- const key=lang+"|"+text;if(ttsCache.has(key))return ttsCache.get(key);
- const p=(async()=>{const c=readConfig();if(!c.url||!c.key)throw new Error("not connected");
-  const r=await fetch(c.url.replace(/\/+$/,"")+"/functions/v1/super-action",{method:"POST",headers:{"Content-Type":"application/json","apikey":c.key,"Authorization":"Bearer "+c.key},body:JSON.stringify({text,lang})});
-  if(!r.ok)throw new Error("speak "+r.status);
-  return URL.createObjectURL(await r.blob())})();
- p.catch(()=>ttsCache.delete(key));ttsCache.set(key,p);
- if(ttsCache.size>40)ttsCache.delete(ttsCache.keys().next().value);
- return p}
-function cloudPlay(url,slow){return new Promise((resolve,reject)=>{
- if(!ttsAudio)ttsAudio=new Audio();const a=ttsAudio;
- a.onended=()=>{ttsDone=null;resolve()};a.onerror=()=>{ttsDone=null;reject(new Error("audio"))};
- ttsDone=()=>resolve();a.src=url;a.defaultPlaybackRate=slow?.85:1;a.playbackRate=slow?.85:1;
- const p=a.play();if(p&&p.catch)p.catch(e=>{ttsDone=null;reject(e)})})}
-function cloudChunks(chunks){const out=[];let cur="";for(const c of chunks){if((cur+" "+c).length>580&&cur){out.push(cur);cur=c}else cur=cur?cur+" "+c:c}if(cur)out.push(cur);return out}
+function stopAllSpeech(){try{if("speechSynthesis" in window)window.speechSynthesis.cancel()}catch{}}
 function speakText(text,slow=false,kind="step"){
  clearFlow();const token=++speakToken;
  const clean=cleanForSpeech(text);if(!clean)return;
@@ -704,27 +683,6 @@ function speakText(text,slow=false,kind="step"){
  refreshStepArea();renderBoardLog();
  const finishBoard=()=>{liveShown=Infinity;renderBoardLog()};
  const chunks=chunkText(clean);
- if(savedVoice()===CLOUD&&!cloudBroken&&!cloudSkip){
-  const cc=cloudChunks(chunks),clang=languageCode();let ci=0;setSpeaking(true);
-  const run=async()=>{
-   if(token!==speakToken)return;
-   if(ci>=cc.length){setSpeaking(false);finishBoard();afterSpeech(kind);return}
-   const idx=ci++;revealForChunk(idx,cc.length);
-   try{
-    const url=await cloudFetch(cc[idx],clang);if(token!==speakToken)return;
-    await cloudPlay(url,slow);if(token!==speakToken)return;
-    run();
-   }catch(e){
-    if(token!==speakToken)return;
-    cloudBroken=true;
-    try{localStorage.setItem(VOICE_KEY,"")}catch(e){}
-    populateVoices();
-    $("voiceStatus").textContent="The internet voice is unavailable. Tr. Moris has switched automatically to the best available voice on this device.";
-    speakText(clean,slow,kind);
-    return;
-   }
-  };
-  run();return}
  if(!("speechSynthesis" in window)){
   showCaptionsOn();$("voiceStatus").textContent="Voice playback is not supported in this browser, so captions are shown. Try Chrome or Edge for the teacher's voice.";setSpeaking(true);
   const dur=Math.max(4000,clean.split(" ").length*420);
