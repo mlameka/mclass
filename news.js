@@ -7,7 +7,8 @@ var feeds=[
  {id:'cars',label:'Cars & Mobility',q:'cars automotive trends'},
  {id:'phones',label:'Phones & Technology',q:'smartphones technology'},
  {id:'fashion',label:'Fashion & Clothing',q:'fashion clothing trends'},
- {id:'home',label:'Home & Building Materials',q:'home construction building materials interior design'}
+ {id:'home',label:'Home & Building Materials',q:'home construction building materials interior design'},
+ {id:'sports',label:'Sports & Athletics',q:'Uganda sports football athletics basketball international sports'}
 ];
 var active='uganda',cache={};
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
