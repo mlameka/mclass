@@ -16,6 +16,13 @@ FEEDS = {
     "fashion": ["(fashion trends OR clothing OR footwear OR designers OR apparel collections OR style)", "fashion clothing style trends news"],
     "home": ["(building materials OR cement OR steel OR roofing OR tiles OR interior design OR home improvement OR construction products)", "construction building materials home design news"],
     "sports": ["(Uganda sports OR Uganda football OR Uganda athletics OR Uganda basketball OR international football OR international athletics OR rugby OR cricket)", "Uganda sports football international sports latest"],
+    "premier": ["English Premier League fixtures matchday results table transfer news", "Premier League latest fixtures results match reports"],
+    "laliga": ["LaLiga fixtures matchday results table transfer news", "Spanish LaLiga latest fixtures results match reports"],
+    "bundesliga": ["Bundesliga fixtures matchday results table transfer news", "German Bundesliga latest fixtures results match reports"],
+    "seriea": ["Serie A fixtures matchday results table transfer news", "Italian Serie A latest fixtures results match reports"],
+    "ligue1": ["Ligue 1 fixtures matchday results table transfer news", "French Ligue 1 latest fixtures results match reports"],
+    "champions": ["UEFA Champions League fixtures matchday results table", "Champions League latest fixtures results match reports"],
+    "international": ["international football fixtures national teams World Cup qualifiers AFCON qualifiers", "international football latest national team fixtures results"],
 }
 NS = {"media": "http://search.yahoo.com/mrss/"}
 
