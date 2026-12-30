@@ -290,3 +290,13 @@ body[data-role="admin"] #mlist .del,body[data-role="lecturer"] #mlist .del,body[
 @media(max-width:760px){
  #t-elections #electionList .el-candidate-grid{grid-template-columns:1fr!important}
 }
+
+/* Permanent election winner display */
+#t-elections .el-winner-card{margin:16px 0;padding:18px;border:2px solid #d4af37;border-radius:14px;background:linear-gradient(135deg,rgba(255,250,220,.94),rgba(255,255,255,.9));color:#172554;box-shadow:0 8px 22px rgba(15,23,42,.12)}
+#t-elections .el-winner-content{display:flex;align-items:center;gap:16px;margin-top:10px}
+#t-elections .el-winner-content img,#t-elections .el-winner-placeholder{width:112px;height:112px;flex:0 0 112px;object-fit:cover;border-radius:12px;border:3px solid #d4af37;background:#e2e8f0}
+#t-elections .el-winner-placeholder{display:grid;place-items:center;font-size:42px}
+#t-elections .el-winner-name{font-size:clamp(19px,3vw,28px);font-weight:950;color:#102a4c}
+#t-elections .el-winner-position{font-size:16px;font-weight:900;text-transform:uppercase;margin-top:4px;color:#9a6700}
+#t-elections .el-winner-caption{font-size:11px;font-weight:850;letter-spacing:.08em;margin-top:8px;color:#475569}
+@media(max-width:480px){#t-elections .el-winner-content{align-items:flex-start}#t-elections .el-winner-content img,#t-elections .el-winner-placeholder{width:84px;height:84px;flex-basis:84px}}
