@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300">
+<defs>
+ <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#f4b45f"/><stop offset="1" stop-color="#b96b32"/></linearGradient>
+ <linearGradient id="coat" x2="0" y2="1"><stop stop-color="#e72d32"/><stop offset="1" stop-color="#9e111b"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="250" cy="270" rx="185" ry="13" fill="#071b13" opacity=".3" filter="url(#shadow)"/>
+<!-- rear legs: each leg cycles through a gallop -->
+<g stroke="#8c4d27" stroke-width="17" stroke-linecap="round" fill="none">
+ <g><path d="M178 198 L160 238 L133 247"><animateTransform attributeName="transform" type="rotate" values="28 178 198;-38 178 198;28 178 198" dur=".42s" repeatCount="indefinite"/></path></g>
+ <g><path d="M207 202 L225 239 L250 247"><animateTransform attributeName="transform" type="rotate" values="-35 207 202;30 207 202;-35 207 202" dur=".42s" repeatCount="indefinite"/></path></g>
+</g>
+<!-- body -->
+<g>
+ <animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0;0 -4;0 0" dur=".42s" repeatCount="indefinite"/>
+ <ellipse cx="230" cy="177" rx="112" ry="58" fill="url(#fur)" stroke="#75401f" stroke-width="5"/>
+ <path d="M285 158 Q345 125 373 150 Q400 175 372 201 Q340 225 294 205Z" fill="url(#fur)" stroke="#75401f" stroke-width="5"/>
+ <!-- head and ears -->
+ <path d="M344 147 L337 96 L373 128 Q405 122 426 150 L444 194 Q421 224 381 211 L354 187Z" fill="url(#fur)" stroke="#75401f" stroke-width="5"/>
+ <path d="M343 111 L343 78 L369 127Z" fill="#b96b32" stroke="#75401f" stroke-width="4"/>
+ <path d="M402 133 L423 105 L430 155Z" fill="#b96b32" stroke="#75401f" stroke-width="4"/>
+ <ellipse cx="417" cy="180" rx="29" ry="20" fill="#fff0d8"/>
+ <circle cx="404" cy="158" r="5" fill="#21150f"/><circle cx="434" cy="158" r="5" fill="#21150f"/>
+ <path d="M420 177 l-7 6 13 0Z" fill="#7f2830"/>
+ <path d="M421 184 Q415 196 405 190 M421 184 Q430 196 439 189" fill="none" stroke="#63351f" stroke-width="3" stroke-linecap="round"/>
+ <!-- tail -->
+ <path d="M133 170 Q72 136 80 91 Q88 63 111 83" fill="none" stroke="#b96b32" stroke-width="18" stroke-linecap="round">
+  <animate attributeName="d" values="M133 170 Q72 136 80 91 Q88 63 111 83;M133 170 Q67 155 67 112 Q67 83 95 84;M133 170 Q72 136 80 91 Q88 63 111 83" dur=".8s" repeatCount="indefinite"/>
+ </path>
+ <!-- Santa legs -->
+ <path d="M226 135 L216 171 L244 181 L257 151Z" fill="#e8e8e8" stroke="#8b1118" stroke-width="4"/>
+ <path d="M260 132 L277 165 L303 165 L300 137Z" fill="#e8e8e8" stroke="#8b1118" stroke-width="4"/>
+ <!-- Santa red coat -->
+ <path d="M207 74 Q242 52 280 72 L302 139 Q265 163 214 139Z" fill="url(#coat)" stroke="#78131a" stroke-width="5"/>
+ <path d="M208 132 Q256 151 300 132 L306 146 Q256 169 205 147Z" fill="#fff" stroke="#c9c9c9" stroke-width="3"/>
+ <path d="M245 72 L258 143" stroke="#fff" stroke-width="7"/>
+ <circle cx="258" cy="100" r="5" fill="#ffe38b"/><circle cx="264" cy="123" r="5" fill="#ffe38b"/>
+ <!-- arms -->
+ <path d="M216 88 Q185 104 202 125 L231 115" fill="none" stroke="#d9232e" stroke-width="19" stroke-linecap="round"/>
+ <path d="M202 124 l13 3" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+ <path d="M281 88 Q311 95 319 118" fill="none" stroke="#d9232e" stroke-width="18" stroke-linecap="round"/>
+ <circle cx="319" cy="120" r="10" fill="#f4c7a1"/>
+ <!-- Santa face -->
+ <circle cx="253" cy="48" r="31" fill="#f1c29b" stroke="#9a5d42" stroke-width="3"/>
+ <path d="M226 47 Q225 12 258 12 Q287 14 283 48 Q264 31 226 47Z" fill="#fff"/>
+ <path d="M231 57 Q251 45 275 57 Q271 83 251 81 Q235 77 231 57Z" fill="#fff"/>
+ <circle cx="242" cy="47" r="3.5" fill="#2b1a16"/><circle cx="264" cy="47" r="3.5" fill="#2b1a16"/>
+ <ellipse cx="253" cy="58" rx="5" ry="4" fill="#d77d76"/>
+ <!-- Santa hat -->
+ <path d="M226 27 Q236 -12 275 17 L287 33 Q256 23 226 27Z" fill="#e12630" stroke="#94141b" stroke-width="3"/>
+ <path d="M226 27 Q256 19 287 33" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
+ <circle cx="279" cy="13" r="10" fill="#fff"/>
+</g>
+<!-- front legs in foreground -->
+<g stroke="#a45e30" stroke-width="17" stroke-linecap="round" fill="none">
+ <path d="M330 196 L347 231 L380 240"><animateTransform attributeName="transform" type="rotate" values="-32 330 196;34 330 196;-32 330 196" dur=".42s" repeatCount="indefinite"/></path>
+ <path d="M357 194 L342 237 L316 247"><animateTransform attributeName="transform" type="rotate" values="34 357 194;-32 357 194;34 357 194" dur=".42s" repeatCount="indefinite"/></path>
+</g>
+<g fill="#f8e7ce"><ellipse cx="130" cy="248" rx="15" ry="8"/><ellipse cx="250" cy="248" rx="15" ry="8"/><ellipse cx="380" cy="241" rx="15" ry="8"/><ellipse cx="316" cy="248" rx="15" ry="8"/></g>
+</svg>
