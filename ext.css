@@ -244,8 +244,8 @@ body[data-role="admin"] #mlist .del,body[data-role="lecturer"] #mlist .del,body[
 }
 
 /* Elections: soften white panels while preserving strong text contrast */
-#t-elections #electionAdmin{background:rgba(248,250,252,.78)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#0f172a}
-#t-elections #electionList .el-election{background:rgba(255,255,255,.78);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border-color:rgba(148,163,184,.55)}
-#t-elections #electionList .el-candidate{background:rgba(255,255,255,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#t-elections #electionList .el-period>div{background:rgba(241,245,249,.82)}
+#t-elections #electionAdmin{background:rgba(248,250,252,.42)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#0f172a}
+#t-elections #electionList .el-election{background:rgba(255,255,255,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-color:rgba(148,163,184,.55)}
+#t-elections #electionList .el-candidate{background:rgba(255,255,255,.48);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+#t-elections #electionList .el-period>div{background:rgba(241,245,249,.48)}
 #t-elections #electionList .el-candidate-name,#t-elections #electionList .el-candidate-heading h4,#t-elections #electionList .el-election-head h3{color:#102a4c}
