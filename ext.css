@@ -866,3 +866,43 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-occasion-copy{padding-lef
  #mcDailyInspiration .mc-inspire-row .mc-inspire-message{font-size:16px!important;padding-right:60px!important}
  #mcDailyInspiration .mc-inspire-row .mc-inspire-track{animation-duration:24s!important}
 }
+
+
+/* FINAL POSITION: COUNTRY PICKER IN THE OPEN CENTRE GAP OF CELEBRATION BANNER */
+#mcOccasionBanner{position:relative!important}
+#mcOccasionBanner .mc-country-choice{
+ position:absolute!important;
+ left:66%!important;right:auto!important;
+ top:50%!important;bottom:auto!important;
+ transform:translate(-50%,-50%)!important;
+ display:flex!important;flex-direction:column!important;
+ width:164px!important;min-width:164px!important;
+ padding:10px 12px!important;
+ z-index:60!important;
+ border:1px solid rgba(255,255,255,.72)!important;
+ border-radius:12px!important;
+ background:rgba(7,20,37,.94)!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.28)!important;
+ color:#fff!important;
+}
+#mcOccasionBanner .mc-country-choice select{
+ width:100%!important;min-width:0!important;max-width:none!important;
+ display:block!important;visibility:visible!important;opacity:1!important;
+ background:#10233c!important;color:#fff!important;
+ border:1px solid rgba(255,255,255,.75)!important;
+ padding:8px 9px!important;font-size:14px!important;
+}
+@media(max-width:900px){
+ #mcOccasionBanner .mc-country-choice{
+  left:64%!important;top:50%!important;right:auto!important;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;width:148px!important;min-width:148px!important;
+ }
+}
+@media(max-width:650px){
+ #mcOccasionBanner .mc-country-choice{
+  left:50%!important;right:auto!important;top:auto!important;bottom:8px!important;
+  transform:translateX(-50%)!important;width:138px!important;min-width:138px!important;
+  padding:6px 8px!important;z-index:60!important;
+ }
+ body[data-mc-season="christmas"] #mcOccasionBanner .mc-country-choice{display:flex!important}
+}
