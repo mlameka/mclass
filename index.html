@@ -309,7 +309,7 @@ function examTimeLabel(x){
  if(!x||(!x.starts_at&&!x.ends_at))return '';
  let st=x.starts_at?new Date(x.starts_at):null,en=x.ends_at?new Date(x.ends_at):null,now=Date.now()+examClockOffset,tag='';
  if(cur&&cur.role!=='student'){tag=st&&now<st.getTime()?' ⏳ Not started':(en&&now>=en.getTime()?' ⛔ Ended':' 🟢 Open')}
- return '<br><small style="font-weight:700">🕒 '+(st?st.toLocaleString():'')+' → '+(en?en.toLocaleString():'')+tag+'</small>';
+ return '<br><small style="font-weight:700">🕒 '+(st?st.toLocaleString():'')+' → '+(en?en.toLocaleString():'')+tag+'</small>'+(st&&en&&en>st?'<div class="mc-exam-time" data-exam-start="'+st.toISOString()+'" data-exam-end="'+en.toISOString()+'"></div>':'');
 }
 async function scheduleExamRefresh(){
  if(examTimer){clearTimeout(examTimer);examTimer=null}
