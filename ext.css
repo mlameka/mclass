@@ -1091,3 +1091,15 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{
 #t-modules .mc-vclass-save{display:block;width:100%;margin:18px 0 8px;padding:13px;border-radius:9px;font-weight:800}
 @media(max-width:760px){#t-modules .mc-vclass-modules-header{top:57px;padding:10px 13px;gap:8px}#t-modules .mc-vclass-modules-heading{gap:8px}#t-modules .mc-vclass-modules-heading strong{font-size:17px}#t-modules .mc-vclass-modules-heading span{font-size:11px;padding:6px 9px}#t-modules .mc-vclass-student-profile b{font-size:11px;max-width:135px;overflow:hidden;text-overflow:ellipsis}#t-modules .mc-vclass-student-profile small{font-size:10px}#t-modules #mcVclassStudentAvatar{width:36px;height:36px;flex-basis:36px}}
 @media(max-width:620px){#t-modules .mc-module-grid{grid-template-columns:1fr;gap:11px}#t-modules .mc-vclass-module{min-height:84px;padding:14px}}
+
+/* Transparent MCLASS VClass-style My Modules page */
+#t-modules.mc-vclass-modules-page{background:rgba(245,247,251,.10)!important;background-color:rgba(245,247,251,.10)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#t-modules .mc-vclass-modules-header{background:rgba(255,255,255,.12)!important;border-bottom:1px solid rgba(255,255,255,.20)!important;box-shadow:none!important;backdrop-filter:blur(5px)}
+#t-modules .mc-vclass-modules-heading strong,#t-modules .mc-vclass-student-profile b{color:inherit!important;text-shadow:0 1px 3px rgba(255,255,255,.25)}
+#t-modules .mc-vclass-modules-heading span{background:rgba(255,255,255,.16)!important;color:inherit!important}
+#t-modules .mc-vclass-module{background:rgba(255,255,255,.13)!important;border-color:rgba(255,255,255,.20)!important;box-shadow:none!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#t-modules .mc-vclass-module.is-active{background:rgba(255,255,255,.19)!important;border-color:rgba(255,255,255,.25)!important}
+#t-modules .mc-vclass-module-copy b{color:inherit!important;text-shadow:0 1px 2px rgba(255,255,255,.28)}
+#t-modules .mc-vclass-module-copy small{color:rgba(30,41,59,.78)!important}
+#t-modules .mc-module-term h4{color:inherit!important;text-shadow:0 1px 3px rgba(255,255,255,.3)}
+#t-modules #modFileBox{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
