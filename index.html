@@ -81,7 +81,7 @@
 <input id="eTitle" placeholder="Election title" style="width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px">
 <textarea id="eDescription" placeholder="Election description / details" style="width:100%;min-height:65px;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
 <textarea id="eAnnouncement" placeholder="Opening announcement" style="width:100%;min-height:55px;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
-<label style="font-size:12px;font-weight:800">Opening date and time</label><input id="eStart" type="datetime-local" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
+<label style="display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800;margin:8px 0"><input id="eResultsPublic" type="checkbox" style="width:auto"> Publish live vote totals to all voters</label><label style="font-size:12px;font-weight:800">Opening date and time</label><input id="eStart" type="datetime-local" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
 <label style="font-size:12px;font-weight:800">Closing date and time</label><input id="eEnd" type="datetime-local" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
 <button class="btn btn-green" onclick="createElection()" style="width:100%;padding:12px">＋ Create Election</button><p id="eCreateStatus" style="font-size:12px;margin-top:6px"></p>
 <hr style="margin:14px 0;border:0;border-top:1px solid #bbf7d0">
@@ -514,9 +514,9 @@ async function loadElections(){
     let vr=await sup.rpc('mc_election_has_voted',{p_election_id:e.id});
     if(vr.error)throw vr.error;voted=!!vr.data;
    }
-   if(isElectionManager()){
-    let vr=await sup.from('election_votes').select('candidate_id').eq('election_id',e.id);
-    if(!vr.error)(vr.data||[]).forEach(v=>votes[v.candidate_id]=(votes[v.candidate_id]||0)+1);
+   if(isElectionManager()||e.results_public){
+    let vr=await sup.rpc('mc_election_tally',{p_election_id:e.id});
+    if(vr.error)throw vr.error;(vr.data||[]).forEach(v=>votes[v.candidate_id]=Number(v.vote_count)||0);
    }
    out+='<section class="card" style="border:2px solid '+(open?'#3b82f6':'#cbd5e1')+';margin:12px 0">';
    out+='<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h3>'+escapeElectionText(e.title)+'</h3><span class="group-pill" style="background:'+(open?'#16a34a':'#64748b')+'">'+(open?'VOTING OPEN':'VOTING CLOSED')+'</span></div>';
@@ -533,7 +533,7 @@ async function loadElections(){
     if(c.biography)out+='<details style="margin:6px 0"><summary style="font-weight:800;cursor:pointer">Candidate profile</summary><p style="font-size:13px;margin-top:6px;white-space:pre-wrap">'+escapeElectionText(c.biography)+'</p></details>';
     if(c.manifesto)out+='<details style="margin:6px 0"><summary style="font-weight:800;cursor:pointer">Read campaign manifesto</summary><p style="font-size:13px;margin-top:6px;white-space:pre-wrap">'+escapeElectionText(c.manifesto)+'</p></details>';
     if(open)out+=voted?'<div class="ok" style="margin-top:9px">Your vote has already been recorded for this election.</div>':'<button class="btn btn-green" style="margin-top:9px" onclick="castElectionVote(\''+e.id+'\',\''+c.id+'\')">🗳️ Select this candidate</button>';
-    if(isElectionManager())out+='<div style="font-size:11px;margin-top:8px">Votes recorded: <b>'+Number(votes[c.id]||0)+'</b> <button class="btn btn-red" onclick="deleteElectionCandidate(\''+c.id+'\')">Delete candidate</button></div>';
+    if(isElectionManager()||e.results_public)out+='<div style="font-size:11px;margin-top:8px">Votes recorded: <b>'+Number(votes[c.id]||0)+'</b>'+(isElectionManager()?' <button class="btn btn-red" onclick="deleteElectionCandidate(\''+c.id+'\')">Delete candidate</button></div>';
     out+='</div></article>';
    });
    if(open&&!voted)out+='<p style="font-size:11px;color:#475569;margin-top:8px">Choose carefully. After confirmation, your vote cannot be changed.</p>';
@@ -550,7 +550,7 @@ async function createElection(){
  let title=document.getElementById('eTitle').value.trim(),description=document.getElementById('eDescription').value.trim(),announcement=document.getElementById('eAnnouncement').value.trim(),starts=document.getElementById('eStart').value,ends=document.getElementById('eEnd').value,st=document.getElementById('eCreateStatus');
  if(!title||!starts||!ends)return alert('Enter the election title, opening time and closing time');
  if(new Date(ends)<=new Date(starts))return alert('Closing time must be after opening time');
- st.innerText='Creating election...';let {error}=await sup.from('elections').insert([{title,description,announcement,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString()}]);
+ st.innerText='Creating election...';let {error}=await sup.from('elections').insert([{title,description,announcement,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString(),results_public:document.getElementById('eResultsPublic').checked}]);
  if(error){st.innerText='Could not create: '+error.message;return}
  st.innerText='Election created successfully.';['eTitle','eDescription','eAnnouncement','eStart','eEnd'].forEach(id=>document.getElementById(id).value='');await loadElections();
 }
