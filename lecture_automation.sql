@@ -21,28 +21,45 @@ begin
   -- opening MCLASS at the same time).
   perform pg_advisory_xact_lock(hashtext('mclass_create_daily_lectures'));
 
-  with today_rows as (
+  with timetable_times as (
+    select
+      t.*,
+      coalesce(
+        t.start_time,
+        case when position('-' in coalesce(t.time, '')) > 0
+          then split_part(regexp_replace(t.time, '\\s+', '', 'g'), '-', 1)::time
+        end
+      ) as parsed_start,
+      coalesce(
+        t.end_time,
+        case when position('-' in coalesce(t.time, '')) > 0
+          then split_part(regexp_replace(t.time, '\\s+', '', 'g'), '-', 2)::time
+        end
+      ) as parsed_end
+    from public.timetable t
+  ),
+  today_rows as (
     select distinct on (
-      lower(trim(t.module)),
+      lower(coalesce(nullif(trim(t.module), ''), nullif(trim(t.subject), ''))),
       coalesce(trim(t.course_group), ''),
-      coalesce(nullif(t.start_time::text, ''), nullif(t.time::text, ''))
+      t.parsed_start
     )
-      trim(t.module) as module_name,
+      coalesce(nullif(trim(t.module), ''), nullif(trim(t.subject), '')) as module_name,
       nullif(trim(t.course_group), '') as course_group,
       nullif(t.room, '') as room,
-      coalesce(nullif(t.start_time::text, ''), nullif(t.time::text, ''))::time as start_at,
-      nullif(t.end_time::text, '')::time as end_at,
+      t.parsed_start as start_at,
+      t.parsed_end as end_at,
       coalesce(nullif(t.university, ''), 'Gulu') as university
-    from public.timetable t
-    where lower(trim(t.day)) = lower(v_day)
-      and coalesce(nullif(t.start_time::text, ''), nullif(t.time::text, '')) is not null
-      and nullif(t.end_time::text, '') is not null
-      and nullif(t.end_time::text, '')::time >
-          coalesce(nullif(t.start_time::text, ''), nullif(t.time::text, ''))::time
+    from timetable_times t
+    where lower(trim(t.day)) = lower(trim(v_day))
+      and t.parsed_start is not null
+      and t.parsed_end is not null
+      and t.parsed_end > t.parsed_start
+      and coalesce(nullif(trim(t.module), ''), nullif(trim(t.subject), '')) is not null
     order by
-      lower(trim(t.module)),
+      lower(coalesce(nullif(trim(t.module), ''), nullif(trim(t.subject), ''))),
       coalesce(trim(t.course_group), ''),
-      coalesce(nullif(t.start_time::text, ''), nullif(t.time::text, '')),
+      t.parsed_start,
       t.id
   ),
   inserted as (
