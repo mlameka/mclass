@@ -80,6 +80,8 @@ begin
            or lower(trim(coalesce(m.name, ''))) = lower(trim(tr.module_name))
            or lower(trim(coalesce(m.title, ''))) = lower(trim(tr.module_name))
            or lower(trim(coalesce(m.code, ''))) = lower(trim(tr.module_name))
+           or lower(trim(coalesce(m.code, '') || ' ' || coalesce(nullif(m.name, ''), nullif(m.title, ''), ''))) =
+              lower(trim(tr.module_name))
         order by
           case when coalesce(trim(m.course_group), '') = coalesce(tr.course_group, '') then 0 else 1 end,
           m.created_at desc nulls last
@@ -121,6 +123,8 @@ set lecturer = (
      or lower(trim(coalesce(m.name, ''))) = lower(trim(l.module))
      or lower(trim(coalesce(m.title, ''))) = lower(trim(l.module))
      or lower(trim(coalesce(m.code, ''))) = lower(trim(l.module))
+     or lower(trim(coalesce(m.code, '') || ' ' || coalesce(nullif(m.name, ''), nullif(m.title, ''), ''))) =
+        lower(trim(l.module))
   order by
     case when coalesce(trim(m.course_group), '') = coalesce(trim(l.course_group), '') then 0 else 1 end,
     m.created_at desc nulls last
