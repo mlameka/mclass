@@ -23,6 +23,8 @@ FEEDS = {
     "ligue1": ["Ligue 1 fixtures matchday results table transfer news", "French Ligue 1 latest fixtures results match reports"],
     "champions": ["UEFA Champions League fixtures matchday results table", "Champions League latest fixtures results match reports"],
     "international": ["international football fixtures national teams World Cup qualifiers AFCON qualifiers", "international football latest national team fixtures results"],
+    "transfers": ["(football transfers OR transfer rumours OR transfer window OR contract renewal OR player signing OR loan deal) Premier League LaLiga Bundesliga Serie A Ligue 1", "European football transfer news latest signings contract extensions"],
+    "clubplans": ["(football club plans OR stadium plans OR club ownership OR manager appointment OR youth academy OR financial strategy OR club rebuild) Europe", "European football clubs future plans stadium academy ownership strategy"],
 }
 NS = {"media": "http://search.yahoo.com/mrss/"}
 
