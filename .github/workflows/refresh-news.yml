@@ -26,12 +26,12 @@ jobs:
         run: python3 scripts/fetch_news.py
       - name: Publish updated feed
         run: |
-          if git diff --quiet -- news-feed.json; then
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f news-feed.json
+          if git diff --cached --quiet -- news-feed.json; then
             echo "Headlines have not changed."
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news-feed.json
           git commit -m "Refresh MCLASS news headlines"
           git push
