@@ -54,42 +54,49 @@ alter table public.election_candidates enable row level security;
 alter table public.election_messages enable row level security;
 alter table public.election_votes enable row level security;
 
--- Admins can manage every election. Registered users can view elections
--- during their scheduled period; the app also hides expired campaigns.
+-- Normalize Programme Admin role labels for election permissions.
+create or replace function public.mc_is_election_manager() returns boolean
+language sql stable security definer set search_path=public
+as $$
+  select lower(trim(coalesce(public.mc_role(),''))) in
+    ('admin','padmin','programme_admin','programme admin','program_admin','program admin')
+$$;
+
+-- Both Main Admin and Programme Admin can manage elections.
 drop policy if exists elections_read on public.elections;
 create policy elections_read on public.elections for select to authenticated
-  using (mc_role() in ('admin', 'padmin') or now() between starts_at and ends_at);
+  using (public.mc_is_election_manager() or now() between starts_at and ends_at);
 drop policy if exists elections_admin on public.elections;
 create policy elections_admin on public.elections for all to authenticated
-  using (mc_role() in ('admin', 'padmin')) with check (mc_role() in ('admin', 'padmin'));
+  using (public.mc_is_election_manager()) with check (public.mc_is_election_manager());
 
 drop policy if exists candidates_read on public.election_candidates;
 create policy candidates_read on public.election_candidates for select to authenticated
-  using (mc_role() in ('admin', 'padmin') or exists (
+  using (public.mc_is_election_manager() or exists (
     select 1 from public.elections e
     where e.id = election_id and now() between e.starts_at and e.ends_at
   ));
 drop policy if exists candidates_admin on public.election_candidates;
 create policy candidates_admin on public.election_candidates for all to authenticated
-  using (mc_role() in ('admin', 'padmin')) with check (mc_role() in ('admin', 'padmin'));
+  using (public.mc_is_election_manager()) with check (public.mc_is_election_manager());
 
 drop policy if exists election_messages_read on public.election_messages;
 create policy election_messages_read on public.election_messages for select to authenticated
-  using (mc_role() in ('admin', 'padmin') or exists (
+  using (public.mc_is_election_manager() or exists (
     select 1 from public.elections e
     where e.id = election_id and now() between e.starts_at and e.ends_at
   ));
 drop policy if exists election_messages_admin on public.election_messages;
 create policy election_messages_admin on public.election_messages for all to authenticated
-  using (mc_role() in ('admin', 'padmin')) with check (mc_role() in ('admin', 'padmin'));
+  using (public.mc_is_election_manager()) with check (public.mc_is_election_manager());
 
--- Raw ballots are visible only to admins. Users cannot insert ballots directly.
+-- Only election managers can inspect or administer raw ballots.
 drop policy if exists election_votes_admin_read on public.election_votes;
 create policy election_votes_admin_read on public.election_votes for select to authenticated
-  using (mc_role() in ('admin', 'padmin'));
+  using (public.mc_is_election_manager());
 drop policy if exists election_votes_admin_manage on public.election_votes;
 create policy election_votes_admin_manage on public.election_votes for all to authenticated
-  using (mc_role() in ('admin', 'padmin')) with check (mc_role() in ('admin', 'padmin'));
+  using (public.mc_is_election_manager()) with check (public.mc_is_election_manager());
 
 create or replace function public.cast_election_vote(
   p_election_id uuid,
