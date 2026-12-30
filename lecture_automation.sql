@@ -64,11 +64,12 @@ begin
   ),
   inserted as (
     insert into public.lectures
-      (title, module, room, course_group, university,
+      (title, module, meet_link, room, course_group, university,
        scheduled_date, scheduled_start, scheduled_end, duration_minutes)
     select
       'Scheduled Lecture',
       tr.module_name,
+      '',
       tr.room,
       tr.course_group,
       tr.university,
