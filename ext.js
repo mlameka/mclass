@@ -289,7 +289,20 @@ function occasionFor(d,code){
  if(key===easterSunday(y))return ['✝️','Happy Easter!','Wishing you a peaceful Easter filled with hope and renewal.','easter'];
  if(key===easterSunday(y).split('-')[0]+'-'+(Number(easterSunday(y).split('-')[1])-2))return ['✝️','Good Friday','A day for reflection, compassion and hope.','easter'];
  if(m===12&&key!=='12-25')return ['🎅','The Christmas Season is here!','MCLASS wishes you joy, peace, love and beautiful moments this festive season.','christmas'];
- return fixed[key]||null;
+ if(fixed[key])return fixed[key];
+ var weekday=d.getDay();
+ var daily=[
+  ['🌞','Sunday Reset & Reflection','Take a breath, appreciate how far you have come, and prepare your heart and mind for a beautiful new week.','daily-sunday'],
+  ['🚀','Motivation Monday','A new week is a new opportunity. Set a goal, take the first step and keep moving forward.','daily-monday'],
+  ['💡','Technology Tuesday','Explore a new idea, learn a useful skill and let curiosity lead you to your next breakthrough.','daily-tuesday'],
+  ['🌿','Wellness Wednesday','Pause, refresh and care for your mind and body. Small healthy choices matter.','daily-wednesday'],
+  ['📚','Learning Thursday','Ask questions, share knowledge and turn today’s lessons into tomorrow’s progress.','daily-thursday'],
+  ['🎉','Feel-Good Friday','Celebrate your progress, appreciate your people and finish the week with positive energy.','daily-friday'],
+  ['🎨','Creative Saturday','Make something, explore your interests and give your imagination room to grow.','daily-saturday']
+ ];
+ var season=m===12?'Festive December':m===1?'Fresh-start January':m>=2&&m<=3?'New beginnings':m>=4&&m<=5?'Growth season':m>=6&&m<=8?'Mid-year momentum':'Season of progress';
+ var theme=daily[weekday];
+ return [theme[0],theme[1],theme[2]+' · '+season+'.',theme[3]];
 }
 function applyOccasion(){
  var app=document.getElementById('app');if(!app)return;
@@ -301,11 +314,13 @@ function applyOccasion(){
  if(!bar){bar=document.createElement('section');bar.id='mcOccasionBanner';var header=app.querySelector('.header');if(header&&header.parentNode)header.parentNode.insertBefore(bar,header.nextSibling);else app.insertBefore(bar,app.firstChild)}
  document.body.setAttribute('data-mc-season',o[3]);
  var options=countries.map(function(x){return '<option value="'+x[0]+'" '+(x[0]===code?'selected':'')+'>'+x[1]+'</option>'}).join('');
- bar.innerHTML='<div class="mc-festive-decor" aria-hidden="true"><span>🌸</span><span>🎅</span><span>🌺</span><span>❄️</span><span>💐</span><span>🎄</span></div><div class="mc-occasion-art" aria-hidden="true">'+o[0]+'</div><div class="mc-occasion-copy"><span class="mc-occasion-kicker">TODAY’S CELEBRATION · '+d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})+'</span><h2>'+o[1]+'</h2><p>'+o[2]+'</p></div><label class="mc-country-choice">Your country <select id="mcCelebrationCountry">'+options+'</select></label>';
+ var decor=o[3]==='christmas'?['🎅','🌸','🎄','❄️','💐','🎁']:o[3]==='valentine'?['❤️','🌹','💗','✨','💐','💕']:o[3]==='newyear'?['🎆','✨','🥂','🌟','🎉','🎊']:o[3].indexOf('daily-')===0?['✨',o[0],'🌿','⭐','💫','🌼']:['🌸',o[0],'✨','🌿','🌺','💐'];
+ bar.innerHTML='<div class="mc-festive-decor" aria-hidden="true">'+decor.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div><div class="mc-occasion-art" aria-hidden="true">'+o[0]+'</div><div class="mc-occasion-copy"><span class="mc-occasion-kicker">TODAY’S CELEBRATION · '+d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})+'</span><h2>'+o[1]+'</h2><p>'+o[2]+'</p></div><label class="mc-country-choice">Your country <select id="mcCelebrationCountry">'+options+'</select></label>';
  var select=document.getElementById('mcCelebrationCountry');
  if(select)select.addEventListener('change',function(){try{localStorage.setItem('mclass_celebration_country',this.value)}catch(e){}applyOccasion()});
 }
 window.refreshMclassCelebration=applyOccasion;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyOccasion);else applyOccasion();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)applyOccasion()});
+setInterval(function(){applyOccasion()},60000);
 })();
