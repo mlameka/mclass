@@ -77,7 +77,7 @@ function drawAttendanceProgress(){
  var host=$('myGroupInfo');if(!host)return;
  var cards=host.querySelectorAll('div[style*="border:3px solid"]');
  cards.forEach(function(card){
-  var label=card.textContent||'',m=/(\\d{1,3})%/.exec(label);
+  var label=card.textContent||'',m=/(\d{1,3})%/.exec(label);
   if(!m||!/Attendance/i.test(label))return;
   var pct=Math.min(100,Number(m[1])||0),id='mcAttProgress'+(label.indexOf('Semester')>=0?'Sem':'Week');
   var old=$(id);if(!old){old=document.createElement('div');old.id=id;old.style.cssText='margin-top:8px;text-align:left';card.appendChild(old)}
