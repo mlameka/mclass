@@ -42,8 +42,8 @@ function buildPadmin(){
  if(role()!=='padmin'||$('t-pah'))return;
  qa('.sidebar button').forEach(function(b){if(b.id!=='tset'&&!/doLogout/.test(b.getAttribute('onclick')||''))b.style.display='none'});
  var ref=$('tset');
- [['tpah','1. Home','pah'],['tpam','2. Modules','pam'],['tpaa','3. Attendance','paa'],['tpat','4. Timetable','pat']].forEach(function(x){var b=document.createElement('button');b.id=x[0];b.setAttribute('onclick',"tab('"+x[2]+"');closeMenu()");b.textContent=x[1];ref.parentNode.insertBefore(b,ref)});
- ref.textContent='5. Settings';
+ [['tpah','1. Home','pah'],['tpam','2. Modules','pam'],['tpaa','3. Attendance','paa'],['tpat','4. Timetable','pat'],['tpae','5. 🗳️ Elections','elections']].forEach(function(x){var b=document.createElement('button');b.id=x[0];b.setAttribute('onclick',"tab('"+x[2]+"');closeMenu()");b.textContent=x[1];ref.parentNode.insertBefore(b,ref)});
+ ref.textContent='6. Settings';
  sec('t-pah','<h3>1. Home</h3><div id="pahBody"></div>');
  sec('t-pam','<h3>2. Modules</h3><div id="pamBody"></div>');
  sec('t-paa','<h3>3. Attendance</h3><div id="paaBody"></div>');
