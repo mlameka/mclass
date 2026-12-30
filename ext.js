@@ -243,3 +243,68 @@ async function loadDailyInspiration(){
   document.querySelector('#mcVerse span').textContent=(vd.text||'').trim().replace(/\\s+/g,' ')+' — '+(vd.reference||ref);
  }catch(e){document.querySelector('#mcVerse span').textContent='“Your word is a lamp to my feet and a light to my path.” — Psalm 119:105 (offline fallback)'}
 }
+
+/* MCLASS AUTOMATIC SEASONAL & COUNTRY CELEBRATIONS */
+(function(){
+'use strict';
+var countries=[
+ ['UG','Uganda','Africa/Kampala'],['KE','Kenya','Africa/Nairobi'],['TZ','Tanzania','Africa/Dar_es_Salaam'],
+ ['RW','Rwanda','Africa/Kigali'],['SS','South Sudan','Africa/Juba'],['NG','Nigeria','Africa/Lagos'],
+ ['GH','Ghana','Africa/Accra'],['ZA','South Africa','Africa/Johannesburg'],['GB','United Kingdom','Europe/London'],
+ ['US','United States','America/New_York'],['CA','Canada','America/Toronto'],['IN','India','Asia/Kolkata'],
+ ['AU','Australia','Australia/Sydney'],['OTHER','Other / International','']
+];
+function localCountry(){
+ var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ var map={'Africa/Kampala':'UG','Africa/Nairobi':'KE','Africa/Dar_es_Salaam':'TZ','Africa/Kigali':'RW','Africa/Juba':'SS','Africa/Lagos':'NG','Africa/Accra':'GH','Africa/Johannesburg':'ZA','Europe/London':'GB','Asia/Kolkata':'IN','Australia/Sydney':'AU'};
+ if(map[tz])return map[tz];
+ var lang='';try{lang=(navigator.language||'').toUpperCase()}catch(e){}
+ var m=lang.match(/-([A-Z]{2})$/);return m&&countries.some(function(x){return x[0]===m[1]})?m[1]:'OTHER';
+}
+function easterSunday(y){
+ var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
+ return month+'-'+day;
+}
+function occasionFor(d,code){
+ var y=d.getFullYear(),m=d.getMonth()+1,day=d.getDate(),key=m+'-'+day;
+ var fixed={
+ '1-1':['🎆','Happy New Year!','A fresh year, fresh opportunities and new beginnings.','newyear'],
+ '2-14':['❤️','Happy Valentine’s Day!','Celebrate love, friendship, kindness and appreciation.','valentine'],
+ '3-8':['🌷','Happy International Women’s Day!','Celebrating the achievements, strength and leadership of women.','women'],
+ '4-7':['🌍','World Health Day','Wishing everyone health, wellbeing and a brighter future.','health'],
+ '4-22':['🌱','Happy Earth Day!','Let’s protect our planet and build a greener future.','earth'],
+ '5-1':['🤝','Happy Workers’ Day!','Honouring the dedication and contribution of workers.','workers'],
+ '6-5':['🌿','World Environment Day','Small actions can make a big difference for our planet.','earth'],
+ '10-5':['📚','Happy World Teachers’ Day!','Celebrating the educators who inspire and shape tomorrow.','teachers'],
+ '12-25':['🎄','Merry Christmas!','May your day be filled with peace, joy and kindness.','christmas'],
+ '12-31':['✨','Happy New Year’s Eve!','A moment to reflect, give thanks and welcome new possibilities.','newyear']
+ };
+ if(code==='UG'){
+  var ug={'6-3':['🙏','Happy Uganda Martyrs’ Day','Remembering the Uganda Martyrs and reflecting on courage, faith and conviction.','martyrs'],'6-9':['🏅','Happy National Heroes’ Day','Honouring the people whose courage and service helped shape Uganda.','heroes'],'10-9':['🇺🇬','Happy Uganda Independence Day!','Celebrating Uganda’s freedom, unity and future.','independence']};
+  if(ug[key])return ug[key];
+ }
+ if(code==='KE'&&key==='12-12')return ['🇰🇪','Happy Jamhuri Day!','Celebrating Kenya’s independence and republic.','independence'];
+ if(code==='TZ'&&key==='4-26')return ['🇹🇿','Happy Union Day!','Celebrating the union and people of Tanzania.','independence'];
+ if(code==='RW'&&key==='7-1')return ['🇷🇼','Happy Independence Day!','Wishing Rwanda peace, unity and progress.','independence'];
+ if(key===easterSunday(y))return ['✝️','Happy Easter!','Wishing you a peaceful Easter filled with hope and renewal.','easter'];
+ if(key===easterSunday(y).split('-')[0]+'-'+(Number(easterSunday(y).split('-')[1])-2))return ['✝️','Good Friday','A day for reflection, compassion and hope.','easter'];
+ return fixed[key]||null;
+}
+function applyOccasion(){
+ var app=document.getElementById('app');if(!app)return;
+ var code='';try{code=localStorage.getItem('mclass_celebration_country')||''}catch(e){}
+ if(!code)code=localCountry();
+ var d=new Date(),o=occasionFor(d,code);
+ var bar=document.getElementById('mcOccasionBanner');
+ if(!o){if(bar)bar.remove();document.body.removeAttribute('data-mc-season');return}
+ if(!bar){bar=document.createElement('section');bar.id='mcOccasionBanner';var header=app.querySelector('.header');if(header&&header.parentNode)header.parentNode.insertBefore(bar,header.nextSibling);else app.insertBefore(bar,app.firstChild)}
+ document.body.setAttribute('data-mc-season',o[3]);
+ var options=countries.map(function(x){return '<option value="'+x[0]+'" '+(x[0]===code?'selected':'')+'>'+x[1]+'</option>'}).join('');
+ bar.innerHTML='<div class="mc-occasion-art" aria-hidden="true">'+o[0]+'</div><div class="mc-occasion-copy"><span class="mc-occasion-kicker">TODAY’S CELEBRATION · '+d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})+'</span><h2>'+o[1]+'</h2><p>'+o[2]+'</p></div><label class="mc-country-choice">Your country <select id="mcCelebrationCountry">'+options+'</select></label>';
+ var select=document.getElementById('mcCelebrationCountry');
+ if(select)select.addEventListener('change',function(){try{localStorage.setItem('mclass_celebration_country',this.value)}catch(e){}applyOccasion()});
+}
+window.refreshMclassCelebration=applyOccasion;
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyOccasion);else applyOccasion();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)applyOccasion()});
+})();
