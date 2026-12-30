@@ -502,7 +502,14 @@ async function uploadElectionGroupPhoto(){
  input.value='';
 }
 
-function electionIsOpen(e){let n=Date.now();return n>=new Date(e.starts_at).getTime()&&n<=new Date(e.ends_at).getTime()}
+let electionRefreshTimer=null;
+function scheduleElectionRefresh(){
+ if(electionRefreshTimer){clearTimeout(electionRefreshTimer);electionRefreshTimer=null}
+ let now=Date.now(),next=null;
+ (electionCache||[]).forEach(e=>[e.starts_at,e.ends_at].forEach(value=>{if(!value)return;let t=new Date(value).getTime();if(Number.isFinite(t)&&t>now&&(next===null||t<next))next=t}));
+ if(next!==null)electionRefreshTimer=setTimeout(()=>loadElections(),Math.min(next-now+750,2147483000));
+}
+function electionIsOpen(e){let n=Date.now();return !!e.starts_at&&!!e.ends_at&&n>=new Date(e.starts_at).getTime()&&n<new Date(e.ends_at).getTime()}
 function showElectionVoting(){
  const welcome=document.getElementById('electionWelcome'),list=document.getElementById('electionList');
  if(welcome)welcome.style.display='none';
@@ -527,7 +534,7 @@ async function loadElections(){
    let opts='<option value="">Select election</option>'+electionCache.map(e=>'<option value="'+e.id+'">'+escapeElectionText(e.title)+'</option>').join('');
    document.getElementById('eCandidateElection').innerHTML=opts;
   }
-  if(!active.length){host.innerHTML='<div class="module-item"><b>No election is open right now.</b><p style="margin-top:6px">Published elections will appear here during their announced voting period.</p></div>';return}
+  if(!active.length){host.innerHTML='<div class="module-item"><b>No election is open right now.</b><p style="margin-top:6px">Published elections will appear here during their announced voting period.</p></div>';scheduleElectionRefresh();return}
   let out='';
   for(const e of active){
    let open=electionIsOpen(e),cs=candidates.filter(c=>c.election_id===e.id),winner=winners.find(w=>w.election_id===e.id),voted=false,votes={};
@@ -565,6 +572,7 @@ async function loadElections(){
    out+='</section>';
   }
   host.innerHTML=out;
+  scheduleElectionRefresh();
  }catch(err){host.innerHTML='<div class="warn">Could not load elections: '+escapeElectionText(err.message||String(err))+'</div>'}
 }
 function escapeElectionText(v){return String(v==null?'':v).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}
