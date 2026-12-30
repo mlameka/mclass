@@ -1,0 +1,33 @@
+name: Refresh MCLASS news headlines
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mclass-news-refresh
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out MCLASS
+        uses: actions/checkout@v4
+      - name: Fetch headlines
+        run: python3 scripts/fetch_news.py
+      - name: Publish updated feed
+        run: |
+          if git diff --quiet -- news-feed.json; then
+            echo "Headlines have not changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add news-feed.json
+          git commit -m "Refresh MCLASS news headlines"
+          git push
