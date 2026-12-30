@@ -1,0 +1,141 @@
+-- MCLASS Elections setup
+-- Run once in Supabase > SQL Editor. Uses the existing public.users,
+-- public.mc_role(), and public.mc_reg() helpers from the MCLASS setup.
+
+create table if not exists public.elections (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  description text,
+  announcement text,
+  starts_at timestamptz not null,
+  ends_at timestamptz not null,
+  created_at timestamptz not null default now(),
+  check (ends_at > starts_at)
+);
+
+create table if not exists public.election_candidates (
+  id uuid primary key default gen_random_uuid(),
+  election_id uuid not null references public.elections(id) on delete cascade,
+  name text not null,
+  position text not null,
+  biography text,
+  manifesto text,
+  photo_url text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.election_messages (
+  id uuid primary key default gen_random_uuid(),
+  election_id uuid not null references public.elections(id) on delete cascade,
+  message text not null,
+  created_at timestamptz not null default now()
+);
+
+-- Keep the voter identity private. One vote per registered MCLASS account
+-- in each election, regardless of whether the account is a student or lecturer.
+create table if not exists public.election_votes (
+  id uuid primary key default gen_random_uuid(),
+  election_id uuid not null references public.elections(id) on delete cascade,
+  candidate_id uuid not null references public.election_candidates(id) on delete cascade,
+  voter_reg_no text not null,
+  created_at timestamptz not null default now(),
+  unique (election_id, voter_reg_no)
+);
+
+create index if not exists election_candidates_election_idx
+  on public.election_candidates(election_id);
+create index if not exists election_messages_election_idx
+  on public.election_messages(election_id);
+create index if not exists election_votes_election_idx
+  on public.election_votes(election_id);
+
+alter table public.elections enable row level security;
+alter table public.election_candidates enable row level security;
+alter table public.election_messages enable row level security;
+alter table public.election_votes enable row level security;
+
+-- Admins can manage every election. Registered users can view elections
+-- during their scheduled period; the app also hides expired campaigns.
+drop policy if exists elections_read on public.elections;
+create policy elections_read on public.elections for select to authenticated
+  using (mc_role() = 'admin' or now() between starts_at and ends_at);
+drop policy if exists elections_admin on public.elections;
+create policy elections_admin on public.elections for all to authenticated
+  using (mc_role() = 'admin') with check (mc_role() = 'admin');
+
+drop policy if exists candidates_read on public.election_candidates;
+create policy candidates_read on public.election_candidates for select to authenticated
+  using (mc_role() = 'admin' or exists (
+    select 1 from public.elections e
+    where e.id = election_id and now() between e.starts_at and e.ends_at
+  ));
+drop policy if exists candidates_admin on public.election_candidates;
+create policy candidates_admin on public.election_candidates for all to authenticated
+  using (mc_role() = 'admin') with check (mc_role() = 'admin');
+
+drop policy if exists election_messages_read on public.election_messages;
+create policy election_messages_read on public.election_messages for select to authenticated
+  using (mc_role() = 'admin' or exists (
+    select 1 from public.elections e
+    where e.id = election_id and now() between e.starts_at and e.ends_at
+  ));
+drop policy if exists election_messages_admin on public.election_messages;
+create policy election_messages_admin on public.election_messages for all to authenticated
+  using (mc_role() = 'admin') with check (mc_role() = 'admin');
+
+-- Raw ballots are visible only to admins. Users cannot insert ballots directly.
+drop policy if exists election_votes_admin_read on public.election_votes;
+create policy election_votes_admin_read on public.election_votes for select to authenticated
+  using (mc_role() = 'admin');
+drop policy if exists election_votes_admin_manage on public.election_votes;
+create policy election_votes_admin_manage on public.election_votes for all to authenticated
+  using (mc_role() = 'admin') with check (mc_role() = 'admin');
+
+create or replace function public.cast_election_vote(
+  p_election_id uuid,
+  p_candidate_id uuid
+) returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_reg_no text;
+begin
+  select reg_no into v_reg_no
+  from public.users
+  where auth_id = auth.uid()
+  limit 1;
+
+  if v_reg_no is null then
+    raise exception 'Only registered MCLASS users can vote';
+  end if;
+
+  if not exists (
+    select 1 from public.elections
+    where id = p_election_id and now() between starts_at and ends_at
+  ) then
+    raise exception 'This election is not currently open';
+  end if;
+
+  if not exists (
+    select 1 from public.election_candidates
+    where id = p_candidate_id and election_id = p_election_id
+  ) then
+    raise exception 'The selected candidate does not belong to this election';
+  end if;
+
+  insert into public.election_votes(election_id, candidate_id, voter_reg_no)
+  values (p_election_id, p_candidate_id, v_reg_no)
+  on conflict (election_id, voter_reg_no) do nothing;
+
+  if not found then
+    return 'already_voted';
+  end if;
+
+  return 'vote_recorded';
+end;
+$$;
+
+revoke all on function public.cast_election_vote(uuid, uuid) from public;
+grant execute on function public.cast_election_vote(uuid, uuid) to authenticated;
