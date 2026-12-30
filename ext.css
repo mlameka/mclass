@@ -678,3 +678,33 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-occasion-copy{padding-lef
   body[data-mc-season="christmas"] #mcOccasionBanner .mc-santa-cat{width:110px!important;max-height:68px!important}
   body[data-mc-season="christmas"] #mcOccasionBanner .mc-country-choice{display:none!important}
 }
+
+
+/* Improve readability of the daily occasion description */
+#mcOccasionBanner .mc-occasion-kicker{
+  font-size:12px!important;
+  line-height:1.35!important;
+}
+#mcOccasionBanner .mc-occasion-copy h2{
+  font-size:clamp(20px,2.3vw,26px)!important;
+  line-height:1.2!important;
+  margin-bottom:5px!important;
+}
+#mcOccasionBanner .mc-occasion-copy p{
+  font-size:15px!important;
+  line-height:1.4!important;
+  max-width:680px!important;
+}
+#mcOccasionBanner .mc-country-choice,
+#mcOccasionBanner .mc-country-choice select{
+  font-size:12px!important;
+}
+@media(max-width:650px){
+  #mcOccasionBanner .mc-occasion-kicker{font-size:11px!important}
+  #mcOccasionBanner .mc-occasion-copy h2{font-size:19px!important}
+  #mcOccasionBanner .mc-occasion-copy p{
+    font-size:13px!important;
+    line-height:1.35!important;
+    -webkit-line-clamp:2!important;
+  }
+}
