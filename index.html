@@ -71,11 +71,7 @@
 
 
 <div id="t-elections" class="card" style="display:none">
-<h3>15. 🗳️ MCLASS ELECTIONS</h3>
-<div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:12px;padding:13px;margin:10px 0;text-align:center">
-<div style="font-size:20px;font-weight:900;color:#1d4ed8">Your Vote, Your Voice.</div>
-<div style="font-size:12px;margin-top:4px">Every registered MCLASS user can participate: students, lecturers, Programme Admins and other registered users.</div>
-</div>
+<div class="el-hero"><div class="el-kicker">MCLASS · DEMOCRATIC STUDENT COMMUNITY</div><h2>🗳️ ELECTIONS</h2><div class="el-slogan">YOUR VOTE, YOUR VOICE.</div><p>Choose the leaders who will represent you. Review each candidate, explore their campaign and cast your vote securely.</p><div class="el-eligibility"><span>✓ Students</span><span>✓ Lecturers</span><span>✓ Programme Admins</span><span>✓ All registered users</span></div></div>
 <div id="electionAdmin" style="display:none;background:#f0fdf4;border:2px solid #16a34a;padding:13px;border-radius:12px;margin-bottom:14px">
 <h4>ADMIN / PROGRAMME ADMIN · Manage elections</h4>
 <input id="eTitle" placeholder="Election title" style="width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px">
@@ -518,25 +514,27 @@ async function loadElections(){
     let vr=await sup.rpc('mc_election_tally',{p_election_id:e.id});
     if(vr.error)throw vr.error;(vr.data||[]).forEach(v=>votes[v.candidate_id]=Number(v.vote_count)||0);
    }
-   out+='<section class="card" style="border:2px solid '+(open?'#3b82f6':'#cbd5e1')+';margin:12px 0">';
-   out+='<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h3>'+escapeElectionText(e.title)+'</h3><span class="group-pill" style="background:'+(open?'#16a34a':'#64748b')+'">'+(open?'VOTING OPEN':'VOTING CLOSED')+'</span></div>';
-   if(e.description)out+='<p style="margin:8px 0;white-space:pre-wrap">'+escapeElectionText(e.description)+'</p>';
-   out+='<div style="background:#f8fafc;padding:10px;border-radius:9px;margin:9px 0;font-size:12px"><b>Voting period</b><br>Opens: '+electionDateValue(e.starts_at)+'<br>Closes: '+electionDateValue(e.ends_at)+'</div>';
-   if(e.announcement)out+='<div style="background:#eff6ff;padding:10px;border-radius:8px;margin:9px 0;white-space:pre-wrap"><b>Election announcement</b><br>'+escapeElectionText(e.announcement)+'</div>';
-   ms.forEach(m=>{out+='<div style="background:#f8fafc;border-left:3px solid #3b82f6;padding:9px;margin:7px 0;font-size:13px;white-space:pre-wrap">'+escapeElectionText(m.message)+'<div style="font-size:10px;color:#64748b;margin-top:4px">'+electionDateValue(m.created_at)+'</div></div>'});
-   out+='<h4 style="margin:14px 0 7px">Candidates and campaign profiles</h4>';
-   if(!cs.length)out+='<p>No candidates have been added yet.</p>';
+   out+='<section class="el-election '+(open?'el-open':'el-closed')+'">';
+   out+='<div class="el-election-head"><div><div class="el-overline">OFFICIAL ELECTION</div><h3>'+escapeElectionText(e.title)+'</h3></div><span class="el-status '+(open?'is-open':'is-closed')+'">'+(open?'● VOTING OPEN':'VOTING CLOSED')+'</span></div>';
+   if(e.description)out+='<p class="el-description">'+escapeElectionText(e.description)+'</p>';
+   out+='<div class="el-period"><div><span>VOTING OPENS</span><b>'+electionDateValue(e.starts_at)+'</b></div><div><span>VOTING CLOSES</span><b>'+electionDateValue(e.ends_at)+'</b></div></div>';
+   if(e.announcement)out+='<div class="el-announcement"><b>📢 Election announcement</b><p>'+escapeElectionText(e.announcement)+'</p></div>';
+   ms.forEach(m=>{out+='<div class="el-message"><p>'+escapeElectionText(m.message)+'</p><small>'+electionDateValue(m.created_at)+'</small></div>'});
+   out+='<div class="el-candidate-heading"><div><span class="el-overline">MEET THE CONTESTANTS</span><h4>Candidates &amp; Campaigns</h4></div><span class="el-candidate-count">'+cs.length+' candidate'+(cs.length===1?'':'s')+'</span></div>';
+   if(!cs.length)out+='<div class="el-empty">Candidate profiles will appear here once they are published.</div>';
+   out+='<div class="el-candidate-grid">';
    cs.forEach(c=>{
-    out+='<article class="module-item" style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">';
-    if(c.photo_url)out+='<img src="'+escapeElectionAttr(c.photo_url)+'" alt="Photograph of '+escapeElectionAttr(c.name)+'" style="width:112px;height:112px;object-fit:cover;border-radius:12px">';
-    out+='<div style="flex:1;min-width:180px"><b style="font-size:16px">'+escapeElectionText(c.name)+'</b><div style="font-size:12px;color:#2563eb;font-weight:800;margin:3px 0 8px">'+escapeElectionText(c.position)+'</div>';
+    out+='<article class="el-candidate">';
+    out+='<div class="el-candidate-photo">'+(c.photo_url?'<img src="'+escapeElectionAttr(c.photo_url)+'" alt="Photograph of '+escapeElectionAttr(c.name)+'">':'<div class="el-photo-placeholder">👤</div>')+'</div>';
+    out+='<div class="el-candidate-body"><div class="el-candidate-label">CANDIDATE</div><b class="el-candidate-name">'+escapeElectionText(c.name)+'</b><div class="el-candidate-position">'+escapeElectionText(c.position)+'</div>';
     if(c.biography)out+='<details style="margin:6px 0"><summary style="font-weight:800;cursor:pointer">Candidate profile</summary><p style="font-size:13px;margin-top:6px;white-space:pre-wrap">'+escapeElectionText(c.biography)+'</p></details>';
     if(c.manifesto)out+='<details style="margin:6px 0"><summary style="font-weight:800;cursor:pointer">Read campaign manifesto</summary><p style="font-size:13px;margin-top:6px;white-space:pre-wrap">'+escapeElectionText(c.manifesto)+'</p></details>';
-    if(open)out+=voted?'<div class="ok" style="margin-top:9px">Your vote has already been recorded for this election.</div>':'<button class="btn btn-green" style="margin-top:9px" onclick="castElectionVote(\''+e.id+'\',\''+c.id+'\')">🗳️ Select this candidate</button>';
-    if(isElectionManager()||e.results_public)out+='<div style="font-size:11px;margin-top:8px">Votes recorded: <b>'+Number(votes[c.id]||0)+'</b>'+(isElectionManager()?' <button class="btn btn-red" onclick="deleteElectionCandidate(\''+c.id+'\')">Delete candidate</button>':'')+'</div>';
+    if(open)out+=voted?'<div class="el-voted">✓ Your vote has been recorded for this election.</div>':'<button class="el-vote-btn" onclick="castElectionVote(\''+e.id+'\',\''+c.id+'\')">🗳️ Vote for this candidate</button>';
+    if(isElectionManager()||e.results_public)out+='<div class="el-vote-count">Votes recorded: <b>'+Number(votes[c.id]||0)+'</b>'+(isElectionManager()?' <button class="btn btn-red" onclick="deleteElectionCandidate(\''+c.id+'\')">Delete candidate</button>':'')+'</div>';
     out+='</div></article>';
    });
-   if(open&&!voted)out+='<p style="font-size:11px;color:#475569;margin-top:8px">Choose carefully. After confirmation, your vote cannot be changed.</p>';
+   out+='</div>';
+   if(open&&!voted)out+='<p class="el-vote-note">You can vote for one candidate. Your vote cannot be changed after confirmation.</p>';
    if(isElectionManager())out+='<button class="btn btn-red" onclick="deleteElection(\''+e.id+'\')">Delete election</button>';
    out+='</section>';
   }
