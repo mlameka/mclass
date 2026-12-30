@@ -598,7 +598,7 @@ async function loadFigure(i,payload,id){
   if(!svg)throw new Error("empty");
   f.svg=svg;f.status="ready";
  }catch(e){if(id!==lessonCounter)return;f.status="failed"}
- renderFigureBar();maybeShowFigure();
+ renderFigureBar();maybeShowFigure();saveOpenLesson();
 }
 async function startDiagrams(payload,id){
  const queue=figures.map((_,i)=>i);
@@ -687,7 +687,7 @@ function nextStep(auto){
 }
 function previousStep(){if(currentStep>0){clearFlow();paused=false;currentStep--;renderLesson(true)}}
 function pausePlayback(message){
- paused=true;clearFlow();speakToken++;stopAllSpeech();setSpeaking(false);stopListening();resetMicLabel();updatePauseBtn();liveShown=Infinity;renderBoardLog();
+ paused=true;clearFlow();speakToken++;stopAllSpeech();setSpeaking(false);stopListening();resetMicLabel();updatePauseBtn();liveShown=Infinity;renderBoardLog();saveOpenLesson();
  $("voiceStatus").textContent=message||"Lesson paused. Press Resume lesson to continue.";
 }
 function resumePlayback(){paused=false;updatePauseBtn();$("voiceStatus").textContent="Continuing the lesson…";speakText(lessonSteps[currentStep])}
@@ -701,7 +701,7 @@ async function askTeacher(question){
   const answer=String(data.answer||"").trim();if(!answer)throw new Error("The teacher returned an empty answer. Please ask again.");
   conversation.push({role:"student",text:q},{role:"teacher",text:answer});
   const lines=Array.isArray(data.board)&&data.board.length?data.board:[answer.slice(0,140)];
-  extraBoard.push({step:currentStep,label:"YOUR QUESTION: "+q.slice(0,60),lines});
+  extraBoard.push({step:currentStep,label:"YOUR QUESTION: "+q.slice(0,60),lines});saveOpenLesson();
   lastQuestion=q;
   $("studentQuestion").value="";paused=false;updatePauseBtn();
   $("voiceStatus").textContent="Tr. Moris is answering. Watch the board.";
