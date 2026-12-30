@@ -398,7 +398,7 @@ body[data-mc-season="earth"] #mcOccasionBanner,body[data-mc-season="health"] #mc
 body[data-mc-season="workers"] #mcOccasionBanner,body[data-mc-season="heroes"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(29,29,36,.84),rgba(29,29,36,.2)),url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1800&q=85')!important}
 body[data-mc-season="teachers"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(22,26,48,.84),rgba(22,26,48,.2)),url('https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1800&q=85')!important}
 body[data-mc-season="independence"] #mcOccasionBanner,body[data-mc-season="martyrs"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(7,35,31,.84),rgba(7,35,31,.2)),url('https://images.unsplash.com/photo-1523805009345-7448845a9e53?auto=format&fit=crop&w=1800&q=85')!important}
-body[data-mc-season="easter"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(33,25,48,.84),rgba(33,25,48,.2)),url('https://images.unsplash.com/photo-1455390582262-044c dead?auto=format&fit=crop&w=1800&q=85')!important}
+body[data-mc-season="easter"] #mcOccasionBanner{background-image:linear-gradient(90deg,rgba(33,25,48,.84),rgba(33,25,48,.2)),url('https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=1800&q=85')!important}
 @media(max-width:650px){#mcOccasionBanner{min-height:230px!important;padding:20px!important;background-position:center!important}#mcOccasionBanner .mc-country-choice{max-width:100%}}
 
 /* MCLASS FESTIVE CHRISTMAS SEASON: SANTA, FLOWERS AND SNOW */
