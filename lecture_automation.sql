@@ -21,7 +21,7 @@ begin
   -- opening MCLASS at the same time).
   perform pg_advisory_xact_lock(hashtext('mclass_create_daily_lectures'));
 
-  with today's_rows as (
+  with today_rows as (
     select distinct on (
       lower(trim(t.module)),
       coalesce(trim(t.course_group), ''),
@@ -67,7 +67,7 @@ begin
       tr.start_at,
       tr.end_at,
       extract(epoch from (tr.end_at - tr.start_at))::integer / 60
-    from today's_rows tr
+    from today_rows tr
     where not exists (
       select 1
       from public.lectures l
