@@ -238,6 +238,7 @@ function wrapTab4(){
    if(n==='pam'){showCustom('pam','tpam',openPaModules);return}
    if(n==='paa'){showCustom('paa','tpaa',openPaStudents);return}
    if(n==='pat'){showCustom('pat','tpat',openPaTimetable);return}
+   if(n==='elections'){showCustom('elections','tpae',loadElections);return}
   }
   var r=t0.apply(this,arguments);
   if(n==='modules'&&role()==='student')setTimeout(renderStudentModules,100);
