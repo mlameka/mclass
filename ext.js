@@ -86,33 +86,23 @@ function drawAttendanceProgress(){
 }
 function updateTimedProgress(){
  var now=Date.now();
+ function timedBar(el,startValue,endValue,kind){
+  var a=new Date(startValue||'').getTime(),b=new Date(endValue||'').getTime();
+  if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)return;
+  var pct=now<a?0:(now>=b?100:((now-a)/(b-a)*100));
+  var status=now<a?'NOT STARTED':(now>=b?'ENDED':'IN PROGRESS');
+  var wrap=el.parentNode.querySelector('.mc-'+kind+'-progress');
+  if(!wrap){wrap=document.createElement('div');wrap.className='mc-time-progress mc-'+kind+'-progress';el.insertAdjacentElement('afterend',wrap)}
+  wrap.innerHTML=progressMarkup(pct,kind.toUpperCase()+' TIME',status+' · '+Math.floor(pct)+'%');
+ }
  qa('#electionList .el-countdown').forEach(function(el){
-  var start=new Date(el.dataset.start||'').getTime(),end=new Date(el.dataset.end||'').getTime();
-  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return;
-  var wrap=el.parentNode.querySelector('.mc-election-progress');
-  if(now>=start&&now<end){
-   if(!wrap){wrap=document.createElement('div');wrap.className='mc-time-progress mc-election-progress';el.insertAdjacentElement('afterend',wrap)}
-   var pct=Math.min(100,Math.max(0,(now-start)/(end-start)*100));
-   wrap.innerHTML=progressMarkup(pct,'VOTING PERIOD ELAPSED',Math.floor(pct)+'%');
-  }else if(wrap)wrap.remove();
+  timedBar(el,el.dataset.start,el.dataset.end,'election');
  });
  qa('#examList [data-exam-start][data-exam-end]').forEach(function(el){
-  var a=new Date(el.dataset.examStart).getTime(),b=new Date(el.dataset.examEnd).getTime();
-  if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)return;
-  var wrap=el.querySelector('.mc-exam-progress');
-  if(now>=a&&now<b){
-   if(!wrap){wrap=document.createElement('div');wrap.className='mc-time-progress mc-exam-progress';el.appendChild(wrap)}
-   var pct=(now-a)/(b-a)*100;wrap.innerHTML=progressMarkup(pct,'EXAM TIME ELAPSED',Math.floor(pct)+'%');
-  }else if(wrap)wrap.remove();
+  timedBar(el,el.dataset.examStart,el.dataset.examEnd,'exam');
  });
  qa('.mc-time-range[data-mc-start][data-mc-end]').forEach(function(el){
-  var a=new Date(el.dataset.mcStart).getTime(),b=new Date(el.dataset.mcEnd).getTime();
-  if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)return;
-  var wrap=el.querySelector('.mc-coursework-progress');
-  if(now>=a&&now<b){
-   if(!wrap){wrap=document.createElement('div');wrap.className='mc-time-progress mc-coursework-progress';el.appendChild(wrap)}
-   var pct=(now-a)/(b-a)*100;wrap.innerHTML=progressMarkup(pct,'COURSEWORK TIME ELAPSED',Math.floor(pct)+'%');
-  }else if(wrap)wrap.remove();
+  timedBar(el,el.dataset.mcStart,el.dataset.mcEnd,'coursework');
  });
 }
 /* ---------- 3. Search bars ---------- */
