@@ -2,13 +2,13 @@
 (function(){
 'use strict';
 var feeds=[
- {id:'uganda',label:'Uganda News',q:'Uganda national news'},
- {id:'world',label:'International News',q:'world news'},
- {id:'cars',label:'Cars & Mobility',q:'cars automotive trends'},
- {id:'phones',label:'Phones & Technology',q:'smartphones technology'},
- {id:'fashion',label:'Fashion & Clothing',q:'fashion clothing trends'},
- {id:'home',label:'Home & Building Materials',q:'home construction building materials interior design'},
- {id:'sports',label:'Sports & Athletics',q:'Uganda sports football athletics basketball international sports'}
+ {id:'uganda',label:'Uganda News',q:'Uganda news politics business education health society'},
+ {id:'world',label:'International News',q:'international world news politics business science technology'},
+ {id:'cars',label:'Cars & Automotive',q:'(cars OR automotive OR vehicle launches OR electric vehicles OR car reviews OR motor industry)'},
+ {id:'phones',label:'Phones & Gadgets',q:'(smartphones OR mobile phones OR Android phones OR iPhone OR phone launches OR consumer gadgets)'},
+ {id:'fashion',label:'Fashion & Clothing',q:'(fashion trends OR clothing OR footwear OR designers OR apparel collections OR style)'},
+ {id:'home',label:'Home & Building Materials',q:'(building materials OR cement OR steel OR roofing OR tiles OR interior design OR home improvement OR construction products)'},
+ {id:'sports',label:'Local & International Sports',q:'(Uganda sports OR Uganda football OR Uganda athletics OR Uganda basketball OR international football OR international athletics OR rugby OR cricket)'}
 ];
 var active='uganda',cache={};
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
