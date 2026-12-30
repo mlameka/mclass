@@ -6,6 +6,9 @@
 
 create extension if not exists pg_cron;
 
+-- Store the assigned lecturer on each generated lecture.
+alter table public.lectures add column if not exists lecturer text;
+
 create or replace function public.mclass_create_daily_lectures()
 returns integer
 language plpgsql
@@ -64,11 +67,24 @@ begin
   ),
   inserted as (
     insert into public.lectures
-      (title, module, meet_link, room, course_group, university,
+      (title, module, lecturer, meet_link, room, course_group, university,
        scheduled_date, scheduled_start, scheduled_end, duration_minutes)
     select
       'Scheduled Lecture',
       tr.module_name,
+      (
+        select nullif(trim(m.lecturer), '')
+        from public.modules m
+        where lower(trim(coalesce(nullif(m.name, ''), nullif(m.title, ''), nullif(m.code, '')))) =
+              lower(trim(tr.module_name))
+           or lower(trim(coalesce(m.name, ''))) = lower(trim(tr.module_name))
+           or lower(trim(coalesce(m.title, ''))) = lower(trim(tr.module_name))
+           or lower(trim(coalesce(m.code, ''))) = lower(trim(tr.module_name))
+        order by
+          case when coalesce(trim(m.course_group), '') = coalesce(tr.course_group, '') then 0 else 1 end,
+          m.created_at desc nulls last
+        limit 1
+      ),
       '',
       tr.room,
       tr.course_group,
@@ -94,6 +110,23 @@ begin
   return v_created;
 end;
 $$;
+
+-- Fill lecturer names on lectures already created before this column existed.
+update public.lectures l
+set lecturer = (
+  select nullif(trim(m.lecturer), '')
+  from public.modules m
+  where lower(trim(coalesce(nullif(m.name, ''), nullif(m.title, ''), nullif(m.code, '')))) =
+        lower(trim(l.module))
+     or lower(trim(coalesce(m.name, ''))) = lower(trim(l.module))
+     or lower(trim(coalesce(m.title, ''))) = lower(trim(l.module))
+     or lower(trim(coalesce(m.code, ''))) = lower(trim(l.module))
+  order by
+    case when coalesce(trim(m.course_group), '') = coalesce(trim(l.course_group), '') then 0 else 1 end,
+    m.created_at desc nulls last
+  limit 1
+)
+where l.lecturer is null or trim(l.lecturer) = '';
 
 -- Replace the named job safely if this script is run again.
 do $$
