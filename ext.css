@@ -249,3 +249,33 @@ body[data-role="admin"] #mlist .del,body[data-role="lecturer"] #mlist .del,body[
 #t-elections #electionList .el-candidate{background:rgba(255,255,255,.48);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 #t-elections #electionList .el-period>div{background:rgba(241,245,249,.48)}
 #t-elections #electionList .el-candidate-name,#t-elections #electionList .el-candidate-heading h4,#t-elections #electionList .el-election-head h3{color:#102a4c}
+
+
+/* Elections: let the app's rotating background photographs show through all light panels */
+#t-elections #electionAdmin,
+#t-elections #electionList .el-election,
+#t-elections #electionList .el-candidate,
+#t-elections #electionList .el-period>div,
+#t-elections #electionList .el-empty,
+#t-elections #electionList .el-announcement,
+#t-elections #electionList .el-message{
+ background:rgba(255,255,255,.13)!important;
+ -webkit-backdrop-filter:blur(1px)!important;
+ backdrop-filter:blur(1px)!important;
+}
+#t-elections #electionAdmin{border:1px solid rgba(255,255,255,.28)!important;color:#fff!important}
+#t-elections #electionAdmin h4,
+#t-elections #electionAdmin label,
+#t-elections #electionAdmin p,
+#t-elections #electionAdmin b{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+#t-elections #electionList .el-election,
+#t-elections #electionList .el-candidate{border-color:rgba(255,255,255,.3)!important;color:#fff!important;box-shadow:none!important}
+#t-elections #electionList .el-election-head h3,
+#t-elections #electionList .el-candidate-name,
+#t-elections #electionList .el-candidate-heading h4,
+#t-elections #electionList .el-period b,
+#t-elections #electionList .el-period span,
+#t-elections #electionList .el-description,
+#t-elections #electionList .el-vote-count,
+#t-elections #electionList .el-vote-note{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#t-elections #electionList .el-period>div{border-color:rgba(255,255,255,.22)!important}
