@@ -355,3 +355,20 @@ body[data-role="admin"] #mlist .del,body[data-role="lecturer"] #mlist .del,body[
 #t-news .news-internal p{font-size:12px;line-height:1.6;margin-bottom:10px}
 #t-news .news-disclaimer{font-size:10px;line-height:1.5;color:#e2e8f0;margin-top:12px}
 @media(max-width:650px){#t-news .news-hero{padding:19px 15px}#t-news .news-cat{font-size:10px;padding:8px 10px}#t-news .news-story{padding:12px}}
+
+
+/* MCLASS NEWS: photo-led editorial cards */
+#t-news .news-feed{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:13px;align-items:stretch}
+#t-news .news-story{display:grid;grid-template-columns:minmax(125px,38%) minmax(0,1fr);gap:14px;align-items:stretch;padding:0;margin:0;overflow:hidden;border:1px solid rgba(255,255,255,.23);border-left:4px solid #38bdf8;border-radius:14px;background:rgba(5,12,25,.48);box-shadow:0 8px 24px rgba(0,0,0,.16);transition:transform .2s ease,border-color .2s ease}
+#t-news .news-story:hover{transform:translateY(-3px);border-color:rgba(125,211,252,.65)}
+#t-news .news-thumb{width:100%;height:100%;min-height:185px;max-height:250px;object-fit:cover;display:block;background:rgba(255,255,255,.08)}
+#t-news .news-copy{padding:13px 13px 14px 0;min-width:0}
+#t-news .news-story h3{font-size:15px;line-height:1.4;margin:7px 0;font-weight:900}
+#t-news .news-story p{font-size:12px;line-height:1.5}
+#t-news .news-hero{position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(5,15,35,.88),rgba(5,35,55,.5)),url('https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=1600&q=85') center/cover}
+#t-news .news-hero:after{content:'LATEST • CAMPUS • WORLD • SPORT';display:block;margin-top:14px;font-size:10px;letter-spacing:2px;font-weight:900;color:#bae6fd}
+#t-news .news-cat{transition:background .18s ease,transform .18s ease}
+#t-news .news-cat:hover{transform:translateY(-2px);background:rgba(255,255,255,.2)!important}
+@media(max-width:650px){#t-news .news-feed{grid-template-columns:1fr}#t-news .news-story{grid-template-columns:112px minmax(0,1fr);gap:10px}#t-news .news-thumb{min-height:155px;max-height:190px}#t-news .news-copy{padding:10px 10px 11px 0}#t-news .news-story h3{font-size:13px}#t-news .news-story p{font-size:11px}}
+@media(max-width:390px){#t-news .news-story{grid-template-columns:96px minmax(0,1fr)}#t-news .news-thumb{min-height:145px}}
+@media(prefers-reduced-motion:reduce){#t-news .news-story,#t-news .news-cat{transition:none}}
