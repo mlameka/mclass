@@ -71,9 +71,10 @@
 
 
 <div id="t-elections" class="card" style="display:none">
-<div class="el-hero"><div class="el-kicker">MCLASS · DEMOCRATIC STUDENT COMMUNITY</div><h2>🗳️ ELECTIONS</h2><div class="el-slogan">YOUR VOTE, YOUR VOICE.</div><p>Choose the leaders who will represent you. Review each candidate, explore their campaign and cast your vote securely.</p><div class="el-eligibility"><span>✓ Students</span><span>✓ Lecturers</span><span>✓ Programme Admins</span><span>✓ All registered users</span></div></div>
+<div id="electionWelcome"><div class="el-hero"><div class="el-group-photo" id="electionGroupPhoto"><div class="el-group-photo-empty"><span>👥</span><b>MCLASS COMMUNITY</b><small>Our community. Our voice. Our choice.</small></div></div><div class="el-hero-copy"><div class="el-kicker">MCLASS · DEMOCRATIC COMMUNITY</div><h2>STUDENT LEADERSHIP ELECTIONS</h2><div class="el-slogan">YOUR VOTE, YOUR VOICE.</div><p>Take part in shaping the future of MCLASS. Meet the candidates, read their manifestos and choose the leaders you believe will represent our community.</p><div class="el-eligibility"><span>✓ Students</span><span>✓ Lecturers</span><span>✓ Programme Admins</span><span>✓ All registered users</span></div><button class="el-start-btn" onclick="showElectionVoting()">GET STARTED <span>→</span></button></div></div></div>
 <div id="electionAdmin" style="display:none;background:#f0fdf4;border:2px solid #16a34a;padding:13px;border-radius:12px;margin-bottom:14px">
 <h4>ADMIN / PROGRAMME ADMIN · Manage elections</h4>
+<div class="el-photo-admin"><b>WELCOME PAGE GROUP PHOTO</b><p>Upload or remove the group photograph shown on the Elections welcome page.</p><input id="electionGroupPhotoFile" type="file" accept="image/*"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn btn-blue" onclick="uploadElectionGroupPhoto()">Upload group photo</button><button class="btn btn-red" onclick="deleteElectionGroupPhoto()">Delete group photo</button></div><p id="electionGroupPhotoStatus"></p></div>
 <input id="eTitle" placeholder="Election title" style="width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px">
 <textarea id="eDescription" placeholder="Election description / details" style="width:100%;min-height:65px;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
 <textarea id="eAnnouncement" placeholder="Opening announcement" style="width:100%;min-height:55px;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
@@ -95,7 +96,7 @@
 <textarea id="eMessageText" placeholder="Write an election announcement or campaign update" style="width:100%;min-height:70px;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
 <button class="btn btn-blue" onclick="publishElectionMessage()" style="width:100%;padding:11px">Publish Message</button><p id="eMessageStatus" style="font-size:12px;margin-top:6px"></p>
 </div>
-<div id="electionList"><p>Loading elections...</p></div>
+<div id="electionList" style="display:none"><p>Loading elections...</p></div>
 </div>
 <div id="t-settings" class="card" style="display:none"><h3 id="settingsTitle">13. Settings - ADMIN BANK</h3><div id="adminSettingsOnly"><div style="background:#fef3c7;padding:12px;border-radius:12px;border:2px solid #f59e0b;margin-bottom:12px"><h4>📧 Emails</h4><input id="adminEmailSet" placeholder="Admin Email" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="bursarEmailSet" placeholder="Bursar Email" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"></div><div style="background:#f0fdf4;padding:12px;border-radius:12px;border:2px solid #16a34a;margin-bottom:12px"><h4>🏦 BANK</h4><input id="bankNameSet" placeholder="Bank Name" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="bankAccountSet" placeholder="Account Number" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="bankBranchSet" placeholder="Branch" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="bankAccountNameSet" placeholder="Account Name" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"></div><div style="background:#f0f9ff;padding:12px;border-radius:12px;border:2px solid #3b82f6;margin-bottom:12px"><h4>📱 Mobile Money</h4><input id="mtnNumberSet" placeholder="MTN Number" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"><input id="airtelNumberSet" placeholder="Airtel Number" style="width:100%;padding:11px;margin-bottom:6px;border-radius:8px;border:1px solid #cbd5e1"></div><button class="btn btn-green" onclick="saveAdminSettings()" style="width:100%;padding:14px">💾 SAVE TO SUPABASE</button><p id="adminSetStatus"></p><hr style="margin:18px 0"></div><h4>Change Password</h4><input id="oldP" type="password" placeholder="Current" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="newP" type="password" placeholder="New" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><input id="confP" type="password" placeholder="Confirm" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1"><button class="btn btn-blue" onclick="changePass()" style="width:100%">Change</button></div>
 
@@ -484,7 +485,60 @@ let electionCache=[];
 function isElectionManager(){return !!cur&&['admin','padmin','programme_admin','programme admin','program_admin','program admin'].includes(String(cur.role||'').trim().toLowerCase())}
 function electionDateValue(v){if(!v)return '';let d=new Date(v);return d.toLocaleString()}
 function electionIsOpen(e){let n=Date.now();return n>=new Date(e.starts_at).getTime()&&n<=new Date(e.ends_at).getTime()}
+async function loadElectionGroupPhoto(){
+ const host=document.getElementById('electionGroupPhoto');if(!host)return;
+ try{
+  const r=await sup.storage.from('mclass-files').list('elections',{limit:100});
+  if(r.error)throw r.error;
+  const file=(r.data||[]).find(x=>x.name&&x.name.indexOf('group-photo.')===0);
+  if(file){
+   const url=sup.storage.from('mclass-files').getPublicUrl('elections/'+file.name).data.publicUrl;
+   host.innerHTML='<img src="'+escapeElectionAttr(url)+'?v='+Date.now()+'" alt="MCLASS community group photograph">';
+  }else{
+   host.innerHTML='<div class="el-group-photo-empty"><span>👥</span><b>MCLASS COMMUNITY</b><small>Our community. Our voice. Our choice.</small></div>';
+  }
+ }catch(err){console.warn('Could not load election group photo',err)}
+}
+async function uploadElectionGroupPhoto(){
+ if(!cur||!isElectionManager())return alert('Admin or Programme Admin only');
+ const input=document.getElementById('electionGroupPhotoFile'),file=input&&input.files[0],status=document.getElementById('electionGroupPhotoStatus');
+ if(!file)return alert('Choose the group photo first');
+ if(!file.type.startsWith('image/'))return alert('Choose an image file');
+ if(file.size>8*1024*1024)return alert('Group photo must be 8 MB or smaller');
+ status.innerText='Uploading group photo...';
+ const listing=await sup.storage.from('mclass-files').list('elections',{limit:100});
+ if(listing.error){status.innerText='Could not check existing photo: '+listing.error.message;return}
+ const old=(listing.data||[]).filter(x=>x.name&&x.name.indexOf('group-photo.')===0).map(x=>'elections/'+x.name);
+ if(old.length){const rm=await sup.storage.from('mclass-files').remove(old);if(rm.error){status.innerText='Could not replace old photo: '+rm.error.message;return}}
+ const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+ const path='elections/group-photo.'+ext;
+ const up=await sup.storage.from('mclass-files').upload(path,file,{upsert:true,contentType:file.type});
+ if(up.error){status.innerText='Upload failed: '+up.error.message;return}
+ status.innerText='Group photo uploaded.';
+ input.value='';
+ await loadElectionGroupPhoto();
+}
+async function deleteElectionGroupPhoto(){
+ if(!cur||!isElectionManager())return alert('Admin or Programme Admin only');
+ if(!confirm('Delete the Elections welcome-page group photo?'))return;
+ const status=document.getElementById('electionGroupPhotoStatus');
+ status.innerText='Deleting group photo...';
+ const listing=await sup.storage.from('mclass-files').list('elections',{limit:100});
+ if(listing.error){status.innerText='Could not find photo: '+listing.error.message;return}
+ const paths=(listing.data||[]).filter(x=>x.name&&x.name.indexOf('group-photo.')===0).map(x=>'elections/'+x.name);
+ if(!paths.length){status.innerText='There is no group photo to delete.';return}
+ const rm=await sup.storage.from('mclass-files').remove(paths);
+ if(rm.error){status.innerText='Delete failed: '+rm.error.message;return}
+ status.innerText='Group photo deleted.';
+ await loadElectionGroupPhoto();
+}
+function showElectionVoting(){
+ const welcome=document.getElementById('electionWelcome'),list=document.getElementById('electionList');
+ if(welcome)welcome.style.display='none';
+ if(list){list.style.display='block';loadElections()}
+}
 async function loadElections(){
+ loadElectionGroupPhoto();
  const host=document.getElementById('electionList');if(!host)return;
  host.innerHTML='<p>Loading elections...</p>';
  try{
