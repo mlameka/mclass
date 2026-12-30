@@ -6,7 +6,7 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 FEEDS = {
     "uganda": ["Uganda news politics business education health society", "Uganda latest news today"],
@@ -81,11 +81,20 @@ for key, queries in FEEDS.items():
         except Exception as exc:
             errors.append(str(exc))
         time.sleep(1)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=14)
+    def is_recent(item):
+        try:
+            published = datetime.strptime(item.get("pubDate", ""), "%a, %d %b %Y %H:%M:%S %Z").replace(tzinfo=timezone.utc)
+            return published >= cutoff
+        except (ValueError, TypeError):
+            return False
+
+    items = [item for item in items if is_recent(item)]
     if not items:
-        items = previous.get(key, [])
-        print(f"{key}: keeping {len(items)} previously published stories; " + " | ".join(errors))
+        items = [item for item in previous.get(key, []) if is_recent(item)]
+        print(f"{key}: {len(items)} recent previously published stories retained; " + " | ".join(errors))
     else:
-        print(f"{key}: fetched {len(items)} stories")
+        print(f"{key}: fetched {len(items)} recent stories")
     data["feeds"][key] = items[:30]
 
 with open(path, "w", encoding="utf-8") as output:
