@@ -74,6 +74,7 @@
 <div id="electionWelcome"><div class="el-hero"><div class="el-group-photo"><img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="University students gathered together on campus"></div><div class="el-hero-copy"><div class="el-kicker">MCLASS · DEMOCRATIC COMMUNITY</div><h2>STUDENT LEADERSHIP ELECTIONS</h2><div class="el-slogan">YOUR VOTE, YOUR VOICE.</div><p>Take part in shaping the future of MCLASS. Meet the candidates and choose the leaders you believe will represent our community.</p><div class="el-eligibility"><span>✓ Students</span><span>✓ Lecturers</span><span>✓ Programme Admins</span><span>✓ All registered users</span></div><button class="el-start-btn" onclick="showElectionVoting()">GET STARTED <span>→</span></button></div></div></div>
 <div id="electionAdmin" style="display:none;background:#f0fdf4;border:2px solid #16a34a;padding:13px;border-radius:12px;margin-bottom:14px">
 <h4>ADMIN / PROGRAMME ADMIN · Manage elections</h4>
+<div style="background:#fff;padding:10px;border:1px solid #bbf7d0;border-radius:9px;margin:10px 0"><b> ELECTION GROUP PHOTO</b><p style="font-size:12px;margin:5px 0">Upload the group photo shown on the Elections welcome page.</p><input id="eGroupPhotoFile" type="file" accept="image/*" style="width:100%;padding:7px;margin:4px 0"><button class="btn btn-blue" onclick="uploadElectionGroupPhoto()" style="width:100%;padding:10px">Upload Group Photo</button><p id="eGroupPhotoStatus" style="font-size:12px;margin:5px 0"></p></div>
 
 <input id="eTitle" placeholder="Election title" style="width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px">
 <textarea id="eDescription" placeholder="Election description / details" style="width:100%;min-height:65px;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"></textarea>
@@ -482,6 +483,28 @@ async function autoCleanMorish(){
 let electionCache=[];
 function isElectionManager(){return !!cur&&['admin','padmin','programme_admin','programme admin','program_admin','program admin'].includes(String(cur.role||'').trim().toLowerCase())}
 function electionDateValue(v){if(!v)return '';let d=new Date(v);return d.toLocaleString()}
+function loadElectionGroupPhoto(){
+ const img=document.querySelector('#electionWelcome .el-group-photo img');
+ if(!img||!sup)return;
+ const url=sup.storage.from('mclass-files').getPublicUrl('elections/group-photo').data.publicUrl;
+ img.src=url+'?v='+Date.now();
+}
+async function uploadElectionGroupPhoto(){
+ if(!isElectionManager())return alert('Admin or Programme Admin only');
+ const input=document.getElementById('eGroupPhotoFile'),status=document.getElementById('eGroupPhotoStatus'),file=input&&input.files[0];
+ if(!file)return alert('Choose a group photo first');
+ if(!file.type.startsWith('image/'))return alert('Choose an image file');
+ if(file.size>5*1024*1024)return alert('Group photo must be 5 MB or smaller');
+ status.innerText='Uploading group photo...';
+ const up=await sup.storage.from('mclass-files').upload('elections/group-photo',file,{upsert:true,contentType:file.type});
+ if(up.error){status.innerText='Upload failed: '+up.error.message;return}
+ const img=document.querySelector('#electionWelcome .el-group-photo img');
+ const url=sup.storage.from('mclass-files').getPublicUrl('elections/group-photo').data.publicUrl;
+ if(img)img.src=url+'?v='+Date.now();
+ status.innerText='Group photo updated successfully.';
+ input.value='';
+}
+
 function electionIsOpen(e){let n=Date.now();return n>=new Date(e.starts_at).getTime()&&n<=new Date(e.ends_at).getTime()}
 function showElectionVoting(){
  const welcome=document.getElementById('electionWelcome'),list=document.getElementById('electionList');
@@ -489,6 +512,7 @@ function showElectionVoting(){
  if(list){list.style.display='block';loadElections()}
 }
 async function loadElections(){
+ loadElectionGroupPhoto();
  const host=document.getElementById('electionList');if(!host)return;
  host.innerHTML='<p>Loading elections...</p>';
  try{
