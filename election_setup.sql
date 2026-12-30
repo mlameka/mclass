@@ -146,3 +146,24 @@ $$;
 
 revoke all on function public.cast_election_vote(uuid, uuid) from public;
 grant execute on function public.cast_election_vote(uuid, uuid) to authenticated;
+
+-- Let each signed-in registered MCLASS account check its own ballot status.
+-- This reveals only a yes/no answer, never the selected candidate.
+create or replace function public.mc_election_has_voted(p_election_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.election_votes v
+    join public.users u on u.reg_no = v.voter_reg_no
+    where v.election_id = p_election_id
+      and u.auth_id = auth.uid()
+  );
+$$;
+
+revoke all on function public.mc_election_has_voted(uuid) from public;
+grant execute on function public.mc_election_has_voted(uuid) to authenticated;
