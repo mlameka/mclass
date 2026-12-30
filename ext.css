@@ -319,3 +319,15 @@ body[data-role="admin"] #mlist .del,body[data-role="lecturer"] #mlist .del,body[
 .content .card,.content>.card,.card{background:rgba(8,13,28,.055)!important;background-color:rgba(8,13,28,.055)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .module-item{background:rgba(255,255,255,.035)!important}
 .content input:not([type=file]),.content select,.content textarea{background:rgba(5,12,25,.28)!important}
+
+/* DAILY INSPIRATION CENTRE */
+#mcDailyInspiration{margin-top:18px;padding:14px 0;overflow:hidden}
+.mc-inspire-heading{font-size:19px;font-weight:900;margin:0 0 10px;color:#fff;text-shadow:0 2px 4px #000}
+.mc-inspire-row{display:flex;align-items:center;gap:14px;min-height:58px;margin:9px 0;padding:11px 14px;border:1px solid rgba(255,255,255,.24);border-left:5px solid #fbbf24;border-radius:12px;background:rgba(5,12,25,.34);color:#fff;overflow:hidden}
+.mc-inspire-row b{flex:0 0 155px;font-size:12px;font-weight:900;color:#fde68a}
+.mc-inspire-row span{display:block;min-width:0;font-size:14px;line-height:1.5;font-weight:750;animation:mcInspireDrift 24s linear infinite}
+.mc-inspire-row:hover span{animation-play-state:paused}
+.mc-inspire-note{font-size:11px;font-weight:700;color:#fff;opacity:.9;margin-top:8px}
+@keyframes mcInspireDrift{0%{transform:translateX(4%)}100%{transform:translateX(-4%)}}
+@media(max-width:620px){.mc-inspire-row{align-items:flex-start;flex-direction:column;gap:5px}.mc-inspire-row b{flex:auto}.mc-inspire-row span{font-size:13px;animation-duration:32s}}
+@media(prefers-reduced-motion:reduce){.mc-inspire-row span{animation:none}}
