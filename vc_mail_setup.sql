@@ -7,15 +7,19 @@ create table if not exists public.mail_messages (
   sender_role text not null,
   subject text not null,
   body text not null,
+  document_type text not null default 'email' check (document_type in ('email','memorandum')),
   created_at timestamptz not null default now()
 );
 create table if not exists public.mail_recipients (
   id uuid primary key default gen_random_uuid(),
   message_id uuid not null references public.mail_messages(id) on delete cascade,
   recipient_user_id uuid not null references public.users(id) on delete cascade,
+  recipient_type text not null default 'to' check (recipient_type in ('to','cc','bcc')),
   read_at timestamptz,
   unique(message_id,recipient_user_id)
 );
+alter table public.mail_messages add column if not exists document_type text not null default 'email';
+alter table public.mail_recipients add column if not exists recipient_type text not null default 'to';
 create index if not exists mail_recipients_user_idx on public.mail_recipients(recipient_user_id, message_id);
 create index if not exists mail_messages_sender_idx on public.mail_messages(sender_user_id, created_at desc);
 alter table public.mail_messages enable row level security;
