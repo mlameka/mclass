@@ -1206,20 +1206,19 @@ body .content > #t-tutorials.card,
 #t-tutorials #tutAdmin{background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;}
 
 
-/* Three modules per row on laptop and desktop for programme admin and lecturers */
+/* Three modules per row on laptop and desktop.
+   Do not depend on body[data-role]: this app does not set that attribute. */
 @media(min-width:761px){
-  body[data-role="admin"] #t-modules #mlist,
-  body[data-role="lecturer"] #t-modules #mlist{
+  #t-modules #mlist:has(> .module-item){
     display:grid!important;
     grid-template-columns:repeat(3,minmax(0,1fr))!important;
     gap:16px!important;
     align-items:stretch!important;
   }
-  body[data-role="admin"] #t-modules #mlist > .module-item,
-  body[data-role="lecturer"] #t-modules #mlist > .module-item{
+  #t-modules #mlist:has(> .module-item) > .module-item{
     min-width:0!important;
+    width:100%!important;
     margin:0!important;
-    height:100%;
-    box-sizing:border-box;
+    box-sizing:border-box!important;
   }
 }
