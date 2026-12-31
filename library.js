@@ -37,8 +37,8 @@ const books=[
 {level:'University',subject:'Law',title:'Law and Legal Studies Resources',source:'Open Textbook Library',description:'Browse free legal studies and law-related open textbooks; check jurisdiction before applying legal guidance.',url:'https://open.umn.edu/opentextbooks/subjects/law'},
 {level:'University',subject:'Agriculture',title:'Agriculture Open Textbooks and FAO Library',source:'FAO',description:'Free technical and educational publications on agriculture, food security and natural resources.',url:'https://www.fao.org/publications/en/'},
 {level:'University',subject:'Literature',title:'World Literature Collection',source:'Project Gutenberg',description:'Thousands of free public-domain literary works, including novels, plays and poetry.',url:'https://www.gutenberg.org/'},
-{level:'Secondary',subject:'Biology',title:'Biology: A Functional Approach (4th Edition)',source:'M.B.V. Roberts · Oxford University Press · Uganda library catalogue',description:'A widely used A-Level Biology reference. This catalogue link helps students locate a library copy; it is not a free PDF download.',url:'https://opac.gu.ac.ug/bib/13691',button:'📚 Find in a library'},
-{level:'Secondary',subject:'Biology',title:'Biological Science 1 & 2',source:'D.J. Taylor, N.P.O. Green & G.W. Stout · Cambridge University Press',description:'A-Level biology text covering core and option material. View the Kampala Library and Information Centre catalogue record to check for a library copy.',url:'https://ksmartmarket.kcca.go.ug/cgi-bin/koha/opac-detail.pl?biblionumber=3079',button:'📚 Find in a library'}
+{level:'Secondary',subject:'Biology',title:'Biology: A Functional Approach (4th Edition)',source:'M.B.V. Roberts · Oxford University Press · 1986',description:'Copyrighted A-Level Biology textbook. These links locate physical library copies; they do not provide a free PDF.',url:'https://opac.gu.ac.ug/bib/13691',button:'📚 Find a library copy',links:[{label:'Gulu University Library',url:'https://opac.gu.ac.ug/bib/13691'},{label:'Bishop Stuart University Library',url:'https://opac.library.bsu.ac.ug/bib/7233'},{label:'Open Library preview',url:'https://openlibrary.org/books/OL7381646M/Biology'}]},
+{level:'Secondary',subject:'Biology',title:'Biological Science 1 & 2 (3rd Edition)',source:'D.J. Taylor, N.P.O. Green & G.W. Stout · Cambridge University Press · 1997',description:'This is a copyrighted A-Level Biology textbook, so MCLASS cannot offer an unauthorised free PDF. Use one of these Ugandan library catalogues to locate a physical copy; availability can change.',url:'https://opac.gu.ac.ug/bib/13692',button:'📚 Find a library copy',links:[{label:'Gulu University Library · Available',url:'https://opac.gu.ac.ug/bib/13692'},{label:'Mbarara University of Science & Technology · Available',url:'https://elib.must.ac.ug/bib/3859'},{label:'Kampala Library & Information Centre · Available',url:'https://ksmartmarket.kcca.go.ug/cgi-bin/koha/opac-detail.pl?biblionumber=3079'},{label:'Kabale University Library',url:'https://opac.library.kab.ac.ug/cgi-bin/koha/opac-ISBDdetail.pl?biblionumber=578'},{label:'Bishop Stuart University Library',url:'https://opac.library.bsu.ac.ug/bib/7091'}]}
 ];
 let mounted=false,remoteTimer=null,remoteRequest=0,remoteBooks=[];
 window.loadMclassLibrary=function(){
@@ -66,7 +66,7 @@ const root=document.getElementById('mclassLibrary');if(!root)return;
 const level=root.querySelector('#libLevel').value,subject=root.querySelector('#libSubject').value,q=root.querySelector('#libSearch').value.trim().toLowerCase();
 const filtered=books.filter(b=>(!level||b.level===level)&&(!subject||b.subject===subject)&&(!q||[b.title,b.subject,b.source,b.description,b.level].join(' ').toLowerCase().includes(q)));
 const grid=root.querySelector('#libGrid');grid.innerHTML='';
-filtered.forEach(b=>addCard(grid,{level:b.level,title:b.title,subject:b.subject,source:b.source,description:b.description,url:b.url,button:'📖 Read / Get book free'}));
+filtered.forEach(b=>addCard(grid,{level:b.level,title:b.title,subject:b.subject,source:b.source,description:b.description,url:b.url,button:b.button||'📖 Open resource',links:b.links||[]}));
 remoteBooks.forEach(b=>addCard(grid,b));
 root.querySelector('#libCount').textContent=(filtered.length+remoteBooks.length)+' matching free resource'+(filtered.length+remoteBooks.length===1?'':'s')+(q?' · including internet results':'');
 if(!filtered.length&&!remoteBooks.length)grid.innerHTML='<div class="lib-empty" style="grid-column:1/-1">No matching book found yet. Try another subject or search term.</div>';
@@ -77,8 +77,9 @@ const tag=document.createElement('span');tag.className='lib-level';tag.textConte
 const h=document.createElement('h3');h.textContent=b.title;
 const src=document.createElement('div');src.className='lib-source';src.textContent=[b.subject,b.source].filter(Boolean).join(' · ');
 const p=document.createElement('p');p.textContent=b.description||'Open Library catalogue record. Check the book page for its free online reading options.';
-const a=document.createElement('a');a.className='lib-open';a.href=b.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=b.button||'📖 Open free book';
-card.append(tag,h,src,p,a);grid.appendChild(card);
+const links=b.links&&b.links.length?b.links:[{label:b.button||'📖 Open resource',url:b.url}];
+links.forEach((item,index)=>{const a=document.createElement('a');a.className='lib-open';a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.label||b.button||'Open resource';if(index>0){a.style.background='#334155';a.style.marginTop='-3px';}card.appendChild(a);});
+card.append(tag,h,src,p,...Array.from(card.children));grid.appendChild(card);
 }
 async function searchInternet(){
 const root=document.getElementById('mclassLibrary');if(!root)return;
