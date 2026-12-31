@@ -64,6 +64,7 @@ async function loadAll(force){
 }
 function renderAll(sections){
  var el=host();if(!el)return;
+ if(!document.getElementById('newsAllTrendStyles')){var style=document.createElement('style');style.id='newsAllTrendStyles';style.textContent='.news-all-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.news-trend-card{min-width:0;background:#fff;border:1px solid #dbe3ee;border-radius:14px;padding:14px;box-shadow:0 3px 12px rgba(15,23,42,.05)}.news-trend-card>h3{font-size:16px;margin:0 0 10px;color:#163b67}.news-all-story{padding:10px 0;border-top:1px solid #edf1f5}.news-all-story:first-of-type{border-top:0;padding-top:2px}.news-all-story h4{font-size:14px;line-height:1.4;margin:5px 0;color:#172033}.news-all-story p{font-size:12px;line-height:1.5;color:#526174;margin:5px 0 8px}.news-all-story a{font-size:12px;font-weight:700;color:#1769aa;text-decoration:none}.news-all-story a:hover{text-decoration:underline}@media(max-width:720px){.news-all-grid{grid-template-columns:1fr}}';document.head.appendChild(style)}
  el.innerHTML='<div class="news-all-grid">'+sections.map(function(section){
   var stories=section.items.map(function(a){
    var date=a.pubDate?new Date(a.pubDate):null;
