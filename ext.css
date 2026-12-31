@@ -1286,3 +1286,6 @@ body .content > #t-tutorials.card,
 }
 #t-modules #mlist>.module-item b{color:#172033!important}
 #t-modules #mlist>.module-item button{align-self:flex-start}
+
+/* Improve readability of the main app navigation */
+.sidebar button{font-size:16px!important;line-height:1.35!important;padding:14px 14px!important}
