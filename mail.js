@@ -14,21 +14,21 @@ window.loadMclassMail=async function(){
  if(se){host.innerHTML='<div class="warn">Could not load sent messages: '+esc(se.message)+'</div>';return}
  var {data:directory,error:de}=await sup.from('users').select('id,reg_no,reg_no_lower,name,role,course_group').limit(2000);
  if(de){host.innerHTML='<div class="warn">Could not load the MCLASS recipient directory: '+esc(de.message)+'</div>';return}
- var all=directory||[],isStudent=myRole==='student',staffRoles=['admin','vc','lecturer','padmin','programme_admin','programme admin','program_admin','program admin','bursar'];
+ var {data:winnerRows,error:we}=await sup.from('election_winners').select('winner_candidate_id').eq('result_status','winner');
+ if(we){host.innerHTML='<div class="warn">Could not verify elected student leaders: '+esc(we.message)+'</div>';return}
+ var winnerCandidateIds=(winnerRows||[]).map(w=>w.winner_candidate_id).filter(Boolean),leaderIds=new Set();
+ if(winnerCandidateIds.length){var {data:leaderCandidates,error:le}=await sup.from('election_candidates').select('id,candidate_user_id').in('id',winnerCandidateIds);if(le){host.innerHTML='<div class="warn">Could not load elected leader accounts: '+esc(le.message)+'</div>';return}(leaderCandidates||[]).forEach(c=>{if(c.candidate_user_id)leaderIds.add(String(c.candidate_user_id))})}
+ var all=directory||[],isStudent=myRole==='student',isLeader=leaderIds.has(String(me.id)),staffRoles=['admin','vc','lecturer','padmin','programme_admin','programme admin','program_admin','program admin','bursar'];
  var permitted=all.filter(u=>{
-   var r=roleOf(u),ug=groupsOf(u);
-   if(isStudent){
-     if(r==='student')return false;
-     if(r==='admin'||r==='vc')return true;
-     return staffRoles.includes(r)&&ug.some(g=>myGroups.includes(g));
-   }
-   return r!=='student';
+   var r=roleOf(u),ug=groupsOf(u),elected=leaderIds.has(String(u.id));
+   if(isStudent){if(r==='student')return elected;if(r==='admin'||r==='vc')return true;return staffRoles.includes(r)&&ug.some(g=>myGroups.includes(g))}
+   return r!=='student'||elected;
  });
  var groupCodes=[...new Set(all.flatMap(groupsOf))].sort((a,b)=>a.localeCompare(b));
- var options=permitted.map(u=>({id:String(u.reg_no||'').trim(),name:String(u.name||''),role:roleOf(u)})).filter(x=>x.id);
- var directoryHtml=options.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(x.role.toUpperCase())+'</option>').join('');
- var groupHtml=!isStudent?groupCodes.map(g=>'<option value="'+esc(g)+'">Student group · '+esc(g)+'</option>').join(''):'';
- host.innerHTML='<div class="card"><h4>Compose communication</h4><p style="font-size:12px;color:#475569;margin:5px 0 10px">Choose recipient IDs from the MCLASS Directory. Students can contact VC, Main Admin and staff assigned to their group. Student-to-student messaging is disabled.</p><datalist id="mailDirectory">'+directoryHtml+groupHtml+'</datalist><label>Document type</label><select id="mailType" style="width:100%;padding:10px;margin:5px 0"><option value="email">Email</option><option value="memorandum">Memorandum</option></select><label>To</label><input id="mailTo" list="mailDirectory" placeholder="Enter recipient ID; separate multiple IDs with commas" style="width:100%;padding:10px;margin:5px 0"><label>CC</label><input id="mailCc" list="mailDirectory" placeholder="Optional copied recipient IDs" style="width:100%;padding:10px;margin:5px 0"><label>BCC</label><input id="mailBcc" list="mailDirectory" placeholder="Optional blind-copied recipient IDs" style="width:100%;padding:10px;margin:5px 0"><div style="font-size:11px;color:#64748b;margin:2px 0 8px">'+(isStudent?'Your directory contains central administration and staff responsible for your group.':'Staff can address other staff or send to a student group ID, which expands to its registered students.')+'</div><label>Subject</label><input id="mailSubject" placeholder="Enter subject" style="width:100%;padding:10px;margin:5px 0"><div id="memoMeta" style="display:none;font-size:13px;margin:8px 0">MEMORANDUM<br>From: '+esc(me.name||me.reg_no)+'<br>Date: '+esc(new Date().toLocaleDateString())+'</div><label>Message</label><textarea id="mailBody" placeholder="Write your email…" style="width:100%;min-height:170px;padding:10px;margin:5px 0"></textarea><button class="btn btn-blue" id="mailSend">Send</button><p id="mailStatus"></p></div>'+
+ var options=permitted.map(u=>({id:String(u.reg_no||'').trim(),name:String(u.name||''),role:roleOf(u),elected:leaderIds.has(String(u.id))})).filter(x=>x.id);
+ var directoryHtml=options.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(x.role.toUpperCase())+(x.elected?' · ELECTED LEADER':'')+'</option>').join('');
+ var groupHtml=(isStudent&&!isLeader)?'':groupCodes.map(g=>'<option value="'+esc(g)+'">Student group · '+esc(g)+'</option>').join('');
+ host.innerHTML='<div class="card"><h4>Compose communication</h4><p style="font-size:12px;color:#475569;margin:5px 0 10px">Choose recipient IDs from the MCLASS Directory. Elected student leaders are listed for everyone. Only elected leaders and staff can send to student groups; ordinary students can contact leaders, VC, Main Admin and staff assigned to their group.</p><datalist id="mailDirectory">'+directoryHtml+groupHtml+'</datalist><label>Document type</label><select id="mailType" style="width:100%;padding:10px;margin:5px 0"><option value="email">Email</option><option value="memorandum">Memorandum</option></select><label>To</label><input id="mailTo" list="mailDirectory" placeholder="Enter recipient ID; separate multiple IDs with commas" style="width:100%;padding:10px;margin:5px 0"><label>CC</label><input id="mailCc" list="mailDirectory" placeholder="Optional copied recipient IDs" style="width:100%;padding:10px;margin:5px 0"><label>BCC</label><input id="mailBcc" list="mailDirectory" placeholder="Optional blind-copied recipient IDs" style="width:100%;padding:10px;margin:5px 0"><div style="font-size:11px;color:#64748b;margin:2px 0 8px">'+(isStudent?(isLeader?'As an elected student leader, you can send to any student group.':'Your directory includes elected student leaders, central administration and staff responsible for your group.'):'Elected leaders and staff can address student group IDs; each group message is delivered to its registered students.')+'</div><label>Subject</label><input id="mailSubject" placeholder="Enter subject" style="width:100%;padding:10px;margin:5px 0"><div id="memoMeta" style="display:none;font-size:13px;margin:8px 0">MEMORANDUM<br>From: '+esc(me.name||me.reg_no)+'<br>Date: '+esc(new Date().toLocaleDateString())+'</div><label>Message</label><textarea id="mailBody" placeholder="Write your email…" style="width:100%;min-height:170px;padding:10px;margin:5px 0"></textarea><button class="btn btn-blue" id="mailSend">Send</button><p id="mailStatus"></p></div>'+
  '<div class="card"><h4>Inbox</h4>'+((inbox||[]).length?(inbox||[]).map(x=>{var m=x.mail_messages||{};return '<div class="module-item"><b>'+esc(m.document_type==='memorandum'?'MEMORANDUM: ':'')+esc(m.subject||'(No subject)')+'</b> '+(x.read_at?'':'<span class="group-pill">NEW</span>')+'<div style="font-size:12px;margin:5px 0">From: '+esc(m.sender_name)+' ('+esc(m.sender_role)+') · '+esc(m.created_at||'')+'</div><p style="font-size:12px">Recipient type: '+esc((x.recipient_type||'to').toUpperCase())+'</p><p style="white-space:pre-wrap">'+esc(m.body)+'</p>'+(x.read_at?'':'<button class="btn btn-blue" data-read="'+esc(x.id)+'">Mark as read</button>')+'</div>'}).join(''):'<p>No messages addressed to this account.</p>')+'</div>'+
  '<div class="card"><h4>Sent mail</h4>'+((sent||[]).length?(sent||[]).map(m=>'<div class="module-item"><b>'+esc(m.document_type==='memorandum'?'MEMORANDUM: ':'')+esc(m.subject)+'</b><div style="font-size:12px">'+esc(m.created_at)+'</div><p style="white-space:pre-wrap">'+esc(m.body)+'</p></div>').join(''):'<p>No sent messages.</p>')+'</div>';
  $('mailType').onchange=()=>{$('memoMeta').style.display=$('mailType').value==='memorandum'?'block':'none';$('mailBody').placeholder=$('mailType').value==='memorandum'?'Write the memorandum…':'Write your email…'};
@@ -43,12 +43,12 @@ window.loadMclassMail=async function(){
    entries.forEach(e=>{
      var key=e.login.toLowerCase(),group=groupCodes.find(g=>g.toLowerCase()===key);
      if(group){
-       if(isStudent)throw new Error('Students cannot send messages to student groups.');
+       if(isStudent&&!isLeader)throw new Error('Only officially elected student leaders can send messages to student groups.');
        all.filter(u=>roleOf(u)==='student'&&groupsOf(u).some(g=>g.toLowerCase()===key)).forEach(u=>expanded.push({user:u,kind:e.kind}));
      }else{
        var u=permitted.find(x=>String(x.reg_no_lower||x.reg_no||'').toLowerCase()===key);
        if(!u)throw new Error('Recipient is not available in your MCLASS directory: '+e.login);
-       if(isStudent&&roleOf(u)==='student')throw new Error('Student-to-student messaging is not allowed.');
+       if(isStudent&&roleOf(u)==='student'&&!leaderIds.has(String(u.id)))throw new Error('Students can message only officially elected student leaders, not other students.');
        expanded.push({user:u,kind:e.kind});
      }
    });
