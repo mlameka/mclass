@@ -102,7 +102,7 @@ if(!mounted){root.innerHTML=`
 <style>
 .lib-hero{background:linear-gradient(120deg,#102a43,#176b87);color:white;border-radius:16px;padding:22px;margin-bottom:15px}.lib-hero h2{font-size:25px;margin-bottom:7px}.lib-hero p{font-size:13px;line-height:1.6;max-width:760px;color:#e0f2fe}
 .lib-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.lib-controls input,.lib-controls select{width:100%;min-width:0;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font-size:13px}
-.lib-summary{font-size:12px;color:#475569;margin:10px 0}.lib-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.lib-book{background:#fff;border:1px solid #dbe4ee;border-radius:12px;padding:14px;min-width:0;display:flex;flex-direction:column;gap:8px}.lib-book h3{font-size:15px;line-height:1.35;color:#0f172a}.lib-book p{font-size:12px;line-height:1.55;color:#475569}.lib-level{display:inline-block;background:#e0f2fe;color:#075985;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:900;align-self:flex-start}.lib-source{font-size:11px;color:#64748b;font-weight:800}.lib-open{display:block;margin-top:auto;text-align:center;background:#0f766e;color:#fff;text-decoration:none;padding:10px;border-radius:8px;font-weight:900;font-size:12px}.lib-empty{padding:22px;text-align:center;border:1px dashed #94a3b8;border-radius:12px;color:#64748b;background:#fff}
+.lib-summary{font-size:12px;color:#475569;margin:10px 0}.lib-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.lib-book{background:#fff;border:1px solid #dbe4ee;border-radius:12px;padding:14px;min-width:0;display:flex;flex-direction:column;gap:8px}.lib-book h3{font-size:15px;line-height:1.35;color:#0f172a}.lib-book p{font-size:12px;line-height:1.55;color:#475569}.lib-level{display:inline-block;background:#e0f2fe;color:#075985;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:900;align-self:flex-start}.lib-source{font-size:11px;color:#64748b;font-weight:800}.lib-access{display:inline-flex;align-self:flex-start;border:1px solid #cbd5e1;border-radius:7px;padding:5px 8px;font-size:10px;font-weight:800;color:#334155;background:#f8fafc}.lib-open{display:block;margin-top:auto;text-align:center;background:#0f766e;color:#fff;text-decoration:none;padding:10px;border-radius:8px;font-weight:900;font-size:12px}.lib-empty{padding:22px;text-align:center;border:1px dashed #94a3b8;border-radius:12px;color:#64748b;background:#fff}
 @media(max-width:850px){.lib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lib-controls{grid-template-columns:1fr 1fr}.lib-controls input{grid-column:1/-1}}@media(max-width:560px){.lib-grid,.lib-controls{grid-template-columns:1fr}.lib-controls input{grid-column:auto}.lib-hero h2{font-size:21px}}
 </style>
 <section class="lib-hero"><h2>📚 MCLASS Study Library</h2><p>Find books and learning materials from nursery through university, including Ugandan curriculum resources from the National Curriculum Development Centre (NCDC). Choose your level and subject, or search online. Each item is labelled as a free learner resource, official syllabus, or library catalogue record so you know what opens.</p></section>
@@ -123,18 +123,39 @@ const filtered=books.filter(b=>(!level||b.level===level)&&(!subject||b.subject==
 const grid=root.querySelector('#libGrid');grid.innerHTML='';
 filtered.forEach(b=>addCard(grid,{level:b.level,title:b.title,subject:b.subject,source:b.source,description:b.description,url:b.url,button:b.button||'📖 Open resource',links:b.links||[]}));
 remoteBooks.forEach(b=>addCard(grid,b));
-root.querySelector('#libCount').textContent=(filtered.length+remoteBooks.length)+' matching free resource'+(filtered.length+remoteBooks.length===1?'':'s')+(q?' · including internet results':'');
+root.querySelector('#libCount').textContent=(filtered.length+remoteBooks.length)+' matching library item'+(filtered.length+remoteBooks.length===1?'':'s')+(q?' · including online search results':'');
 if(!filtered.length&&!remoteBooks.length)grid.innerHTML='<div class="lib-empty" style="grid-column:1/-1">No matching book found yet. Try another subject or search term.</div>';
+}
+function classifyAccess(b){
+const urls=(b.links&&b.links.length?b.links:[{url:b.url}]).map(x=>(x.url||'').toLowerCase());
+const title=(b.title||'').toLowerCase();const source=(b.source||'').toLowerCase();const url=(b.url||'').toLowerCase();
+if(b.access==='public')return {label:'Free to read online',button:'📖 Read free online'};
+if(b.access==='borrowable')return {label:'Borrow online · account may be required',button:'📚 Open borrowing page'};
+if(b.access==='preview')return {label:'Preview only · not the full book',button:'👁 Open preview'};
+if(urls.length&&urls.every(u=>/opac\.|elib\.|ksmartmarket\./.test(u)))return {label:'Library catalogue · physical copy details',button:'📚 Find in a library'};
+if(urls.some(u=>u.includes('openlibrary.org/books/')))return {label:'Preview / edition information',button:'👁 Open preview'};
+if(url.includes('ncdc.go.ug')&&url.endsWith('.pdf')){
+ if(title.includes('syllabus'))return {label:'Official syllabus PDF · not a textbook',button:'📖 Open syllabus PDF'};
+ if(title.includes('catalogue')||title.includes('orange book'))return {label:'Book catalogue · not a full textbook',button:'📚 View book catalogue'};
+ if(/teacher guide|teacher’s guide|teacher's guide|tg\b/.test(title+' '+url))return {label:'Teacher guide / curriculum PDF',button:'📖 Open curriculum PDF'};
+ if(/textbook|learner|prototype|pupil/.test(title))return {label:'NCDC learner resource PDF',button:'📖 Open learner PDF'};
+ return {label:'NCDC curriculum PDF · check resource type',button:'📖 Open curriculum PDF'};
+}
+if(url.includes('openstax.org/details/books/')||url.includes('siyavula.com/read'))return {label:'Open textbook · read online',button:'📖 Read online'};
+if(url.includes('openlibrary.org'))return {label:'Book listing · check read/borrow options',button:'📚 Open book listing'};
+if(/gutenberg|wikibooks|fao.org|digitallibrary|africanstorybook|storyweaver|ck12|core-econ/.test(url+' '+source))return {label:'Free learning collection · browse titles',button:'📚 Browse free resources'};
+return {label:'Learning resource · access depends on provider',button:'↗ Open resource'};
 }
 function addCard(grid,b){
 const card=document.createElement('article');card.className='lib-book';
 const tag=document.createElement('span');tag.className='lib-level';tag.textContent=b.level||'Open access';
 const h=document.createElement('h3');h.textContent=b.title;
 const src=document.createElement('div');src.className='lib-source';src.textContent=[b.subject,b.source].filter(Boolean).join(' · ');
-const p=document.createElement('p');p.textContent=b.description||'Open Library catalogue record. Check the book page for its free online reading options.';
-const links=b.links&&b.links.length?b.links:[{label:b.button||'📖 Open resource',url:b.url}];
-card.append(tag,h,src,p);
-links.forEach((item,index)=>{const a=document.createElement('a');a.className='lib-open';a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.label||b.button||'Open resource';if(index>0){a.style.background='#334155';a.style.marginTop='-3px';}card.appendChild(a);});
+const p=document.createElement('p');p.textContent=b.description||'Open Library catalogue record. Check the book page for its online access options.';
+const access=classifyAccess(b);const accessTag=document.createElement('span');accessTag.className='lib-access';accessTag.textContent=access.label;
+const links=b.links&&b.links.length?b.links:[{label:b.button||access.button,url:b.url}];
+card.append(tag,h,src,accessTag,p);
+links.forEach((item,index)=>{const a=document.createElement('a');a.className='lib-open';a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.label||b.button||access.button;if(index>0){a.style.background='#334155';a.style.marginTop='-3px';}card.appendChild(a);});
 grid.appendChild(card);
 }
 async function searchInternet(){
@@ -145,11 +166,11 @@ if(q.length<2){render();return;}
 root.querySelector('#libCount').textContent='Searching the internet for free-to-read books…';
 try{
 const terms=[q,subject].filter(Boolean).join(' ');
-const url='https://openlibrary.org/search.json?q='+encodeURIComponent(terms)+'&fields=key,title,author_name,first_publish_year,ebook_access,ia,subject&limit=40';
+const url='https://openlibrary.org/search.json?q='+encodeURIComponent(terms)+'&fields=key,title,author_name,first_publish_year,ebook_access,ia,subject&has_fulltext=true&limit=40';
 const response=await fetch(url,{headers:{Accept:'application/json'}});
 if(!response.ok)throw new Error('Online catalogue unavailable');
 const data=await response.json();if(request!==remoteRequest)return;
-remoteBooks=(data.docs||[]).filter(x=>x.ebook_access==='public'&&x.key&&x.title).slice(0,20).map(x=>({level:level||'All levels',title:x.title,subject:subject||((x.subject||[])[0]||'General'),source:'Open Library · Internet search',description:'By '+((x.author_name||[]).slice(0,3).join(', ')||'Author not listed')+(x.first_publish_year?' · First published '+x.first_publish_year:'')+'. Listed as publicly readable in Open Library.',url:'https://openlibrary.org'+x.key,button:'📖 Read free online'}));
+remoteBooks=(data.docs||[]).filter(x=>(x.ebook_access==='public'||x.ebook_access==='borrowable')&&x.key&&x.title).slice(0,20).map(x=>({level:level||'All levels',title:x.title,subject:subject||((x.subject||[])[0]||'General'),source:'Open Library · Internet search',access:x.ebook_access,description:'By '+((x.author_name||[]).slice(0,3).join(', ')||'Author not listed')+(x.first_publish_year?' · First published '+x.first_publish_year:'')+(x.ebook_access==='public'?'. Open Library marks this copy as free to read.':'. Open Library marks this copy as borrowable; an account and loan availability may apply.'),url:'https://openlibrary.org'+x.key,button:x.ebook_access==='public'?'📖 Read free online':'📚 Borrow online'}));
 if(request===remoteRequest)render();
 }catch(error){
 if(request!==remoteRequest)return;
