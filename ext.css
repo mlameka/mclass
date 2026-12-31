@@ -1103,3 +1103,34 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{
 #t-modules .mc-vclass-module-copy small{color:rgba(30,41,59,.78)!important}
 #t-modules .mc-module-term h4{color:inherit!important;text-shadow:0 1px 3px rgba(255,255,255,.3)}
 #t-modules #modFileBox{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+
+/* MCLASS tutorial library — VClass-inspired three-column video cards */
+#t-tutorials{background:#f5f7fb!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:22px!important;color:#172033}
+#t-tutorials>h3{font-size:23px;font-weight:800;margin:0 0 18px;color:#172033}
+#t-tutorials #tutAdmin{border-radius:12px!important;background:#fff!important;border:1px solid #e5eaf0!important;margin-bottom:22px!important}
+#t-tutorials .mc-tutorial-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+#t-tutorials .mc-tutorial-card{min-width:0;overflow:hidden;border:1px solid #e1e6ed;border-radius:15px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.035);display:flex;flex-direction:column}
+#t-tutorials .mc-tutorial-art{height:215px;position:relative;overflow:hidden;display:flex;align-items:center;padding:26px;background:linear-gradient(122deg,#174b78 0%,#23669c 58%,#1e5789 100%);color:#fff}
+#t-tutorials .mc-tutorial-art:before{content:"";position:absolute;right:-55px;top:-95px;width:230px;height:360px;background:rgba(10,43,82,.34);transform:rotate(28deg)}
+#t-tutorials .mc-tutorial-art:after{content:"";position:absolute;right:-20px;top:-20px;border-top:75px solid #bd3544;border-left:75px solid transparent;width:0;height:0}
+#t-tutorials .mc-tutorial-number{position:absolute;left:26px;top:25px;z-index:2;padding:4px 12px;border-radius:20px;background:#c92f40;color:#fff;font-size:9px;font-weight:900;letter-spacing:.45px}
+#t-tutorials .mc-tutorial-art-copy{position:relative;z-index:2;width:62%;padding-top:23px}
+#t-tutorials .mc-tutorial-art-copy h3{font-size:clamp(18px,1.6vw,25px);line-height:1.13;font-weight:900;color:#fff;margin:0 0 12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#t-tutorials .mc-tutorial-redline{display:block;width:52px;height:4px;background:#d83b4a;border-radius:5px;margin-bottom:12px}
+#t-tutorials .mc-tutorial-art-copy p{font-size:10px;color:rgba(255,255,255,.9);margin:0 0 18px;line-height:1.4}
+#t-tutorials .mc-tutorial-art-copy small{font-size:8px;letter-spacing:1.7px;color:rgba(255,255,255,.48);font-weight:900}
+#t-tutorials .mc-tutorial-play{position:absolute;z-index:3;left:49%;top:37%;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.96);color:#347bb2;font-size:25px;box-shadow:0 4px 15px rgba(0,0,0,.13)}
+#t-tutorials .mc-tutorial-illustration{position:absolute;z-index:2;right:8%;top:24%;width:28%;height:52%;border-radius:12px;background:#eef3f7;box-shadow:0 8px 20px rgba(0,0,0,.17);transform:rotate(-2deg)}
+#t-tutorials .mc-tutorial-illustration:before{content:"";position:absolute;left:18%;right:18%;top:24%;height:7px;border-radius:5px;background:#2c6da5;box-shadow:0 18px 0 #c4ced7,0 36px 0 #c4ced7,0 54px 0 #c4ced7}
+#t-tutorials .mc-tutorial-illustration span{position:absolute;right:10%;bottom:10%;width:29px;height:29px;border-radius:50%;background:#c93242}
+#t-tutorials .mc-tutorial-illustration span:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900}
+#t-tutorials .mc-tutorial-illustration i,#t-tutorials .mc-tutorial-illustration b{display:none}
+#t-tutorials .mc-tutorial-body{display:flex;flex:1;flex-direction:column;padding:19px 21px 15px}
+#t-tutorials .mc-tutorial-body h4{font-size:16px;line-height:1.35;font-weight:800;color:#182334;margin:0 0 9px}
+#t-tutorials .mc-tutorial-body p{font-size:14px;line-height:1.55;color:#89929e;margin:0 0 16px;min-height:43px}
+#t-tutorials .mc-tutorial-actions{margin-top:auto;padding-top:14px;border-top:1px solid #edf0f3}
+#t-tutorials .mc-tutorial-watch{width:100%;min-height:45px;border:0;border-radius:9px;background:#3079b5;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;cursor:pointer}
+#t-tutorials .mc-tutorial-watch:disabled{opacity:.65;cursor:not-allowed}
+#t-tutorials .mc-tutorial-delete{margin-top:8px;border:0;border-radius:7px;padding:6px 10px;background:#fff1f2;color:#b42332;font-weight:700}
+@media(max-width:1000px){#t-tutorials .mc-tutorial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#t-tutorials{padding:14px!important}#t-tutorials .mc-tutorial-grid{grid-template-columns:1fr;gap:15px}#t-tutorials .mc-tutorial-art{height:195px}}
