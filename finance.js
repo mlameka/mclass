@@ -180,7 +180,7 @@ async function loadFinanceNotifications(){
  if(rowsBox)rowsBox.innerHTML=rows.length?rows.map(function(x){return '<button type="button" onclick="financeOpenNotification(\''+x.id+'\')" style="display:block;text-align:left;width:100%;white-space:normal;border:1px solid '+(x.read_at?'#e2e8f0':'#93c5fd')+';background:'+(x.read_at?'#fff':'#eff6ff')+';border-radius:8px;padding:9px;margin:6px 0;color:#0f172a;cursor:pointer"><b>'+esc(x.title)+'</b><div style="font-size:12px;margin-top:4px">'+esc(x.message)+'</div><small style="color:#64748b">'+date(x.created_at)+(x.read_at?' · Read':' · New')+'</small></button>'}).join(''):'<p>No notifications yet.</p>';
 }
 function restrictFinancialNavigation(){
- function roleNow(){return String((activeUser&&activeUser.role)||(typeof cur!=='undefined'&&cur&&cur.role)||'').trim().toLowerCase().replace(/\\s+/g,'_')}
+ function roleNow(){return String((activeUser&&activeUser.role)||(typeof cur!=='undefined'&&cur&&cur.role)||'').trim().toLowerCase().replace(/\s+/g,'_')}
  function applyNav(){
   var role=roleNow();
   if(['bursar','auditor','internal_auditor'].indexOf(role)<0)return;
@@ -212,7 +212,7 @@ function restrictFinancialNavigation(){
 }
 function setup(){
  if(typeof cur==='undefined'||!cur||!cur.id)return;
- var currentRole=String(cur.role||'').trim().toLowerCase().replace(/\\s+/g,'_');
+ var currentRole=String(cur.role||'').trim().toLowerCase().replace(/\s+/g,'_');
  if(roles.indexOf(currentRole)<0)return;
  activeUser=Object.assign({},cur,{role:currentRole});
  notificationCenter();
