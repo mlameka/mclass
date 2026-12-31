@@ -19,10 +19,47 @@ declare
   v_date date := (now() at time zone 'Africa/Kampala')::date;
   v_day text := trim(to_char((now() at time zone 'Africa/Kampala')::date, 'Day'));
   v_created integer := 0;
+  v_deleted integer := 0;
+  v_now_local timestamp := now() at time zone 'Africa/Kampala';
 begin
   -- Serialize concurrent runs (for example, the scheduled job and an admin
   -- opening MCLASS at the same time).
   perform pg_advisory_xact_lock(hashtext('mclass_create_daily_lectures'));
+
+  -- Remove only lectures whose scheduled end has passed. Keep attendance
+  -- records and lecture_log history so past attendance remains available.
+  -- Remove live-session/check-in/QR records tied to the ended lectures first.
+  delete from public.online_lecture_checkins c
+  where c.lecture_id in (
+    select l.id from public.lectures l
+    where l.scheduled_date is not null
+      and l.scheduled_end is not null
+      and (l.scheduled_date + l.scheduled_end) < v_now_local
+  );
+
+  delete from public.online_lecture_sessions s
+  where s.lecture_id in (
+    select l.id from public.lectures l
+    where l.scheduled_date is not null
+      and l.scheduled_end is not null
+      and (l.scheduled_date + l.scheduled_end) < v_now_local
+  );
+
+  delete from public.physical_attendance_codes p
+  where p.lecture_id in (
+    select l.id from public.lectures l
+    where l.scheduled_date is not null
+      and l.scheduled_end is not null
+      and (l.scheduled_date + l.scheduled_end) < v_now_local
+  );
+
+  delete from public.lectures l
+  where l.scheduled_date is not null
+    and l.scheduled_end is not null
+    and (l.scheduled_date + l.scheduled_end) < v_now_local;
+  get diagnostics v_deleted = row_count;
+
+  raise log 'MCLASS deleted % ended lecture(s) before creating the new daily schedule', v_deleted;
 
   with timetable_times as (
     select
