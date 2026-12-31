@@ -87,6 +87,17 @@ create table if not exists public.finance_audit_events (
 create index if not exists finance_audit_events_entity_idx
   on public.finance_audit_events(entity_type, entity_id, occurred_at desc);
 
+create or replace function public.finance_current_user_id()
+returns uuid
+language sql
+stable
+security definer
+set search_path = public
+set row_security = off
+as $
+  select id from public.users where auth_id = auth.uid() limit 1
+$;
+
 alter table public.finance_payment_transactions enable row level security;
 alter table public.finance_bank_accounts enable row level security;
 alter table public.finance_bank_change_requests enable row level security;
@@ -95,9 +106,11 @@ alter table public.finance_audit_events enable row level security;
 drop policy if exists finance_transactions_read on public.finance_payment_transactions;
 create policy finance_transactions_read on public.finance_payment_transactions
 for select to authenticated using (
-  student_user_id = auth.uid()
+  student_user_id = public.finance_current_user_id()
   or public.mc_role() in ('admin','vc','bursar','auditor','internal_auditor','chancellor')
 );
+
+grant select on public.finance_payment_transactions, public.finance_bank_accounts, public.finance_bank_change_requests, public.finance_audit_events to authenticated;
 
 -- Authenticated users cannot insert, edit or delete verified ledger entries.
 -- The future payment-provider Edge Functions will write using the server-side service role.
