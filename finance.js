@@ -15,17 +15,26 @@ function studentPanel(){
  loadTransactions(true);
 }
 function staffPanel(){
- var sb=$('sb'),content=document.querySelector('.content');if(!sb||!content||$('t-finance'))return;
- var ref=$('tbu');
- var btn=el('button',{id:'tfinance',onclick:"tab('finance');closeMenu()",style:'background:#eff6ff;border-left:4px solid #2563eb'},'💼 Finance & Audit');
- if(ref&&ref.parentNode)ref.parentNode.insertBefore(btn,ref.nextSibling);else sb.appendChild(btn);
- var html='<div id="t-finance" class="card" style="display:none"><h3>💼 Finance & Audit</h3><p style="color:#475569;font-size:13px">Controlled financial records. Payment transactions are read-only in this workspace; only trusted payment integrations can record or confirm collections.</p>'+
- section('Active university bank account','financeBank','Loading bank details…')+
- section('Payment ledger','financeLedger','Loading transactions…')+
- (['auditor','internal_auditor','vc','admin','chancellor'].indexOf(activeUser.role)>=0?section('Audit trail','financeAudit','Loading audit events…'):'')+
- section('Bank account change approvals','financeBankRequests','Loading requests…')+
- '</div>';
- content.insertAdjacentHTML('beforeend',html);
+ var sb=$('sb'),content=document.querySelector('.content');if(!sb||!content)return;
+ var btn=$('tfinance');
+ if(!btn){
+  btn=el('button',{id:'tfinance',onclick:"tab('finance');closeMenu()",style:'background:#eff6ff;border-left:4px solid #2563eb'},'💼 Finance & Audit');
+  var ref=$('tbu');
+  if(ref&&ref.parentNode)ref.parentNode.insertBefore(btn,ref.nextSibling);else sb.appendChild(btn);
+ }else{
+  btn.setAttribute('onclick',"tab('finance');closeMenu()");
+  btn.textContent='💼 Finance & Audit';
+ }
+ btn.style.setProperty('display','block','important');
+ if(!$('t-finance')){
+  var html='<div id="t-finance" class="card" style="display:none"><h3>💼 Finance & Audit</h3><p style="color:#475569;font-size:13px">Controlled financial records. Payment transactions are read-only in this workspace; only trusted payment integrations can record or confirm collections.</p>'+
+  section('Active university bank account','financeBank','Loading bank details…')+
+  section('Payment ledger','financeLedger','Loading transactions…')+
+  (['auditor','internal_auditor','vc','admin','chancellor'].indexOf(activeUser.role)>=0?section('Audit trail','financeAudit','Loading audit events…'):'')+
+  section('Bank account change approvals','financeBankRequests','Loading requests…')+
+  '</div>';
+  content.insertAdjacentHTML('beforeend',html);
+ }
 }
 async function loadBank(){
  var box=$('financeBank');if(!box)return;
@@ -171,16 +180,18 @@ async function loadFinanceNotifications(){
  if(rowsBox)rowsBox.innerHTML=rows.length?rows.map(function(x){return '<button type="button" onclick="financeOpenNotification(\''+x.id+'\')" style="display:block;text-align:left;width:100%;white-space:normal;border:1px solid '+(x.read_at?'#e2e8f0':'#93c5fd')+';background:'+(x.read_at?'#fff':'#eff6ff')+';border-radius:8px;padding:9px;margin:6px 0;color:#0f172a;cursor:pointer"><b>'+esc(x.title)+'</b><div style="font-size:12px;margin-top:4px">'+esc(x.message)+'</div><small style="color:#64748b">'+date(x.created_at)+(x.read_at?' · Read':' · New')+'</small></button>'}).join(''):'<p>No notifications yet.</p>';
 }
 function restrictFinancialNavigation(){
- var role=String((activeUser&&activeUser.role)||(typeof cur!=='undefined'&&cur&&cur.role)||'').trim().toLowerCase().replace(/\s+/g,'_');
- if(['bursar','auditor','internal_auditor'].indexOf(role)<0)return;
- var allowed={th:true,tfinance:true,tset:true,tmail:true,telections:true,ta:false};
- if(role==='bursar')allowed.tbu=true;
+ function roleNow(){return String((activeUser&&activeUser.role)||(typeof cur!=='undefined'&&cur&&cur.role)||'').trim().toLowerCase().replace(/\\s+/g,'_')}
  function applyNav(){
+  var role=roleNow();
+  if(['bursar','auditor','internal_auditor'].indexOf(role)<0)return;
+  var allowed={th:true,tfinance:true,tset:true,tmail:true,telections:true,ta:false};
+  if(role==='bursar')allowed.tbu=true;
   var sidebar=$('sb');if(!sidebar)return;
   sidebar.querySelectorAll('button').forEach(function(b){
    if(/doLogout/.test(b.getAttribute('onclick')||'')){b.style.removeProperty('display');return}
    b.style.setProperty('display',allowed[b.id]?'block':'none','important');
   });
+  var financeButton=$('tfinance');if(financeButton)financeButton.style.setProperty('display','block','important');
   var attendanceButton=$('ta');if(attendanceButton)attendanceButton.style.setProperty('display','none','important');
  }
  applyNav();
@@ -191,9 +202,9 @@ function restrictFinancialNavigation(){
  if(!window._financeRoleTabWrapped&&typeof window.tab==='function'){
   var originalTab=window.tab;
   window.tab=function(n){
-   var permitted=['home','finance','settings','mail','elections'];
+   var role=roleNow(),permitted=['home','finance','settings','mail','elections'];
    if(role==='bursar')permitted.push('bursar');
-   if(permitted.indexOf(n)<0)return;
+   if(['bursar','auditor','internal_auditor'].indexOf(role)>=0&&permitted.indexOf(n)<0)return;
    return originalTab.apply(this,arguments);
   };
   window._financeRoleTabWrapped=true;
@@ -201,21 +212,20 @@ function restrictFinancialNavigation(){
 }
 function setup(){
  if(typeof cur==='undefined'||!cur||!cur.id)return;
- if(activeUser&&activeUser.id===cur.id&&ready){restrictFinancialNavigation();return}
- activeUser=Object.assign({},cur,{role:currentRole});ready=true;
+ var currentRole=String(cur.role||'').trim().toLowerCase().replace(/\\s+/g,'_');
+ if(roles.indexOf(currentRole)<0)return;
+ activeUser=Object.assign({},cur,{role:currentRole});
  notificationCenter();
- if(currentRole==='student'){studentPanel();return}
- var currentRole=String(cur.role||'').trim().toLowerCase().replace(/\s+/g,'_');
- if(roles.indexOf(currentRole)>=0){
-  staffPanel();
-  if(['bursar','auditor','internal_auditor'].indexOf(currentRole)>=0)financialHome();
-  restrictFinancialNavigation();
-  if(!window._financeTabWrapped&&typeof window.tab==='function'){
-   var old=window.tab;
-   window.tab=function(n){var result=old.apply(this,arguments);if(n==='finance')openFinance();return result};
-   window._financeTabWrapped=true;
-  }
+ if(currentRole==='student'){studentPanel();ready=true;return}
+ staffPanel();
+ if(['bursar','auditor','internal_auditor'].indexOf(currentRole)>=0)financialHome();
+ restrictFinancialNavigation();
+ if(!window._financeTabWrapped&&typeof window.tab==='function'){
+  var old=window.tab;
+  window.tab=function(n){var result=old.apply(this,arguments);if(n==='finance')openFinance();return result};
+  window._financeTabWrapped=true;
  }
+ ready=true;
 }
 var attempts=0;var timer=setInterval(function(){attempts++;setup();if(ready||attempts>240)clearInterval(timer)},500);
 })();
