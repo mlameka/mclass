@@ -24,32 +24,75 @@ create index if not exists mail_recipients_user_idx on public.mail_recipients(re
 create index if not exists mail_messages_sender_idx on public.mail_messages(sender_user_id, created_at desc);
 alter table public.mail_messages enable row level security;
 alter table public.mail_recipients enable row level security;
+-- Avoid mutual RLS recursion between mail_messages and mail_recipients.
+-- These SECURITY DEFINER helpers read the underlying tables with RLS bypassed,
+-- then expose only the boolean needed by each policy.
+create or replace function public.mclass_mail_can_read_message(p_message_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path=public
+set row_security=off
+as $$
+  select exists (
+    select 1
+    from public.mail_messages m
+    join public.users su on su.id=m.sender_user_id
+    where m.id=p_message_id and su.auth_id=auth.uid()
+  ) or exists (
+    select 1
+    from public.mail_recipients r
+    join public.users ru on ru.id=r.recipient_user_id
+    where r.message_id=p_message_id and ru.auth_id=auth.uid()
+  );
+$$;
+
+create or replace function public.mclass_mail_can_read_recipient(p_message_id uuid,p_recipient_user_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path=public
+set row_security=off
+as $$
+  select exists (
+    select 1 from public.users u
+    where u.id=p_recipient_user_id and u.auth_id=auth.uid()
+  ) or exists (
+    select 1
+    from public.mail_messages m
+    join public.users su on su.id=m.sender_user_id
+    where m.id=p_message_id and su.auth_id=auth.uid()
+  );
+$$;
+
 drop policy if exists mail_message_read on public.mail_messages;
-create policy mail_message_read on public.mail_messages for select to authenticated
-using (sender_user_id = (select id from public.users where auth_id=auth.uid() limit 1)
- or exists(select 1 from public.mail_recipients r join public.users u on u.id=r.recipient_user_id
-   where r.message_id=mail_messages.id and u.auth_id=auth.uid()));
+create policy mail_message_read on public.mail_messages
+for select to authenticated
+using (public.mclass_mail_can_read_message(id));
+
 drop policy if exists mail_message_send on public.mail_messages;
-create policy mail_message_send on public.mail_messages for insert to authenticated
-with check (
- sender_user_id = (select id from public.users where auth_id=auth.uid() limit 1)
- and true
-);
+create policy mail_message_send on public.mail_messages
+for insert to authenticated
+with check (sender_user_id=(select id from public.users where auth_id=auth.uid() limit 1));
+
 drop policy if exists mail_recipient_read on public.mail_recipients;
-create policy mail_recipient_read on public.mail_recipients for select to authenticated
-using (recipient_user_id = (select id from public.users where auth_id=auth.uid() limit 1)
- or exists(select 1 from public.mail_messages m join public.users u on u.id=m.sender_user_id
-   where m.id=mail_recipients.message_id and u.auth_id=auth.uid()));
+create policy mail_recipient_read on public.mail_recipients
+for select to authenticated
+using (public.mclass_mail_can_read_recipient(message_id,recipient_user_id));
+
 drop policy if exists mail_recipient_add on public.mail_recipients;
-create policy mail_recipient_add on public.mail_recipients for insert to authenticated
+create policy mail_recipient_add on public.mail_recipients
+for insert to authenticated
 with check (
  exists(select 1 from public.mail_messages m
    where m.id=mail_recipients.message_id
-   and m.sender_user_id=(select id from public.users where auth_id=auth.uid() limit 1)
-   and true)
+   and m.sender_user_id=(select id from public.users where auth_id=auth.uid() limit 1))
 );
 drop policy if exists mail_recipient_mark_read on public.mail_recipients;
-create policy mail_recipient_mark_read on public.mail_recipients for update to authenticated
+create policy mail_recipient_mark_read on public.mail_recipients
+for update to authenticated
 using (recipient_user_id=(select id from public.users where auth_id=auth.uid() limit 1))
 with check (recipient_user_id=(select id from public.users where auth_id=auth.uid() limit 1));
 
@@ -92,7 +135,7 @@ begin
    select exists(
      select 1 from public.election_winners w
      join public.election_candidates c on c.id=w.winner_candidate_id
-     where w.result_status='winner' and c.candidate_user_id=recipient.id
+     where w.result_status='winner' and w.leader_active=true and c.candidate_user_id=recipient.id
    ) into recipient_is_elected_leader;
 
    if lower(coalesce(recipient.role,''))='student' then
