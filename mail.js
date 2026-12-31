@@ -14,7 +14,7 @@ window.loadMclassMail=async function(){
  if(se){host.innerHTML='<div class="warn">Could not load sent messages: '+esc(se.message)+'</div>';return}
  var {data:directory,error:de}=await sup.from('users').select('id,reg_no,reg_no_lower,name,role,course_group').limit(2000);
  if(de){host.innerHTML='<div class="warn">Could not load the MCLASS recipient directory: '+esc(de.message)+'</div>';return}
- var {data:winnerRows,error:we}=await sup.from('election_winners').select('winner_candidate_id').eq('result_status','winner');
+ var {data:winnerRows,error:we}=await sup.from('election_winners').select('winner_candidate_id').eq('result_status','winner').eq('leader_active',true);
  if(we){host.innerHTML='<div class="warn">Could not verify elected student leaders: '+esc(we.message)+'</div>';return}
  var winnerCandidateIds=(winnerRows||[]).map(w=>w.winner_candidate_id).filter(Boolean),leaderIds=new Set();
  if(winnerCandidateIds.length){var {data:leaderCandidates,error:le}=await sup.from('election_candidates').select('id,candidate_user_id').in('id',winnerCandidateIds);if(le){host.innerHTML='<div class="warn">Could not load elected leader accounts: '+esc(le.message)+'</div>';return}(leaderCandidates||[]).forEach(c=>{if(c.candidate_user_id)leaderIds.add(String(c.candidate_user_id))})}
