@@ -86,7 +86,7 @@ begin
    select exists(
      select 1 from public.election_winners w
      join public.election_candidates c on c.id=w.winner_candidate_id
-     where w.result_status='winner' and c.candidate_user_id=sender.id
+     where w.result_status='winner' and w.leader_active=true and c.candidate_user_id=sender.id
    ) into sender_is_elected_leader;
 
    select exists(
