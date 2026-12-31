@@ -24,6 +24,62 @@
     }
   });
 
+  // Internal Auditor is a staff role, separate from student and lecturer registration.
+  const staffPanel = document.getElementById('t-students');
+  const bursarName = document.getElementById('bn');
+  if (staffPanel && bursarName && !document.getElementById('internalAuditorRegistration')) {
+    const card = document.createElement('div');
+    card.id = 'internalAuditorRegistration';
+    card.style.cssText = 'background:#fff7ed;padding:12px;border-radius:12px;border:2px solid #f97316;margin-bottom:12px';
+    card.innerHTML = '<h4>🛡️ Register Internal Auditor</h4>' +
+      '<input id="ian" placeholder="Full Name" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1">' +
+      '<input id="iar" placeholder="Staff ID" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1">' +
+      '<input id="iap" type="password" placeholder="Password" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1">' +
+      '<input id="iae" type="email" placeholder="Official Email" style="width:100%;padding:9px;margin:4px 0;border-radius:6px;border:1px solid #cbd5e1">' +
+      '<button class="btn btn-green" id="iaBtn" style="width:100%;padding:11px" type="button">Register Internal Auditor</button>' +
+      '<p id="iaStatus" style="font-size:11px;font-weight:700;margin-top:6px"></p>';
+    bursarName.closest('div').insertAdjacentElement('beforebegin', card);
+    document.getElementById('iaBtn').addEventListener('click', window.addInternalAuditor);
+  }
+
+  window.addInternalAuditor = async function () {
+    if (!window.cur || window.cur.role !== 'admin') return alert('Only the Main Admin can register an Internal Auditor.');
+    const n = document.getElementById('ian').value.trim();
+    const r = document.getElementById('iar').value.trim();
+    const p = document.getElementById('iap').value;
+    const e = document.getElementById('iae').value.trim();
+    const status = document.getElementById('iaStatus');
+    const btn = document.getElementById('iaBtn');
+    if (!n || !r || !p || !e) return alert('Fill in the Internal Auditor name, Staff ID, password and official email.');
+    btn.disabled = true;
+    status.textContent = 'Registering Internal Auditor...';
+    try {
+      const rs = await callFn('admin-users', {
+        action: 'create',
+        user: { reg_no: r, name: n, password: p, email: e, course_group: 'Staff', role: 'internal_auditor' }
+      });
+      if (!rs.ok) {
+        status.textContent = 'Registration failed: ' + (rs.message || 'The server rejected this staff role.');
+        alert(status.textContent);
+        return;
+      }
+      const params = {
+        to_email: e, to_name: n, reg_no: r, password: p, groups: 'Staff',
+        role: 'INTERNAL AUDITOR', name: n, email: e,
+        subject: 'MCLASS INTERNAL AUDITOR - ' + r
+      };
+      await sendEmailJS(TEMPLATE_REG, params, status);
+      status.textContent = 'Internal Auditor ' + r + ' registered successfully.';
+      alert(status.textContent);
+      loadAll(); loadHome();
+    } catch (error) {
+      status.textContent = 'Registration failed: ' + (error.message || error);
+      alert(status.textContent);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
   // Replace the lecturer registration handler so no student course field is read or saved.
   window.addLecturer = async function () {
     if (!window.cur || window.cur.role !== 'admin') return alert('Only the Main Admin can register lecturers.');
