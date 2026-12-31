@@ -5,7 +5,7 @@ var esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 var groupsOf=u=>String(u&&u.course_group||'').split(',').map(x=>x.trim()).filter(Boolean);
 var roleOf=u=>String(u&&u.role||'').trim().toLowerCase();
 window.loadMclassMail=async function(){
- var host=$('mailContent');if(!host||!window.cur)return;
+ var host=$('mailContent');if(!host)return;if(typeof cur==='undefined'||!cur){host.innerHTML='<div class="warn">Please sign in to MCLASS before opening Official Mail.</div>';return;}
  host.innerHTML='<p>Loading official messages and recipient directory…</p>';
  var me=cur,myRole=roleOf(me),myGroups=groupsOf(me);
  var {data:inbox,error}=await sup.from('mail_recipients').select('id,read_at,message_id,recipient_type,mail_messages(id,sender_name,sender_role,subject,body,document_type,created_at)').eq('recipient_user_id',me.id).order('id',{ascending:false}).limit(100);
