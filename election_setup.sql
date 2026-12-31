@@ -17,6 +17,7 @@ create table if not exists public.election_candidates (
   id uuid primary key default gen_random_uuid(),
   election_id uuid not null references public.elections(id) on delete cascade,
   name text not null,
+  candidate_user_id uuid references public.users(id) on delete set null,
   position text not null,
   biography text,
   manifesto text,
@@ -204,6 +205,7 @@ grant execute on function public.mc_election_tally(uuid) to authenticated;
 
 -- Permanent winner records and automatic finalization when an election closes.
 alter table public.election_candidates add column if not exists honorific text;
+alter table public.election_candidates add column if not exists candidate_user_id uuid references public.users(id) on delete set null;
 create table if not exists public.election_winners (
  election_id uuid primary key references public.elections(id) on delete cascade,
  winner_candidate_id uuid references public.election_candidates(id) on delete set null,
