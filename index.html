@@ -101,6 +101,11 @@
 <input id="eCandidatePosition" placeholder="Position being contested" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
 <label style="font-size:12px;font-weight:800">Candidate photo</label><input id="eCandidatePhoto" type="file" accept="image/*" style="width:100%;padding:8px;margin:5px 0">
 <button class="btn btn-blue" onclick="addElectionCandidate()" style="width:100%;padding:11px">Add Candidate</button><p id="eCandidateStatus" style="font-size:12px;margin-top:6px"></p>
+<hr style="margin:14px 0;border:0;border-top:1px solid #bbf7d0">
+<h4>LINK AN EXISTING CANDIDATE TO THEIR MCLASS ACCOUNT</h4>
+<select id="eLinkCandidate" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px"><option value="">Select existing candidate</option></select>
+<select id="eLinkAccount" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px"><option value="">Select candidate MCLASS account ID</option></select>
+<button class="btn btn-blue" onclick="linkElectionCandidateAccount()" style="width:100%;padding:10px">Save Candidate Account Link</button><p id="eLinkCandidateStatus" style="font-size:12px;margin-top:6px"></p>
 
 </div>
 <div id="electionList" style="display:none"><p>Loading elections...</p></div>
@@ -590,7 +595,10 @@ async function loadElections(){
    document.getElementById('eCandidateElection').innerHTML=opts;
    let {data:studentAccounts,error:studentAccountError}=await sup.from('users').select('id,reg_no,name').eq('role','student').order('reg_no').limit(3000);
    if(studentAccountError)throw studentAccountError;
-   document.getElementById('eCandidateAccount').innerHTML='<option value="">Select candidate MCLASS student account ID</option>'+(studentAccounts||[]).map(u=>'<option value="'+u.id+'">'+escapeElectionText(u.reg_no)+' · '+escapeElectionText(u.name||'Student')+'</option>').join('');
+   let accountOptions='<option value="">Select candidate MCLASS account ID</option>'+(studentAccounts||[]).map(u=>'<option value="'+u.id+'">'+escapeElectionText(u.reg_no)+' · '+escapeElectionText(u.name||'Student')+'</option>').join('');
+   document.getElementById('eCandidateAccount').innerHTML=accountOptions;
+   document.getElementById('eLinkAccount').innerHTML=accountOptions;
+   document.getElementById('eLinkCandidate').innerHTML='<option value="">Select existing candidate</option>'+candidates.map(c=>'<option value="'+c.id+'">'+escapeElectionText(c.name)+' · '+escapeElectionText(c.position)+'</option>').join('');
   }
   if(!active.length){host.innerHTML='<div class="module-item"><b>No election is open right now.</b><p style="margin-top:6px">Published elections will appear here during their announced voting period.</p></div>';scheduleElectionRefresh();return}
   let out='';
@@ -656,6 +664,17 @@ async function addElectionCandidate(){
  if(error){st.innerText='Could not add candidate: '+error.message;return}
  st.innerText='Candidate added.';['eCandidateAccount','eCandidateName','eCandidateHonorific','eCandidatePosition','eCandidatePhoto'].forEach(id=>{let el=document.getElementById(id);if(el.type==='file')el.value='';else el.value=''});await loadElections();
 }
+async function linkElectionCandidateAccount(){
+ if(!cur||!isElectionManager())return alert('Admin or Programme Admin only');
+ let candidate_id=document.getElementById('eLinkCandidate').value,candidate_user_id=document.getElementById('eLinkAccount').value,st=document.getElementById('eLinkCandidateStatus');
+ if(!candidate_id||!candidate_user_id)return alert('Select the existing candidate and their MCLASS student account ID');
+ st.innerText='Saving account link...';
+ let {error}=await sup.from('election_candidates').update({candidate_user_id}).eq('id',candidate_id);
+ if(error){st.innerText='Could not link account: '+error.message;return}
+ st.innerText='Candidate account linked. The elected leader will appear in the MCLASS Mail Directory.';
+ await loadElections();
+}
+
 async function castElectionVote(electionId,candidateId){
  if(!cur||!cur.id)return alert('Please sign in first');
  if(!confirm('Confirm your vote for this candidate?\n\nYou can vote only once in this election. Your choice cannot be changed after submission.'))return;
