@@ -212,11 +212,16 @@ create table if not exists public.election_winners (
  honorific text, winner_name text, winner_position text, winner_photo_url text,
  vote_count bigint not null default 0,
  result_status text not null check (result_status in ('winner','tied','no_votes')),
- finalized_at timestamptz not null default now()
+ finalized_at timestamptz not null default now(),
+ leader_active boolean not null default true
 );
+alter table public.election_winners add column if not exists leader_active boolean not null default true;
 alter table public.election_winners enable row level security;
 drop policy if exists election_winners_read on public.election_winners;
 create policy election_winners_read on public.election_winners for select to authenticated using (true);
+drop policy if exists election_winners_manager_update on public.election_winners;
+create policy election_winners_manager_update on public.election_winners for update to authenticated
+ using (public.mc_is_election_manager()) with check (public.mc_is_election_manager());
 
 drop policy if exists elections_read on public.elections;
 create policy elections_read on public.elections for select to authenticated using (
