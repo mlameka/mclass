@@ -45,22 +45,25 @@ async function fetchItems(feed){var localError='';var feedData=null;try{var loca
 async function loadAll(force){
  var el=host();if(!el)return;
  if(!force&&cache.all&&Date.now()-cache.all.time<600000){renderAll(cache.all.sections);return}
- el.innerHTML='<div class="news-empty">Loading the latest updates across all Trends categories…</div>';
+ var sections=feeds.map(function(feed){return{feed:feed,items:[]};});
+ renderAll(sections);
+ var status=document.createElement('p');status.className='news-empty';status.textContent='Getting the newest headlines for each category…';el.prepend(status);
  try{
   var response=await fetch('./news-feed.json?refresh='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw Error('News feed HTTP '+response.status);
-  var data=await response.json(),sections=[];
-  feeds.forEach(function(feed){
-   var items=recentItems(data&&data.feeds&&data.feeds[feed.id]||[]);
-   if(items.length)sections.push({feed:feed,items:items.slice(0,3)});
-  });
-  var missing=feeds.filter(function(feed){return !sections.some(function(s){return s.feed.id===feed.id})});
-  var extra=await Promise.allSettled(missing.map(function(feed){return fetchItems(feed)}));
-  extra.forEach(function(result,i){if(result.status==='fulfilled'&&result.value.length)sections.push({feed:missing[i],items:result.value.slice(0,3)})});
-  sections.sort(function(a,b){return feeds.findIndex(function(f){return f.id===a.feed.id})-feeds.findIndex(function(f){return f.id===b.feed.id})});
-  if(!sections.length)throw Error('No recent headlines were returned for the Trends categories');
+  var data=await response.json();
+  sections.forEach(function(section){section.items=recentItems(data&&data.feeds&&data.feeds[section.feed.id]||[]).slice(0,3)});
+  renderAll(sections);
+  var missing=sections.filter(function(section){return !section.items.length});
+  await Promise.allSettled(missing.map(async function(section){
+   try{var items=await fetchItems(section.feed);section.items=items.slice(0,3);renderAll(sections)}
+   catch(e){section.error='Latest headlines are temporarily unavailable.';renderAll(sections)}
+  }));
   cache.all={sections:sections,time:Date.now()};renderAll(sections);
- }catch(e){el.innerHTML='<div class="news-empty"><strong>Live trends could not be reached.</strong><br>Please try Refresh headlines again shortly.<br><small>'+esc(e.message||'Feed request failed')+'</small></div>'}
+ }catch(e){
+  sections.forEach(function(section){section.error='Could not load headlines. Tap Refresh to try again.'});
+  renderAll(sections);
+ }
 }
 function renderAll(sections){
  var el=host();if(!el)return;
@@ -72,7 +75,7 @@ function renderAll(sections){
    if(!summary||summary.toLowerCase().indexOf(String(a.title||'').toLowerCase())===0)summary='Latest report from '+(a.author||'the news source')+'.';
    return '<article class="news-all-story"><div class="news-meta">'+esc(a.author||'NEWS SOURCE')+' · '+(date&&!isNaN(date)?date.toLocaleDateString():'Latest')+'</div><h4>'+esc(a.title)+'</h4><p>'+esc(summary.slice(0,190))+'</p><a href="'+esc(a.link)+'" target="_blank" rel="noopener noreferrer">Read full story ↗</a></article>';
   }).join('');
-  return '<section class="news-trend-card"><h3>'+esc(section.feed.label)+'</h3>'+stories+'</section>';
+  return '<section class="news-trend-card"><h3>'+esc(section.feed.label)+'</h3>'+(stories||'<p class="news-trend-empty">'+esc(section.error||'Fetching latest updates…')+'</p>')+'</section>';
  }).join('')+'</div>';
 }
 async function load(force){if(active==='all')return loadAll(force);var el=host();if(!el)return;var f=feeds.find(function(x){return x.id===active});var saved=cache[active];if(!force&&saved&&saved.items&&Date.now()-saved.time<600000){render(saved.items);return}el.innerHTML='<div class="news-empty">Loading latest '+esc(f.label)+'…</div>';if(active!=='uganda'&&active!=='world')await getRate();try{var items=await fetchItems(f);cache[active]={items:items,time:Date.now()};render(items)}catch(e){if(saved&&saved.items&&recentItems(saved.items).length){render(recentItems(saved.items));return}el.innerHTML='<div class="news-empty"><strong>News could not be reached.</strong><br>The news provider is temporarily unavailable. Please try Refresh headlines in a few minutes.<br><small style="opacity:.75">'+esc(e.message||'Feed request failed')+'</small></div>'}}
