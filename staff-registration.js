@@ -40,7 +40,7 @@
       '<button class="btn btn-green" id="iaBtn" style="width:100%;padding:11px" type="button">Register Internal Auditor</button>' +
       '<p id="iaStatus" style="font-size:11px;font-weight:700;margin-top:6px"></p>';
     bursarName.closest('div').insertAdjacentElement('beforebegin', card);
-    document.getElementById('iaBtn').addEventListener('click', window.addInternalAuditor);
+    document.getElementById('iaBtn').addEventListener('click', function () { window.addInternalAuditor(); });
   }
 
   window.addInternalAuditor = async function () {
