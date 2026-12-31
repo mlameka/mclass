@@ -618,7 +618,7 @@ async function loadElections(){
    out+='<div class="el-period"><div><span>VOTING OPENS</span><b>'+electionDateValue(e.starts_at)+'</b></div><div><span>VOTING CLOSES</span><b>'+electionDateValue(e.ends_at)+'</b></div></div>';
    out+='<div class="el-countdown" data-start="'+escapeElectionAttr(e.starts_at)+'" data-end="'+escapeElectionAttr(e.ends_at)+'" aria-live="off">Checking voting time…</div>';
    if(winner){
-    if(winner.result_status==='winner')out+='<div class="el-winner-card"><div class="el-overline">OFFICIAL ELECTION WINNER</div><div class="el-winner-content">'+(winner.winner_photo_url?'<img src="'+escapeElectionAttr(winner.winner_photo_url)+'" alt="Photograph of '+escapeElectionAttr(winner.winner_name)+'">':'<div class="el-winner-placeholder">👤</div>')+'<div><div class="el-winner-name">'+escapeElectionText([winner.honorific,winner.winner_name].filter(Boolean).join(' '))+'</div><div class="el-winner-position">'+escapeElectionText(winner.winner_position)+'</div><div class="el-winner-caption">ELECTED · '+electionDateValue(winner.finalized_at)+'</div></div></div></div>';
+    if(winner.result_status==='winner')out+='<div class="el-winner-card"><div class="el-overline">OFFICIAL ELECTION WINNER</div><div class="el-winner-content">'+(winner.winner_photo_url?'<img src="'+escapeElectionAttr(winner.winner_photo_url)+'" alt="Photograph of '+escapeElectionAttr(winner.winner_name)+'">':'<div class="el-winner-placeholder">👤</div>')+'<div><div class="el-winner-name">'+escapeElectionText([winner.honorific,winner.winner_name].filter(Boolean).join(' '))+'</div><div class="el-winner-position">'+escapeElectionText(winner.winner_position)+'</div><div class="el-winner-caption">'+(winner.leader_active===false?'TERM ENDED · ':'ELECTED · ')+electionDateValue(winner.finalized_at)+'</div></div></div></div>'+(isElectionManager()?(winner.leader_active===false?'<p class="el-vote-note">This winner’s leadership access has ended. The official election result remains in the record.</p>':'<button class="btn btn-red" style="margin:8px 0" onclick="endElectionWinnerTerm(\''+e.id+'\')">End / Remove Winner’s Leadership Access</button>'):'');
     else if(winner.result_status==='tied')out+='<div class="el-winner-card"><div class="el-overline">OFFICIAL RESULT</div><h3>There is a tie</h3><p>The highest vote count was shared by more than one candidate. A runoff or official resolution is required.</p></div>';
     else out+='<div class="el-winner-card"><div class="el-overline">OFFICIAL RESULT</div><h3>No votes were recorded</h3></div>';
    }
@@ -684,6 +684,14 @@ async function castElectionVote(electionId,candidateId){
  await loadElections();
 }
 async function deleteElectionCandidate(id){if(!cur||!isElectionManager()||!confirm('Delete this candidate?'))return;let {error}=await sup.from('election_candidates').delete().eq('id',id);if(error)return alert(error.message);await loadElections()}
+async function endElectionWinnerTerm(electionId){
+ if(!cur||!isElectionManager())return alert('Admin or Programme Admin only');
+ if(!confirm('End this winner’s leadership access? The official election result and voting history will remain, but this person will lose elected-leader privileges in MCLASS Mail.'))return;
+ let {error}=await sup.from('election_winners').update({leader_active:false}).eq('election_id',electionId).eq('result_status','winner');
+ if(error)return alert('Could not end winner access: '+error.message);
+ alert('Winner leadership access has ended. The election result remains in the official history.');
+ await loadElections();
+}
 async function deleteElection(id){if(!cur||!isElectionManager()||!confirm('Delete this election and its candidates, messages and votes? This cannot be undone.'))return;let {error}=await sup.from('elections').delete().eq('id',id);if(error)return alert(error.message);await loadElections()}
 
 // --- LECTURE-BASED ATTENDANCE ---
@@ -856,4 +864,4 @@ boot();
 <script src="ext4.js?v=10"></script>
 <script src="news.js?v=18"></script>
 <script src="history.js?v=4"></script><script src="library.js?v=9"></script>
-<script src="mail.js?v=5"></script></body></html>
+<script src="mail.js?v=6"></script></body></html>
