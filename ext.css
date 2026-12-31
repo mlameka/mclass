@@ -1228,3 +1228,26 @@ body .content > #t-tutorials.card,
     box-sizing:border-box!important;
   }
 }
+
+
+/* Student saved modules: VClass-style My modules dashboard */
+#mlist .mc-my-modules-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:2px 0 16px;padding:0 2px}
+#mlist .mc-my-modules-top h3,#mlist .mc-all-modules h3{margin:0;color:#172033;font-size:20px;font-weight:800}
+#mlist .mc-my-modules-top p{margin:5px 0 0;color:#64748b;font-size:13px}
+#mlist .mc-my-modules-top a{color:#28558b;font-size:14px;font-weight:800;text-decoration:none}
+#mlist .mc-my-modules-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#mlist .mc-my-module-card{display:flex;min-width:0;min-height:160px;flex-direction:column;align-items:flex-start;gap:12px;padding:18px;background:rgba(255,255,255,.94);border:1px solid #e1e6ec;border-radius:17px;box-shadow:0 2px 7px rgba(15,23,42,.025);cursor:pointer;color:#172033}
+#mlist .mc-my-module-card:hover{border-color:#b8c7d8;box-shadow:0 6px 16px rgba(15,23,42,.07);transform:translateY(-1px)}
+#mlist .mc-my-module-code{padding:5px 10px;border:1px solid #cbd5e1;border-radius:8px;color:#34577f;background:#fff;font-size:12px;font-weight:800}
+#mlist .mc-my-module-card>b{font-size:16px;line-height:1.35;color:#172033}
+#mlist .mc-my-module-status{display:flex;align-items:center;gap:8px;width:100%;margin-top:auto;color:#64748b;font-size:13px}
+#mlist .mc-my-module-status i{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#269d78}
+#mlist .mc-my-module-arrow{margin-left:auto;font-size:20px;color:#8b98a7}
+#mlist .mc-open-my-modules{display:flex;min-height:160px;align-items:center;justify-content:space-between;gap:12px;padding:18px;background:rgba(255,255,255,.12);border:1px dashed #cbd5e1;border-radius:17px;cursor:pointer;color:#28558b}
+#mlist .mc-open-my-modules b{font-size:16px;font-weight:800}
+#mlist .mc-open-my-modules p{margin:8px 0 0;color:#64748b;font-size:13px;line-height:1.5}
+#mlist .mc-open-my-modules>span{font-size:21px;color:#8b98a7}
+#mlist .mc-all-modules{margin-top:30px;scroll-margin-top:90px}
+#mlist .mc-all-modules>h3{margin-bottom:16px}
+@media(max-width:1000px){#mlist .mc-my-modules-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#mlist .mc-my-modules-grid{grid-template-columns:1fr;gap:11px}#mlist .mc-my-module-card,#mlist .mc-open-my-modules{min-height:130px;padding:15px}}
