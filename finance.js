@@ -123,13 +123,40 @@ async function loadFinanceNotifications(){
  if(countBox)countBox.textContent=String(unread);
  if(rowsBox)rowsBox.innerHTML=rows.length?rows.map(function(x){return '<button type="button" onclick="financeOpenNotification(\''+x.id+'\')" style="display:block;text-align:left;width:100%;white-space:normal;border:1px solid '+(x.read_at?'#e2e8f0':'#93c5fd')+';background:'+(x.read_at?'#fff':'#eff6ff')+';border-radius:8px;padding:9px;margin:6px 0;color:#0f172a;cursor:pointer"><b>'+esc(x.title)+'</b><div style="font-size:12px;margin-top:4px">'+esc(x.message)+'</div><small style="color:#64748b">'+date(x.created_at)+(x.read_at?' · Read':' · New')+'</small></button>'}).join(''):'<p>No notifications yet.</p>';
 }
+function restrictFinancialNavigation(){
+ if(!activeUser||['bursar','auditor','internal_auditor'].indexOf(activeUser.role)<0)return;
+ var allowed={th:true,tfinance:true,tset:true,tmail:true};
+ if(activeUser.role==='bursar')allowed.tbu=true;
+ document.querySelectorAll('#sb button').forEach(function(b){
+  if(/doLogout/.test(b.getAttribute('onclick')||''))return;
+  b.style.display=allowed[b.id]?'':'none';
+ });
+ if(!window._financeRoleTabWrapped&&typeof window.tab==='function'){
+  var originalTab=window.tab;
+  window.tab=function(n){
+   var permitted=['home','finance','settings','mail'];
+   if(activeUser&&activeUser.role==='bursar')permitted.push('bursar');
+   if(permitted.indexOf(n)<0)return;
+   return originalTab.apply(this,arguments);
+  };
+  window._financeRoleTabWrapped=true;
+ }
+}
 function setup(){
  if(typeof cur==='undefined'||!cur||!cur.id)return;
- if(activeUser&&activeUser.id===cur.id&&ready)return;
+ if(activeUser&&activeUser.id===cur.id&&ready){restrictFinancialNavigation();return}
  activeUser=cur;ready=true;
  notificationCenter();
  if(cur.role==='student'){studentPanel();return}
- if(roles.indexOf(cur.role)>=0){staffPanel();if(!window._financeTabWrapped&&typeof window.tab==='function'){var old=window.tab;window.tab=function(n){old(n);if(n==='finance')openFinance()};window._financeTabWrapped=true}}
+ if(roles.indexOf(cur.role)>=0){
+  staffPanel();
+  restrictFinancialNavigation();
+  if(!window._financeTabWrapped&&typeof window.tab==='function'){
+   var old=window.tab;
+   window.tab=function(n){var result=old.apply(this,arguments);if(n==='finance')openFinance();return result};
+   window._financeTabWrapped=true;
+  }
+ }
 }
 var attempts=0;var timer=setInterval(function(){attempts++;setup();if(ready||attempts>240)clearInterval(timer)},500);
 })();
