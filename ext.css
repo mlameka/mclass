@@ -1206,9 +1206,15 @@ body .content > #t-tutorials.card,
 #t-tutorials #tutAdmin{background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;}
 
 
-/* Three modules per row on laptop and desktop.
-   Do not depend on body[data-role]: this app does not set that attribute. */
+/* Force three module cards per row on laptop and desktop.
+   Covers both the student grouped grid and the admin/lecturer flat list. */
 @media(min-width:761px){
+  #t-modules #mlist .mc-module-grid{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:16px!important;
+    align-items:stretch!important;
+  }
   #t-modules #mlist:has(> .module-item){
     display:grid!important;
     grid-template-columns:repeat(3,minmax(0,1fr))!important;
