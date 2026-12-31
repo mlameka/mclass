@@ -92,6 +92,53 @@ window.financeImplement=async function(id){
 async function openFinance(){
  await Promise.all([loadBank(),loadTransactions(false),loadAudit(),loadRequests()]);
 }
+
+function financialHome(){
+ var home=$('t-home');if(!home||$('financeHomeDashboard'))return;
+ home.innerHTML='<div id="financeHomeDashboard"><h2>💰 Student Financial Overview</h2><p style="color:#64748b;margin:6px 0 14px">Student tuition, payments and outstanding balances. All figures are read from the MCLASS student fee records.</p><div id="financeHomeStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px;margin:12px 0"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><input id="financeStudentSearch" placeholder="Search name or registration number" oninput="financeFilterStudents()" style="flex:1;min-width:210px;padding:10px;border:1px solid #cbd5e1;border-radius:8px"><select id="financeBalanceFilter" onchange="financeFilterStudents()" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px"><option value="all">All students</option><option value="owing">Outstanding balance</option><option value="clear">Fully paid</option><option value="unset">Tuition not set</option></select><button class="btn btn-blue" onclick="loadFinancialHome()">Refresh</button></div><div id="financeStudentTable" style="overflow-x:auto">Loading student fee records…</div>'+
+ (['internal_auditor','auditor'].indexOf(activeUser.role)>=0?'<div style="margin-top:18px"><h3>🔎 Audit workbench</h3><p style="color:#64748b;font-size:13px">Review recorded fee changes, investigate exceptions and document findings. The auditor cannot edit student fee records.</p><div id="financeAuditExceptions">Loading audit checks…</div><h4 style="margin-top:14px">Recent tuition changes</h4><div id="financeTuitionChanges">Loading change history…</div><h4 style="margin-top:14px">Record an audit finding</h4><div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:8px 0"><input id="auditFindingReg" placeholder="Student registration number (optional)" style="width:100%;padding:9px;margin:4px 0;border:1px solid #cbd5e1;border-radius:6px"><input id="auditFindingTitle" placeholder="Finding title" style="width:100%;padding:9px;margin:4px 0;border:1px solid #cbd5e1;border-radius:6px"><textarea id="auditFindingText" placeholder="Describe what you found and the evidence checked" style="width:100%;min-height:80px;padding:9px;margin:4px 0;border:1px solid #cbd5e1;border-radius:6px"></textarea><textarea id="auditFindingRecommendation" placeholder="Recommended corrective action (optional)" style="width:100%;min-height:60px;padding:9px;margin:4px 0;border:1px solid #cbd5e1;border-radius:6px"></textarea><select id="auditFindingSeverity" style="width:100%;padding:9px;margin:4px 0;border:1px solid #cbd5e1;border-radius:6px"><option value="low">Low severity</option><option value="medium" selected>Medium severity</option><option value="high">High severity</option><option value="critical">Critical</option></select><button class="btn btn-green" onclick="financeCreateFinding()">Save audit finding</button><p id="auditFindingMessage"></p></div><h4>Audit findings register</h4><div id="financeFindings">Loading findings…</div></div>':'')+'</div>';
+ loadFinancialHome();
+}
+var financeStudents=[];
+async function loadFinancialHome(){
+ var target=$('financeStudentTable');if(!target||!activeUser)return;
+ target.textContent='Loading student fee records…';
+ var r=await sup.from('users').select('id,reg_no,name,course_group,tuition_amount,amount_paid,prev_balance,prev_unpaid_pct').eq('role','student').order('reg_no').limit(5000);
+ if(r.error){target.innerHTML='<p style="color:#b91c1c">Student fee records could not be read: '+esc(r.error.message)+'. Check the MCLASS users-table read policy for financial officials.</p>';return}
+ financeStudents=r.data||[];
+ var count=financeStudents.length,total=0,paid=0,balance=0,owing=0,unset=0;
+ financeStudents.forEach(function(x){var fee=Number(x.tuition_amount)||0,p=Number(x.amount_paid)||0,b=Math.max(0,fee-p)+Math.max(0,Number(x.prev_balance)||0);total+=fee;paid+=p;balance+=b;if(b>0||Number(x.prev_unpaid_pct)>0)owing++;if(x.tuition_amount==null)unset++});
+ var stats=$('financeHomeStats');if(stats)stats.innerHTML=[['Students',count],['Tuition set',count-unset],['Tuition expected',money(total)],['Tuition recorded paid',money(paid)],['Outstanding balance',money(balance)],['Students with balances',owing]].map(function(x){return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px"><div style="font-size:12px;color:#64748b">'+x[0]+'</div><b style="font-size:18px">'+x[1]+'</b></div>'}).join('');
+ financeFilterStudents();
+ if(['internal_auditor','auditor'].indexOf(activeUser.role)>=0)await loadAuditorWorkbench();
+}
+window.financeFilterStudents=function(){
+ var target=$('financeStudentTable');if(!target)return;
+ var q=($('financeStudentSearch')&&$('financeStudentSearch').value||'').toLowerCase().trim(),filter=$('financeBalanceFilter')&&$('financeBalanceFilter').value||'all';
+ var rows=financeStudents.filter(function(x){var b=Math.max(0,(Number(x.tuition_amount)||0)-(Number(x.amount_paid)||0))+Math.max(0,Number(x.prev_balance)||0),unset=x.tuition_amount==null;return(!q||String(x.name||'').toLowerCase().includes(q)||String(x.reg_no||'').toLowerCase().includes(q))&&(filter==='all'||(filter==='owing'&&(b>0||Number(x.prev_unpaid_pct)>0))||(filter==='clear'&&!unset&&b===0)||(filter==='unset'&&unset))});
+ target.innerHTML='<table><thead><tr><th>Student</th><th>Reg No.</th><th>Group</th><th>Tuition</th><th>Paid</th><th>Current balance</th><th>Previous balance</th><th>Audit status</th></tr></thead><tbody>'+rows.map(function(x){var fee=Number(x.tuition_amount)||0,p=Number(x.amount_paid)||0,b=Math.max(0,fee-p),prev=Number(x.prev_balance)||0;return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.reg_no)+'</td><td>'+esc(x.course_group)+'</td><td>'+money(fee)+'</td><td>'+money(p)+'</td><td style="color:'+(b>0?'#b91c1c':'#047857')+'">'+money(b)+'</td><td>'+money(prev)+(Number(x.prev_unpaid_pct)>0?' ('+esc(x.prev_unpaid_pct)+'% unpaid)':'')+'</td><td>'+(x.tuition_amount==null?'<b style="color:#b45309">Tuition not set</b>':(b+prev>0?'<b style="color:#b91c1c">Balance due</b>':'<b style="color:#047857">Clear</b>'))+'</td></tr>'}).join('')+'</tbody></table><p style="font-size:12px;color:#64748b;margin-top:6px">Showing '+rows.length+' of '+financeStudents.length+' students. Balance includes previous balance.</p>';
+};
+async function loadAuditorWorkbench(){
+ var changes=$('financeTuitionChanges'),checks=$('financeAuditExceptions'),findings=$('financeFindings');
+ var log=await sup.from('finance_tuition_audit_log').select('id,reg_no,actor_user_id,occurred_at,old_values,new_values').order('occurred_at',{ascending:false}).limit(100);
+ if(changes)changes.innerHTML=log.error?'<p style="color:#b91c1c">Tuition history unavailable: '+esc(log.error.message)+'. Run finance_internal_audit_setup.sql in Supabase first.</p>':((log.data||[]).length?'<table><thead><tr><th>When</th><th>Student</th><th>Changed by (Auth ID)</th><th>Before</th><th>After</th></tr></thead><tbody>'+log.data.map(function(x){return '<tr><td>'+date(x.occurred_at)+'</td><td>'+esc(x.reg_no)+'</td><td>'+esc(x.actor_user_id||'System')+'</td><td>'+esc(JSON.stringify(x.old_values))+'</td><td>'+esc(JSON.stringify(x.new_values))+'</td></tr>'}).join('')+'</tbody></table>':'<p>No tuition changes have been captured yet. New changes will be recorded after the audit migration is installed.</p>'));
+ var anomalies=financeStudents.filter(function(x){var f=Number(x.tuition_amount),p=Number(x.amount_paid),prev=Number(x.prev_balance);return (x.tuition_amount!=null&&(!isFinite(f)||f<0))||(x.amount_paid!=null&&(!isFinite(p)||p<0))||(x.tuition_amount!=null&&x.amount_paid!=null&&p>f)||(prev<0)});
+ if(checks)checks.innerHTML='<p><b>'+anomalies.length+'</b> automatic exception(s) detected from current tuition records.</p>'+(anomalies.length?'<table><thead><tr><th>Student</th><th>Reg</th><th>Issue</th></tr></thead><tbody>'+anomalies.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.reg_no)+'</td><td>'+(Number(x.amount_paid)>Number(x.tuition_amount)?'Recorded paid amount exceeds tuition':(Number(x.tuition_amount)<0?'Negative tuition amount':(Number(x.amount_paid)<0?'Negative paid amount':'Negative previous balance')) )+'</td></tr>'}).join('')+'</tbody></table>':'<p style="color:#047857">No arithmetic exceptions found in the currently loaded student fee records. This does not replace checking receipts and bank/mobile-money statements.</p>');
+ var fr=await sup.from('finance_audit_findings').select('id,reg_no,title,finding,recommendation,severity,status,created_at,resolution_notes').order('created_at',{ascending:false}).limit(100);
+ if(findings)findings.innerHTML=fr.error?'<p style="color:#b91c1c">Findings register unavailable: '+esc(fr.error.message)+'. Run finance_internal_audit_setup.sql in Supabase first.</p>':((fr.data||[]).length?fr.data.map(function(x){return '<div style="border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin:7px 0"><b>'+esc(x.title)+'</b> · '+esc(x.severity.toUpperCase())+' · '+esc(x.status.replace(/_/g,' '))+'<p>Student: '+esc(x.reg_no||'General')+' | '+date(x.created_at)+'</p><p>'+esc(x.finding)+'</p><p>Recommendation: '+esc(x.recommendation||'—')+'</p><p>Resolution: '+esc(x.resolution_notes||'—')+'</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-yellow" onclick="financeUpdateFinding(\''+x.id+'\',\'under_review\')">Mark under review</button><button class="btn btn-green" onclick="financeUpdateFinding(\''+x.id+'\',\'resolved\')">Mark resolved</button><button class="btn btn-blue" onclick="financeUpdateFinding(\''+x.id+'\',\'open\')">Reopen</button></div></div>'}).join(''):'<p>No audit findings have been recorded.</p>'));
+}
+window.financeCreateFinding=async function(){
+ var reg=$('auditFindingReg').value.trim(),student=financeStudents.find(function(x){return String(x.reg_no).toLowerCase()===reg.toLowerCase()}),args={p_student_user_id:student?student.id:null,p_reg_no:reg||null,p_title:$('auditFindingTitle').value.trim(),p_finding:$('auditFindingText').value.trim(),p_recommendation:$('auditFindingRecommendation').value.trim()||null,p_severity:$('auditFindingSeverity').value};
+ var msg=$('auditFindingMessage');if(!args.p_title||!args.p_finding){msg.textContent='Enter a title and finding details.';return}
+ var r=await sup.rpc('finance_create_audit_finding',args);if(r.error){msg.textContent='Could not save: '+r.error.message;return}
+ msg.textContent='Finding saved in the audit register.';$('auditFindingTitle').value='';$('auditFindingText').value='';$('auditFindingRecommendation').value='';await loadAuditorWorkbench();
+};
+window.financeUpdateFinding=async function(id,status){
+ var notes=prompt('Enter resolution or progress notes (required):');if(!notes||!notes.trim())return;
+ var r=await sup.rpc('finance_update_audit_finding',{p_finding_id:id,p_status:status,p_resolution_notes:notes.trim()});
+ if(r.error){alert('Could not update finding: '+r.error.message);return}await loadAuditorWorkbench();
+};
+
 function notificationCenter(){
  if(!activeUser||roles.indexOf(activeUser.role)<0)return;
  if(!$('financeNotificationBell')){
@@ -150,6 +197,7 @@ function setup(){
  if(cur.role==='student'){studentPanel();return}
  if(roles.indexOf(cur.role)>=0){
   staffPanel();
+  if(['bursar','auditor','internal_auditor'].indexOf(cur.role)>=0)financialHome();
   restrictFinancialNavigation();
   if(!window._financeTabWrapped&&typeof window.tab==='function'){
    var old=window.tab;
