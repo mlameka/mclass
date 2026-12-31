@@ -1,0 +1,2 @@
+[functions.vc-account]
+verify_jwt = false
