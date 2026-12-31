@@ -162,15 +162,16 @@ create trigger mclass_check_mail_recipient
 before insert on public.mail_recipients
 for each row execute function public.mclass_check_mail_recipient();
 
--- VC is supervisory: read access to core institutional records, without granting
--- write privileges on marks, tuition, user accounts, or academic records.
-do $$
+-- VC and Chancellor are senior university officials: read access to core
+-- institutional records without granting write privileges or requiring padmin approval.
+do $
 declare t text;
 begin
  foreach t in array array['users','modules','module_files','timetable','lectures','attendance','student_marks','marks','coursework','coursework_answers','requests','banned','elections','election_candidates','election_votes','payment_claims','tuition_payments','blocks','programme_info','student_modules'] loop
   if to_regclass('public.'||t) is not null then
    execute format('drop policy if exists vc_supervisor_read on public.%I',t);
-   execute format('create policy vc_supervisor_read on public.%I for select to authenticated using (public.mc_role() = ''vc'')',t);
+   execute format('drop policy if exists senior_official_read on public.%I',t);
+   execute format('create policy senior_official_read on public.%I for select to authenticated using (public.mc_role() in (''vc'',''chancellor''))',t);
   end if;
  end loop;
-end $$;
+end $;
