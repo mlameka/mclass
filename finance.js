@@ -92,10 +92,42 @@ window.financeImplement=async function(id){
 async function openFinance(){
  await Promise.all([loadBank(),loadTransactions(false),loadAudit(),loadRequests()]);
 }
+function notificationCenter(){
+ if(!activeUser||roles.indexOf(activeUser.role)<0)return;
+ if(!$('financeNotificationBell')){
+  var wrap=el('div',{id:'financeNotificationWrap',style:'position:fixed;right:16px;top:72px;z-index:9999;font-family:inherit'});
+  wrap.innerHTML='<button id="financeNotificationBell" type="button" style="border:1px solid #cbd5e1;border-radius:22px;background:#fff;color:#0f172a;padding:9px 13px;box-shadow:0 2px 10px #0002;font-weight:700;cursor:pointer" onclick="financeToggleNotifications()">🔔 Notifications <span id="financeNotificationCount" style="background:#dc2626;color:white;border-radius:12px;padding:2px 7px;margin-left:4px">0</span></button><div id="financeNotificationPanel" style="display:none;width:min(360px,calc(100vw - 32px));max-height:65vh;overflow:auto;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 8px 30px #0003;margin-top:8px;padding:12px"><b>Bank approval notifications</b><div id="financeNotificationRows" style="margin-top:8px">Loading…</div></div>';
+  document.body.appendChild(wrap);
+ }
+ loadFinanceNotifications();
+ if(!window._financeNotificationTimer)window._financeNotificationTimer=setInterval(loadFinanceNotifications,30000);
+}
+window.financeToggleNotifications=function(){
+ var p=$('financeNotificationPanel');if(!p)return;
+ p.style.display=p.style.display==='none'?'block':'none';
+ if(p.style.display==='block')loadFinanceNotifications();
+};
+window.financeOpenNotification=async function(id){
+ var r=await sup.from('finance_notifications').update({read_at:new Date().toISOString()}).eq('id',id);
+ if(r.error){alert('Could not open notification: '+r.error.message);return}
+ var p=$('financeNotificationPanel');if(p)p.style.display='none';
+ if(typeof window.tab==='function')window.tab('finance');
+ await loadFinanceNotifications();
+};
+async function loadFinanceNotifications(){
+ var rowsBox=$('financeNotificationRows'),countBox=$('financeNotificationCount');
+ if(!activeUser||!$('financeNotificationBell'))return;
+ var r=await sup.from('finance_notifications').select('id,title,message,created_at,read_at').order('created_at',{ascending:false}).limit(15);
+ if(r.error){if(rowsBox)rowsBox.innerHTML='<p style="color:#b91c1c">Notifications unavailable: '+esc(r.error.message)+'</p>';return}
+ var rows=r.data||[],unread=rows.filter(function(x){return !x.read_at}).length;
+ if(countBox)countBox.textContent=String(unread);
+ if(rowsBox)rowsBox.innerHTML=rows.length?rows.map(function(x){return '<button type="button" onclick="financeOpenNotification(\\''+x.id+'\\')" style="display:block;text-align:left;width:100%;white-space:normal;border:1px solid '+(x.read_at?'#e2e8f0':'#93c5fd')+';background:'+(x.read_at?'#fff':'#eff6ff')+';border-radius:8px;padding:9px;margin:6px 0;color:#0f172a;cursor:pointer"><b>'+esc(x.title)+'</b><div style="font-size:12px;margin-top:4px">'+esc(x.message)+'</div><small style="color:#64748b">'+date(x.created_at)+(x.read_at?' · Read':' · New')+'</small></button>'}).join(''):'<p>No notifications yet.</p>';
+}
 function setup(){
  if(typeof cur==='undefined'||!cur||!cur.id)return;
  if(activeUser&&activeUser.id===cur.id&&ready)return;
  activeUser=cur;ready=true;
+ notificationCenter();
  if(cur.role==='student'){studentPanel();return}
  if(roles.indexOf(cur.role)>=0){staffPanel();if(!window._financeTabWrapped&&typeof window.tab==='function'){var old=window.tab;window.tab=function(n){old(n);if(n==='finance')openFinance()};window._financeTabWrapped=true}}
 }
