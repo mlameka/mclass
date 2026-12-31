@@ -1330,3 +1330,39 @@ body .content > #t-tutorials.card,
 }
 #financeBankRequests>div:first-child h4,
 #financeBankRequests>div:first-child p{color:#0f172a!important}
+
+/* Internal Auditor registration: keep typed text readable on the dark campus theme */
+#internalAuditorRegistration input:not([type="checkbox"]):not([type="radio"]),
+#internalAuditorRegistration select,
+#internalAuditorRegistration textarea{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-height:42px!important;
+  box-sizing:border-box!important;
+  padding:10px 12px!important;
+  margin:7px 0!important;
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#0f172a!important;
+  -webkit-text-fill-color:#0f172a!important;
+  border:1px solid #94a3b8!important;
+  border-radius:8px!important;
+  border-bottom:1px solid #94a3b8!important;
+  font-size:14px!important;
+  opacity:1!important;
+  color-scheme:light!important;
+}
+#internalAuditorRegistration input::placeholder,
+#internalAuditorRegistration textarea::placeholder{
+  color:#64748b!important;
+  -webkit-text-fill-color:#64748b!important;
+  opacity:1!important;
+}
+#internalAuditorRegistration input:focus,
+#internalAuditorRegistration select:focus,
+#internalAuditorRegistration textarea:focus{
+  outline:2px solid #2563eb!important;
+  outline-offset:1px!important;
+  border-color:#2563eb!important;
+}
