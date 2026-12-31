@@ -283,7 +283,7 @@ async function delAns(id){if(!confirm('Delete assignment answer?'))return;if(!aw
 async function deleteAssignment(id){if(!confirm('Delete?'))return;if(!await dbOk(sup.from('assignments').delete().eq('id',id),'Delete'))return;loadAll();}
 async function deleteLecture(id){if(!confirm('Delete?'))return;if(!await dbOk(sup.from('lectures').delete().eq('id',id),'Delete'))return;loadAll();}
 async function deleteModule(id){if(!confirm('Delete?'))return;if(!await dbOk(sup.from('modules').delete().eq('id',id),'Delete'))return;loadAll();}
-async function deleteTimetable(id){if(!confirm('Delete?'))return;if(!await dbOk(sup.from('timetable').delete().eq('id',id),'Delete'))return;loadAll();}
+async function deleteTimetable(id){if(!cur||cur.role!=='admin')return alert('Lecturers cannot delete timetable entries.');if(!confirm('Delete?'))return;if(!await dbOk(sup.from('timetable').delete().eq('id',id),'Delete'))return;loadAll();}
 async function deleteTutorial(id){if(!confirm('Delete?'))return;if(!await dbOk(sup.from('tutorials').delete().eq('id',id),'Delete'))return;loadAll();}
 async function deleteAttendance(id){if(!confirm('Delete?'))return;if(!await dbOk(sup.from('attendance').delete().eq('id',id),'Delete'))return;loadAll();loadHome();}
 async function deleteStudent(id,reg){if(!confirm(`Delete ${reg}?`))return;let rs=await callFn('admin-users',{action:'delete',id:id});if(!rs.ok)return alert('Delete failed: '+rs.message);loadAll();loadHome();loadGroups()}
