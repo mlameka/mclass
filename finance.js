@@ -125,7 +125,7 @@ async function loadFinanceNotifications(){
 }
 function restrictFinancialNavigation(){
  if(!activeUser||['bursar','auditor','internal_auditor'].indexOf(activeUser.role)<0)return;
- var allowed={th:true,tfinance:true,tset:true,tmail:true};
+ var allowed={th:true,tfinance:true,tset:true,tmail:true,telections:true};
  if(activeUser.role==='bursar')allowed.tbu=true;
  document.querySelectorAll('#sb button').forEach(function(b){
   if(/doLogout/.test(b.getAttribute('onclick')||''))return;
@@ -134,7 +134,7 @@ function restrictFinancialNavigation(){
  if(!window._financeRoleTabWrapped&&typeof window.tab==='function'){
   var originalTab=window.tab;
   window.tab=function(n){
-   var permitted=['home','finance','settings','mail'];
+   var permitted=['home','finance','settings','mail','elections'];
    if(activeUser&&activeUser.role==='bursar')permitted.push('bursar');
    if(permitted.indexOf(n)<0)return;
    return originalTab.apply(this,arguments);
