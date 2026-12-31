@@ -56,7 +56,8 @@ function approvalControls(x){
  if(['auditor','internal_auditor'].indexOf(role)>=0&&x.status==='submitted')html='<button class="btn btn-green" onclick="financeDecision(\''+x.id+'\',\'auditor\',true)">Approve review</button> <button class="btn btn-red" onclick="financeDecision(\''+x.id+'\',\'auditor\',false)">Reject</button>';
  if(role==='vc'&&x.status==='auditor_approved')html='<button class="btn btn-green" onclick="financeDecision(\''+x.id+'\',\'vc\',true)">Recommend</button> <button class="btn btn-red" onclick="financeDecision(\''+x.id+'\',\'vc\',false)">Reject</button>';
  if(role==='chancellor'&&x.status==='vc_recommended')html='<button class="btn btn-green" onclick="financeDecision(\''+x.id+'\',\'chancellor\',true)">Give final approval</button> <button class="btn btn-red" onclick="financeDecision(\''+x.id+'\',\'chancellor\',false)">Reject</button>';
- if(role==='admin'&&x.status==='approved')html='<button class="btn btn-green" onclick="financeImplement(\''+x.id+'\')">Implement approved change</button>';
+ if(role==='admin'&&x.status==='approved'&&/TEST|NOT REAL|NON-OPERATING/i.test([x.bank_name,x.account_name,x.account_number,x.branch].join(' ')))html='<p style="color:#b45309;font-weight:600">TEST request: implementation is disabled. Fictional details cannot become an active bank account.</p>';
+ if(role==='admin'&&x.status==='approved'&&!/TEST|NOT REAL|NON-OPERATING/i.test([x.bank_name,x.account_name,x.account_number,x.branch].join(' ')))html='<button class="btn btn-green" onclick="financeImplement(\''+x.id+'\')">Implement approved change</button>';
  return html;
 }
 async function loadRequests(){
