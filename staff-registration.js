@@ -24,6 +24,9 @@
     }
   });
 
+  const staffPanel = document.getElementById('t-students');
+  const bursarName = document.getElementById('bn');
+
   // Chancellor and Vice Chancellor are provisioned through the secure
   // Main-Admin-only Auth + public.users workflow, not the ordinary staff form.
   const seniorPanel = document.createElement('div');
@@ -51,7 +54,7 @@
       actionButton.textContent = isVc ? 'Replace Vice Chancellor Login' : 'Create Chancellor Account';
     });
     actionButton.addEventListener('click', async function () {
-      if (!window.cur || window.cur.role !== 'admin') return alert('Only the Main Admin can manage these accounts.');
+      if (!cur || cur.role !== 'admin') return alert('Only the Main Admin can manage these accounts.');
       const role = roleSelect.value;
       const name = nameInput.value.trim();
       const password = document.getElementById('seniorPassword').value;
@@ -85,8 +88,6 @@
   }
 
   // Internal Auditor is a staff role, separate from student and lecturer registration.
-  const staffPanel = document.getElementById('t-students');
-  const bursarName = document.getElementById('bn');
   if (staffPanel && bursarName && !document.getElementById('internalAuditorRegistration')) {
     const card = document.createElement('div');
     card.id = 'internalAuditorRegistration';
@@ -103,7 +104,7 @@
   }
 
   window.addInternalAuditor = async function () {
-    if (!window.cur || window.cur.role !== 'admin') return alert('Only the Main Admin can register an Internal Auditor.');
+    if (!cur || cur.role !== 'admin') return alert('Only the Main Admin can register an Internal Auditor.');
     const n = document.getElementById('ian').value.trim();
     const r = document.getElementById('iar').value.trim();
     const p = document.getElementById('iap').value;
@@ -142,7 +143,7 @@
 
   // Replace the lecturer registration handler so no student course field is read or saved.
   window.addLecturer = async function () {
-    if (!window.cur || window.cur.role !== 'admin') return alert('Only the Main Admin can register lecturers.');
+    if (!cur || cur.role !== 'admin') return alert('Only the Main Admin can register lecturers.');
     const n = document.getElementById('ln').value.trim();
     const r = document.getElementById('lr2').value.trim();
     const g = document.getElementById('lgroups').value.trim();
