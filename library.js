@@ -38,7 +38,7 @@ const books=[
 {level:'University',subject:'Agriculture',title:'Agriculture Open Textbooks and FAO Library',source:'FAO',description:'Free technical and educational publications on agriculture, food security and natural resources.',url:'https://www.fao.org/publications/en/'},
 {level:'University',subject:'Literature',title:'World Literature Collection',source:'Project Gutenberg',description:'Thousands of free public-domain literary works, including novels, plays and poetry.',url:'https://www.gutenberg.org/'}
 ];
-let mounted=false;
+let mounted=false,remoteTimer=null,remoteRequest=0,remoteBooks=[];
 window.loadMclassLibrary=function(){
 const root=document.getElementById('mclassLibrary');if(!root)return;
 if(!mounted){root.innerHTML=`
@@ -54,7 +54,8 @@ if(!mounted){root.innerHTML=`
 <p style="font-size:11px;color:#64748b;line-height:1.5;margin-top:14px">Access note: MCLASS links to legally free books and learning collections hosted by their publishers. Some providers may ask you to create a free account. Availability and language options depend on the provider. This catalogue is being expanded; it is not yet every textbook used by every school or university.</p>`;
 const level=root.querySelector('#libLevel'),subject=root.querySelector('#libSubject'),search=root.querySelector('#libSearch');
 [...new Set(books.map(b=>b.subject))].sort().forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;subject.appendChild(o)});
-[level,subject,search].forEach(el=>el.addEventListener('input',render));
+[level,subject].forEach(el=>el.addEventListener('change',render));
+search.addEventListener('input',()=>{render();clearTimeout(remoteTimer);remoteTimer=setTimeout(searchInternet,450)});
 mounted=true;
 }
 render();
@@ -62,10 +63,41 @@ function render(){
 const root=document.getElementById('mclassLibrary');if(!root)return;
 const level=root.querySelector('#libLevel').value,subject=root.querySelector('#libSubject').value,q=root.querySelector('#libSearch').value.trim().toLowerCase();
 const filtered=books.filter(b=>(!level||b.level===level)&&(!subject||b.subject===subject)&&(!q||[b.title,b.subject,b.source,b.description,b.level].join(' ').toLowerCase().includes(q)));
-root.querySelector('#libCount').textContent=filtered.length+' free learning resource'+(filtered.length===1?'':'s')+' found';
 const grid=root.querySelector('#libGrid');grid.innerHTML='';
-if(!filtered.length){grid.innerHTML='<div class="lib-empty" style="grid-column:1/-1">No matching book found yet. Try another subject or search term.</div>';return;}
-filtered.forEach(b=>{const card=document.createElement('article');card.className='lib-book';const tag=document.createElement('span');tag.className='lib-level';tag.textContent=b.level;const h=document.createElement('h3');h.textContent=b.title;const src=document.createElement('div');src.className='lib-source';src.textContent=b.subject+' · '+b.source;const p=document.createElement('p');p.textContent=b.description;const a=document.createElement('a');a.className='lib-open';a.href=b.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='📖 Read / Get book free';card.append(tag,h,src,p,a);grid.appendChild(card);});
+filtered.forEach(b=>addCard(grid,{level:b.level,title:b.title,subject:b.subject,source:b.source,description:b.description,url:b.url,button:'📖 Read / Get book free'}));
+remoteBooks.forEach(b=>addCard(grid,b));
+root.querySelector('#libCount').textContent=(filtered.length+remoteBooks.length)+' matching free resource'+(filtered.length+remoteBooks.length===1?'':'s')+(q?' · including internet results':'');
+if(!filtered.length&&!remoteBooks.length)grid.innerHTML='<div class="lib-empty" style="grid-column:1/-1">No matching book found yet. Try another subject or search term.</div>';
+}
+function addCard(grid,b){
+const card=document.createElement('article');card.className='lib-book';
+const tag=document.createElement('span');tag.className='lib-level';tag.textContent=b.level||'Open access';
+const h=document.createElement('h3');h.textContent=b.title;
+const src=document.createElement('div');src.className='lib-source';src.textContent=[b.subject,b.source].filter(Boolean).join(' · ');
+const p=document.createElement('p');p.textContent=b.description||'Open Library catalogue record. Check the book page for its free online reading options.';
+const a=document.createElement('a');a.className='lib-open';a.href=b.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=b.button||'📖 Open free book';
+card.append(tag,h,src,p,a);grid.appendChild(card);
+}
+async function searchInternet(){
+const root=document.getElementById('mclassLibrary');if(!root)return;
+const input=root.querySelector('#libSearch'),q=input.value.trim(),level=root.querySelector('#libLevel').value,subject=root.querySelector('#libSubject').value;
+const request=++remoteRequest;remoteBooks=[];
+if(q.length<2){render();return;}
+root.querySelector('#libCount').textContent='Searching the internet for free-to-read books…';
+try{
+const terms=[q,subject].filter(Boolean).join(' ');
+const url='https://openlibrary.org/search.json?q='+encodeURIComponent(terms)+'&fields=key,title,author_name,first_publish_year,ebook_access,ia,subject&limit=40';
+const response=await fetch(url,{headers:{Accept:'application/json'}});
+if(!response.ok)throw new Error('Online catalogue unavailable');
+const data=await response.json();if(request!==remoteRequest)return;
+remoteBooks=(data.docs||[]).filter(x=>x.ebook_access==='public'&&x.key&&x.title).slice(0,20).map(x=>({level:level||'All levels',title:x.title,subject:subject||((x.subject||[])[0]||'General'),source:'Open Library · Internet search',description:'By '+((x.author_name||[]).slice(0,3).join(', ')||'Author not listed')+(x.first_publish_year?' · First published '+x.first_publish_year:'')+'. Listed as publicly readable in Open Library.',url:'https://openlibrary.org'+x.key,button:'📖 Read free online'}));
+if(request===remoteRequest)render();
+}catch(error){
+if(request!==remoteRequest)return;
+remoteBooks=[];
+const count=root.querySelector('#libCount');if(count)count.textContent='The online book catalogue could not be reached just now. Your built-in library is still available; please try searching again.';
+render();
+}
 }
 };
 })();
