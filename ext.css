@@ -1134,3 +1134,17 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{
 #t-tutorials .mc-tutorial-delete{margin-top:8px;border:0;border-radius:7px;padding:6px 10px;background:#fff1f2;color:#b42332;font-weight:700}
 @media(max-width:1000px){#t-tutorials .mc-tutorial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){#t-tutorials{padding:14px!important}#t-tutorials .mc-tutorial-grid{grid-template-columns:1fr;gap:15px}#t-tutorials .mc-tutorial-art{height:195px}}
+
+/* Compact tutorial upload controls and keep three cards per desktop row */
+#t-tutorials #tutAdmin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;max-width:760px;padding:12px!important;margin:0 0 20px!important;align-items:center}
+#t-tutorials #tutAdmin>input,#t-tutorials #tutAdmin>select{width:100%!important;box-sizing:border-box;margin:0!important;min-height:38px;padding:8px 10px!important}
+#t-tutorials #tutAdmin>label{grid-column:1/-1;margin:2px 0 0!important;font-size:12px}
+#t-tutorials #tutAdmin>.file-box{margin:0!important;min-width:0}
+#t-tutorials #tutAdmin>.file-box input{max-width:100%;font-size:12px}
+#t-tutorials #tutAdmin>button{width:100%!important;margin:0!important;min-height:38px;padding:8px 12px!important}
+#t-tutorials .mc-tutorial-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#t-tutorials .mc-tutorial-art{height:185px;padding:20px}
+#t-tutorials .mc-tutorial-number{left:20px;top:18px}
+#t-tutorials .mc-tutorial-body{padding:16px 18px 14px}
+@media(max-width:900px){#t-tutorials .mc-tutorial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#t-tutorials #tutAdmin{grid-template-columns:1fr;max-width:none}#t-tutorials #tutAdmin>label{grid-column:auto}#t-tutorials .mc-tutorial-grid{grid-template-columns:1fr}}
