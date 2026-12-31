@@ -150,7 +150,7 @@ body[data-role="admin"] #examAdminBox,body[data-role="admin"] #lecturerExamMarks
 tr.rq-row td{color:#fde68a!important;font-weight:800}
 .rq-dots{font-size:16px!important;padding:2px 10px!important}
 /* Package 4: programme admin */
-body[data-role="admin"] #modAdmin,body[data-role="lecturer"] #modAdmin,body[data-role="admin"] #timeAdmin,body[data-role="lecturer"] #timeAdmin,body[data-role="admin"] #modFileBox,body[data-role="lecturer"] #modFileBox{display:none!important}
+/* Module controls are role-managed by init(); do not hide admin or lecturer module controls here. */
 body[data-role="admin"] #mlist .del,body[data-role="lecturer"] #mlist .del,body[data-role="admin"] #tlist .del,body[data-role="lecturer"] #tlist .del{display:none!important}
 .mc-grp[data-role="student"] [onclick*="resetUserPw"]{display:none!important}
 .pa-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:6px 0}.pa-row input,.pa-row select{max-width:220px;display:inline-block}
