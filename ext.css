@@ -1204,3 +1204,22 @@ body .content > #t-tutorials.card,
 #t-tutorials #tutList,
 #t-tutorials .mc-tutorial-grid{background:transparent!important;background-color:transparent!important;}
 #t-tutorials #tutAdmin{background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;}
+
+
+/* Three modules per row on laptop and desktop for programme admin and lecturers */
+@media(min-width:761px){
+  body[data-role="admin"] #t-modules #mlist,
+  body[data-role="lecturer"] #t-modules #mlist{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:16px!important;
+    align-items:stretch!important;
+  }
+  body[data-role="admin"] #t-modules #mlist > .module-item,
+  body[data-role="lecturer"] #t-modules #mlist > .module-item{
+    min-width:0!important;
+    margin:0!important;
+    height:100%;
+    box-sizing:border-box;
+  }
+}
