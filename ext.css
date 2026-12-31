@@ -1148,3 +1148,10 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{
 #t-tutorials .mc-tutorial-body{padding:16px 18px 14px}
 @media(max-width:900px){#t-tutorials .mc-tutorial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#t-tutorials #tutAdmin{grid-template-columns:1fr;max-width:none}#t-tutorials #tutAdmin>label{grid-column:auto}#t-tutorials .mc-tutorial-grid{grid-template-columns:1fr}}
+
+/* Ensure tutorial form text is visible while typing */
+#t-tutorials #tutAdmin input:not([type="file"]),
+#t-tutorials #tutAdmin select{color:#172033!important;background:#fff!important;-webkit-text-fill-color:#172033!important;opacity:1!important}
+#t-tutorials #tutAdmin input:not([type="file"]):focus,
+#t-tutorials #tutAdmin select:focus{outline:2px solid #3079b5!important;outline-offset:1px}
+#t-tutorials #tutAdmin input::placeholder{color:#8491a2!important;-webkit-text-fill-color:#8491a2!important;opacity:1!important}
