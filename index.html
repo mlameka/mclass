@@ -95,6 +95,7 @@
 <hr style="margin:14px 0;border:0;border-top:1px solid #bbf7d0">
 <h4>ADD CANDIDATE</h4>
 <select id="eCandidateElection" style="width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"><option value="">Select election</option></select>
+<select id="eCandidateAccount" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px"><option value="">Select candidate MCLASS student account ID</option></select>
 <input id="eCandidateName" placeholder="Candidate full name" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
 <select id="eCandidateHonorific" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px"><option value="">Select title (required)</option><option value="MR.">Mr.</option><option value="MS.">Ms.</option></select>
 <input id="eCandidatePosition" placeholder="Position being contested" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
@@ -587,6 +588,9 @@ async function loadElections(){
   if(isElectionManager()){
    let opts='<option value="">Select election</option>'+electionCache.map(e=>'<option value="'+e.id+'">'+escapeElectionText(e.title)+'</option>').join('');
    document.getElementById('eCandidateElection').innerHTML=opts;
+   let {data:studentAccounts,error:studentAccountError}=await sup.from('users').select('id,reg_no,name').eq('role','student').order('reg_no').limit(3000);
+   if(studentAccountError)throw studentAccountError;
+   document.getElementById('eCandidateAccount').innerHTML='<option value="">Select candidate MCLASS student account ID</option>'+(studentAccounts||[]).map(u=>'<option value="'+u.id+'">'+escapeElectionText(u.reg_no)+' · '+escapeElectionText(u.name||'Student')+'</option>').join('');
   }
   if(!active.length){host.innerHTML='<div class="module-item"><b>No election is open right now.</b><p style="margin-top:6px">Published elections will appear here during their announced voting period.</p></div>';scheduleElectionRefresh();return}
   let out='';
@@ -644,13 +648,13 @@ async function createElection(){
 }
 async function addElectionCandidate(){
  if(!cur||!isElectionManager())return alert('Admin or Programme Admin only');
- let election_id=document.getElementById('eCandidateElection').value,name=document.getElementById('eCandidateName').value.trim(),honorific=document.getElementById('eCandidateHonorific').value,position=document.getElementById('eCandidatePosition').value.trim(),file=document.getElementById('eCandidatePhoto').files[0],st=document.getElementById('eCandidateStatus');
- if(!election_id||!name||!honorific||!position)return alert('Select an election, title, candidate name and position');
+ let election_id=document.getElementById('eCandidateElection').value,candidate_user_id=document.getElementById('eCandidateAccount').value,name=document.getElementById('eCandidateName').value.trim(),honorific=document.getElementById('eCandidateHonorific').value,position=document.getElementById('eCandidatePosition').value.trim(),file=document.getElementById('eCandidatePhoto').files[0],st=document.getElementById('eCandidateStatus');
+ if(!election_id||!candidate_user_id||!name||!honorific||!position)return alert('Select an election, candidate MCLASS account ID, title and position');
  st.innerText='Saving candidate...';let photo_url=null;
  if(file){if(!file.type.startsWith('image/'))return alert('Choose an image file');if(file.size>5*1024*1024)return alert('Candidate photo must be 5 MB or smaller');let path='election-candidates/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');let up=await sup.storage.from('mclass-files').upload(path,file,{upsert:false});if(up.error){st.innerText='Photo upload failed: '+up.error.message;return}photo_url=sup.storage.from('mclass-files').getPublicUrl(path).data.publicUrl}
- let {error}=await sup.from('election_candidates').insert([{election_id,name,honorific,position,photo_url}]);
+ let {error}=await sup.from('election_candidates').insert([{election_id,candidate_user_id,name,honorific,position,photo_url}]);
  if(error){st.innerText='Could not add candidate: '+error.message;return}
- st.innerText='Candidate added.';['eCandidateName','eCandidateHonorific','eCandidatePosition','eCandidatePhoto'].forEach(id=>{let el=document.getElementById(id);if(el.type==='file')el.value='';else el.value=''});await loadElections();
+ st.innerText='Candidate added.';['eCandidateAccount','eCandidateName','eCandidateHonorific','eCandidatePosition','eCandidatePhoto'].forEach(id=>{let el=document.getElementById(id);if(el.type==='file')el.value='';else el.value=''});await loadElections();
 }
 async function castElectionVote(electionId,candidateId){
  if(!cur||!cur.id)return alert('Please sign in first');
@@ -833,4 +837,4 @@ boot();
 <script src="ext4.js?v=10"></script>
 <script src="news.js?v=18"></script>
 <script src="history.js?v=4"></script><script src="library.js?v=9"></script>
-<script src="mail.js?v=4"></script></body></html>
+<script src="mail.js?v=5"></script></body></html>
