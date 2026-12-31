@@ -160,7 +160,7 @@ begin
       'provider', case when tg_op = 'DELETE' then old.provider else new.provider end
     )
   );
-  return coalesce(new, old);
+  return new;
 end;
 $$;
 
