@@ -53,6 +53,54 @@ create policy mail_recipient_mark_read on public.mail_recipients for update to a
 using (recipient_user_id=(select id from public.users where auth_id=auth.uid() limit 1))
 with check (recipient_user_id=(select id from public.users where auth_id=auth.uid() limit 1));
 
+-- Enforce the student/staff recipient directory rules in the database too.
+-- Students may message central administration and staff assigned to their group,
+-- but may never message another student. Staff may message staff or student groups.
+create or replace function public.mclass_check_mail_recipient()
+returns trigger
+language plpgsql
+security definer
+set search_path=public
+as $
+declare
+ sender public.users%rowtype;
+ recipient public.users%rowtype;
+begin
+ select u.* into sender
+ from public.mail_messages m
+ join public.users u on u.id=m.sender_user_id
+ where m.id=new.message_id;
+
+ select * into recipient from public.users where id=new.recipient_user_id;
+
+ if sender.id is null or recipient.id is null then
+   raise exception 'Mail sender or recipient account was not found';
+ end if;
+
+ if lower(coalesce(sender.role,''))='student' then
+   if lower(coalesce(recipient.role,''))='student' then
+     raise exception 'Student-to-student messaging is not allowed';
+   end if;
+   if lower(coalesce(recipient.role,'')) not in ('admin','vc') and not exists (
+     select 1
+     from unnest(string_to_array(coalesce(sender.course_group,''),',')) sg
+     join unnest(string_to_array(coalesce(recipient.course_group,''),',')) rg
+       on lower(trim(sg))=lower(trim(rg))
+     where trim(sg)<>''
+   ) then
+     raise exception 'Students may contact only central administration or staff assigned to their group';
+   end if;
+ end if;
+
+ return new;
+end;
+$;
+
+drop trigger if exists mclass_check_mail_recipient on public.mail_recipients;
+create trigger mclass_check_mail_recipient
+before insert on public.mail_recipients
+for each row execute function public.mclass_check_mail_recipient();
+
 -- VC is supervisory: read access to core institutional records, without granting
 -- write privileges on marks, tuition, user accounts, or academic records.
 do $$
