@@ -1161,3 +1161,10 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{
 #t-tutorials #tutAdmin select{background:rgba(255,255,255,.12)!important;color:#172033!important;-webkit-text-fill-color:#172033!important;border:1px solid rgba(100,116,139,.35)!important;box-shadow:none!important}
 #t-tutorials #tutAdmin input:not([type="file"]):focus,
 #t-tutorials #tutAdmin select:focus{background:rgba(255,255,255,.20)!important}
+
+/* Fully transparent MCLASS tutorial upload panel and fields */
+#t-tutorials #tutAdmin{background:transparent!important;background-color:transparent!important;border-color:rgba(100,116,139,.28)!important;box-shadow:none!important}
+#t-tutorials #tutAdmin input:not([type="file"]),
+#t-tutorials #tutAdmin select{background:transparent!important;background-color:transparent!important;color:#172033!important;-webkit-text-fill-color:#172033!important;box-shadow:none!important}
+#t-tutorials #tutAdmin input:not([type="file"]):focus,
+#t-tutorials #tutAdmin select:focus{background:rgba(255,255,255,.06)!important;background-color:rgba(255,255,255,.06)!important}
