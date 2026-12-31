@@ -204,7 +204,7 @@ async function renderStudentModules(){
  var mods=mq.data||[];
  var sq=await sup.from('student_modules').select('module_id').eq('reg_no',cur.reg_no);var sel={};(sq.data||[]).forEach(function(x){sel[String(x.module_id)]=1});
  var fq=mods.length?await sup.from('module_files').select('*').in('module_id',mods.map(function(m){return m.id})):{data:[]};var files={};(fq.data||[]).forEach(function(f){(files[f.module_id]=files[f.module_id]||[]).push(f)});
- box.innerHTML=head+'<div class="mc-cap" style="font-size:12px;margin-bottom:8px">'+esc(place(g,pl.year_of_study,pl.semester))+'. TICK YOUR MODULES AND PRESS SAVE CHANGES. A MODULE IS INACTIVE UNTIL YOU SAVE IT.</div><div class="sm-cols">'+blocks.map(function(b){
+ box.innerHTML=head+'<div class="mc-cap" style="font-size:12px;margin-bottom:8px">'+esc(place(g,pl.year_of_study,pl.semester))+'. TICK YOUR MODULES AND PRESS SAVE CHANGES.</div><div class="sm-cols">'+blocks.map(function(b){
   var ms=mods.filter(function(m){return String(m.block_id)===String(b.id)});
   return '<div class="sm-col"><div class="mc-group-title">'+esc(blockLabel(b))+'</div>'+(ms.map(function(m,i){var on=!!sel[String(m.id)];
    return '<div class="sm-mod'+(on?' on':'')+'"><label><input type="checkbox" data-m="'+esc(m.id)+'"'+(on?' checked':'')+'> <b>'+(i+1)+'. '+esc(m.code)+'</b> '+esc(m.name||m.title)+' ('+(m.credit_units||3)+' CU)</label>'+
