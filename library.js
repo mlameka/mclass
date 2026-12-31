@@ -55,7 +55,7 @@ if(!mounted){root.innerHTML=`
 const level=root.querySelector('#libLevel'),subject=root.querySelector('#libSubject'),search=root.querySelector('#libSearch');
 [...new Set(books.map(b=>b.subject))].sort().forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;subject.appendChild(o)});
 [level,subject].forEach(el=>el.addEventListener('change',render));
-search.addEventListener('input',()=>{render();clearTimeout(remoteTimer);remoteTimer=setTimeout(searchInternet,450)});
+search.addEventListener('input',()=>{remoteBooks=[];render();clearTimeout(remoteTimer);remoteTimer=setTimeout(searchInternet,450)});
 mounted=true;
 }
 render();
