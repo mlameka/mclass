@@ -1002,6 +1002,20 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{
 }
 
 
+
+/* Match tutorial cards to the lecture-card presentation */
+#t-tutorials .mc-tutorial-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:rgba(255,255,255,.94);border:1px solid #e1e6ee;border-radius:15px;box-shadow:0 3px 12px rgba(15,23,42,.06);color:#1f2937}
+#t-tutorials .mc-tutorial-art{height:150px;min-height:150px;padding:20px;background:linear-gradient(122deg,#174b78 0%,#23669c 58%,#1e5789 100%)}
+#t-tutorials .mc-tutorial-art-copy{width:66%;padding-top:18px}
+#t-tutorials .mc-tutorial-art-copy h3{font-size:clamp(16px,1.35vw,21px)}
+#t-tutorials .mc-tutorial-play{width:48px;height:48px}
+#t-tutorials .mc-tutorial-body{padding:18px 22px 16px;flex:1}
+#t-tutorials .mc-tutorial-body h4{font-size:16px;color:#172033;font-weight:800}
+#t-tutorials .mc-tutorial-body p{font-size:13px;color:#64748b;min-height:0}
+#t-tutorials .mc-tutorial-actions{padding-top:13px;border-top:1px solid #e8ebef}
+#t-tutorials .mc-tutorial-watch{min-height:44px;border-radius:8px}
+@media(max-width:650px){#t-tutorials .mc-tutorial-art{height:145px;min-height:145px}#t-tutorials .mc-tutorial-body{padding:16px 18px}}
+
 /* VClass-inspired lecture schedule cards */
 #llist .mc-lecture-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:18px 0}
 #llist .mc-lecture-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:rgba(255,255,255,.94);border:1px solid #e1e6ee;border-radius:15px;box-shadow:0 3px 12px rgba(15,23,42,.06);color:#1f2937}
