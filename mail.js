@@ -23,8 +23,8 @@ window.loadMclassMail=async function(){
    if(ue)throw ue;
    var found=users||[],missing=ids.filter(x=>!found.some(u=>String(u.reg_no).toLowerCase()===x.toLowerCase()));
    if(missing.length)throw new Error('Unknown recipient IDs: '+missing.join(', '));
-   var {data:msg,error:me}=await sup.from('mail_messages').insert([{sender_user_id:me.id,sender_name:me.name||me.reg_no,sender_role:String(me.role).toUpperCase(),subject,body}]).select('id').single();
-   if(me)throw me;
+   var {data:msg,error:msgErr}=await sup.from('mail_messages').insert([{sender_user_id:me.id,sender_name:me.name||me.reg_no,sender_role:String(me.role).toUpperCase(),subject,body}]).select('id').single();
+   if(msgErr)throw msgErr;
    var rows=found.map(u=>({message_id:msg.id,recipient_user_id:u.id}));
    var {error:re}=await sup.from('mail_recipients').insert(rows);if(re){await sup.from('mail_messages').delete().eq('id',msg.id);throw re}
    alert('Official mail sent to '+found.length+' recipient(s).');window.loadMclassMail();
