@@ -2,6 +2,13 @@
 -- Run once in Supabase SQL Editor after finance_setup.sql.
 -- Records changes to legacy student tuition fields and provides an audit findings register.
 
+-- Allow the Internal Auditor to inspect student identity and fee fields only at query level.
+-- Existing policies remain in place; this policy adds student-row visibility for audit review.
+drop policy if exists finance_internal_auditor_read_students on public.users;
+create policy finance_internal_auditor_read_students
+on public.users for select to authenticated
+using (public.mc_role() in ('internal_auditor','auditor') and role = 'student');
+
 create table if not exists public.finance_tuition_audit_log (
   id bigint generated always as identity primary key,
   student_user_id uuid not null references public.users(id) on delete restrict,
