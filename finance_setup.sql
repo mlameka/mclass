@@ -94,9 +94,9 @@ stable
 security definer
 set search_path = public
 set row_security = off
-as $
+as $$
   select id from public.users where auth_id = auth.uid() limit 1
-$;
+$$;
 
 alter table public.finance_payment_transactions enable row level security;
 alter table public.finance_bank_accounts enable row level security;
