@@ -1089,7 +1089,7 @@ body[data-mc-season="christmas"] #mcOccasionBanner .mc-real-tree{
 #t-modules .mc-vclass-student-profile b{font-size:14px;color:#172033;white-space:nowrap}
 #t-modules .mc-vclass-student-profile small{font-size:12px;color:#64748b;white-space:nowrap}
 #t-modules #mcVclassStudentAvatar{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:#2457a6;color:#fff;font-size:15px;font-weight:800}
-#t-modules #modAdmin{display:none!important}
+/* Admin/lecturer module controls remain visible; student visibility is set at login. */
 #t-modules #mlist{display:block!important;padding:0 10px 30px!important;background:transparent!important;border:0!important;box-shadow:none!important}
 #t-modules .mc-student-module-intro{display:none!important}
 #t-modules .mc-module-term{margin:22px 0 28px}
