@@ -129,6 +129,20 @@ if(!mounted){root.innerHTML=`
 </style>
 <section class="lib-hero"><h2>📚 MCLASS Study Library</h2><p>Find books and learning materials from nursery through university, including Ugandan curriculum resources from the National Curriculum Development Centre (NCDC). Choose your level and subject, or search online. Each item is labelled as a free learner resource, official syllabus, or library catalogue record so you know what opens.</p></section>
 <div class="lib-controls"><select id="libLevel" aria-label="Level of study"><option value="">All levels</option><option>Nursery</option><option>Primary</option><option>Secondary</option><option>A-Level</option><option>University</option></select><select id="libSubject" aria-label="Subject"><option value="">All subjects</option></select><input id="libSearch" type="search" placeholder="Search book title, subject or topic..." aria-label="Search books"></div>
+<div id="libAdminShelf" style="margin:16px 0;padding:15px;border:2px solid #0f766e;border-radius:13px;background:#f0fdfa">
+<h3 style="color:#115e59;margin-bottom:6px">📘 Programme Admin Book Uploads</h3>
+<p style="font-size:12px;color:#475569;line-height:1.5;margin-bottom:10px">A separate collection of books uploaded by the Programme Admin. All registered MCLASS users can read these books.</p>
+<div id="libUploadPanel" style="display:none;background:#fff;padding:12px;border:1px solid #99f6e4;border-radius:10px;margin-bottom:12px">
+<h4 style="margin-bottom:8px">Add a book for all MCLASS users</h4>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<input id="libUploadTitle" placeholder="Book title *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px"><input id="libUploadAuthor" placeholder="Author / publisher" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px">
+<select id="libUploadLevel" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px"><option value="">Select level</option><option>Nursery</option><option>Primary</option><option>Secondary</option><option>A-Level</option><option>University</option><option>General</option></select><input id="libUploadSubject" placeholder="Subject *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px"></div>
+<textarea id="libUploadDescription" placeholder="Short description (optional)" style="width:100%;min-height:60px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-top:8px"></textarea>
+<input id="libUploadFile" type="file" accept="application/pdf,.pdf" style="display:block;width:100%;padding:10px;margin:8px 0;border:1px dashed #0f766e;border-radius:8px">
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:11px;color:#334155;margin:8px 0"><input id="libUploadRights" type="checkbox" style="margin-top:2px"> I confirm MCLASS is authorised to share this PDF with registered users, or it is openly licensed / public domain.</label>
+<button id="libUploadButton" type="button" class="btn btn-green">⬆ Upload book</button><span id="libUploadStatus" role="status" style="font-size:12px;margin-left:8px"></span>
+<p style="font-size:10px;color:#64748b;margin-top:7px">PDF only · maximum 50 MB. Do not upload copyrighted books unless you have permission to distribute them.</p></div>
+<div id="libUploadedBooks" class="lib-grid"><div class="lib-empty" style="grid-column:1/-1">Loading Programme Admin books…</div></div></div>
 <div class="lib-summary" id="libCount" aria-live="polite"></div><div class="lib-grid" id="libGrid"></div>
 <p style="font-size:11px;color:#64748b;line-height:1.5;margin-top:14px">Access note: NCDC prototype books and syllabuses are linked where publicly hosted. The NCDC Orange Book is the official catalogue of NCDC publications and materials certified for use in Ugandan schools. Some commercial textbooks are copyrighted and may only be available through school or public libraries or purchase; catalogue links are not free PDF downloads. Always confirm the edition used by your school.</p>`;
 const level=root.querySelector('#libLevel'),subject=root.querySelector('#libSubject'),search=root.querySelector('#libSearch');
@@ -136,8 +150,59 @@ const level=root.querySelector('#libLevel'),subject=root.querySelector('#libSubj
 [level,subject].forEach(el=>el.addEventListener('change',render));
 search.addEventListener('input',()=>{remoteBooks=[];render();clearTimeout(remoteTimer);remoteTimer=setTimeout(searchInternet,450)});
 mounted=true;
+initProgrammeAdminShelf();
 }
 render();
+const LIB_UPLOAD_BUCKET='mclass-library-books';
+async function initProgrammeAdminShelf(){
+ const panel=document.getElementById('libUploadPanel');
+ if(panel)panel.style.display=(typeof isProgrammeAdmin==='function'&&isProgrammeAdmin())?'block':'none';
+ const btn=document.getElementById('libUploadButton');if(btn)btn.onclick=uploadProgrammeAdminBook;
+ await loadProgrammeAdminBooks();
+}
+async function loadProgrammeAdminBooks(){
+ const shelf=document.getElementById('libUploadedBooks');if(!shelf)return;
+ shelf.innerHTML='<div class="lib-empty" style="grid-column:1/-1">Loading uploaded books…</div>';
+ try{
+  const {data,error}=await sup.from('library_uploaded_books').select('id,title,author,subject,level,description,storage_path,created_at').order('created_at',{ascending:false});
+  if(error)throw error;shelf.innerHTML='';
+  if(!data||!data.length){shelf.innerHTML='<div class="lib-empty" style="grid-column:1/-1">No books have been uploaded here yet.</div>';return;}
+  data.forEach(book=>{
+   const card=document.createElement('article');card.className='lib-book';
+   const tag=document.createElement('span');tag.className='lib-level';tag.textContent=book.level||'General';
+   const title=document.createElement('h3');title.textContent=book.title||'Untitled book';
+   const meta=document.createElement('div');meta.className='lib-source';meta.textContent=[book.subject,book.author].filter(Boolean).join(' · ');
+   const desc=document.createElement('p');desc.textContent=book.description||'PDF uploaded by the Programme Admin.';
+   const open=document.createElement('button');open.className='btn btn-blue';open.textContent='📖 Open book';open.style.marginTop='auto';
+   open.onclick=async()=>{open.disabled=true;try{const {data,error}=await sup.storage.from(LIB_UPLOAD_BUCKET).createSignedUrl(book.storage_path,300);if(error)throw error;const w=window.open(data.signedUrl,'_blank','noopener');if(!w)window.location.href=data.signedUrl;}catch(e){alert('Could not open this book: '+(e.message||e));}finally{open.disabled=false;}};
+   card.append(tag,title,meta,desc,open);
+   if(typeof isProgrammeAdmin==='function'&&isProgrammeAdmin()){
+    const del=document.createElement('button');del.className='btn btn-red';del.textContent='Delete book';del.style.marginTop='6px';
+    del.onclick=async()=>{if(!confirm('Delete "'+(book.title||'this book')+'" from the Programme Admin collection?'))return;del.disabled=true;try{const rm=await sup.storage.from(LIB_UPLOAD_BUCKET).remove([book.storage_path]);if(rm.error)throw rm.error;const db=await sup.from('library_uploaded_books').delete().eq('id',book.id);if(db.error)throw db.error;await loadProgrammeAdminBooks();}catch(e){alert('Could not delete the book: '+(e.message||e));del.disabled=false;}};
+    card.appendChild(del);
+   }
+   shelf.appendChild(card);
+  });
+ }catch(e){shelf.innerHTML='<div class="lib-empty" style="grid-column:1/-1">Uploaded books are not configured yet. Database setup is still required.</div>';console.error('MCLASS uploaded books:',e);}
+}
+async function uploadProgrammeAdminBook(){
+ const status=document.getElementById('libUploadStatus'),btn=document.getElementById('libUploadButton');
+ const title=document.getElementById('libUploadTitle').value.trim(),author=document.getElementById('libUploadAuthor').value.trim(),level=document.getElementById('libUploadLevel').value,subject=document.getElementById('libUploadSubject').value.trim(),description=document.getElementById('libUploadDescription').value.trim(),file=document.getElementById('libUploadFile').files[0];
+ if(!title||!subject||!file){status.textContent='Enter title and subject, then choose a PDF.';return;}
+ if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Only PDF books are accepted.';return;}
+ if(file.size>50*1024*1024){status.textContent='PDF must be 50 MB or smaller.';return;}
+ if(!document.getElementById('libUploadRights').checked){status.textContent='Please confirm you have permission to share this book.';return;}
+ if(typeof isProgrammeAdmin!=='function'||!isProgrammeAdmin()){status.textContent='Only the Programme Admin can upload books.';return;}
+ btn.disabled=true;status.textContent='Uploading PDF…';const path=crypto.randomUUID()+'/'+Date.now()+'.pdf';
+ try{
+  const up=await sup.storage.from(LIB_UPLOAD_BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});if(up.error)throw up.error;
+  const ins=await sup.from('library_uploaded_books').insert({title,author:author||null,subject,level:level||'General',description:description||null,storage_path:path,uploaded_by:cur.reg_no});
+  if(ins.error){await sup.storage.from(LIB_UPLOAD_BUCKET).remove([path]);throw ins.error;}
+  ['libUploadTitle','libUploadAuthor','libUploadSubject','libUploadDescription','libUploadFile'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('libUploadLevel').value='';document.getElementById('libUploadRights').checked=false;status.textContent='Book uploaded successfully.';await loadProgrammeAdminBooks();
+ }catch(e){status.textContent='Upload failed: '+(e.message||e);console.error('MCLASS book upload:',e);}
+ finally{btn.disabled=false;}
+}
 function render(){
 const root=document.getElementById('mclassLibrary');if(!root)return;
 const level=root.querySelector('#libLevel').value,subject=root.querySelector('#libSubject').value,q=root.querySelector('#libSearch').value.trim().toLowerCase();
