@@ -29,7 +29,7 @@ drop policy if exists mail_message_send on public.mail_messages;
 create policy mail_message_send on public.mail_messages for insert to authenticated
 with check (
  sender_user_id = (select id from public.users where auth_id=auth.uid() limit 1)
- and public.mc_role() in ('admin','vc')
+ and true
 );
 drop policy if exists mail_recipient_read on public.mail_recipients;
 create policy mail_recipient_read on public.mail_recipients for select to authenticated
@@ -42,7 +42,7 @@ with check (
  exists(select 1 from public.mail_messages m
    where m.id=mail_recipients.message_id
    and m.sender_user_id=(select id from public.users where auth_id=auth.uid() limit 1)
-   and public.mc_role() in ('admin','vc'))
+   and true)
 );
 drop policy if exists mail_recipient_mark_read on public.mail_recipients;
 create policy mail_recipient_mark_read on public.mail_recipients for update to authenticated
