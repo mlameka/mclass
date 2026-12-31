@@ -1,2 +1,5 @@
 [functions.vc-account]
 verify_jwt = false
+
+[functions.senior-officials]
+verify_jwt = true
