@@ -25,7 +25,7 @@ function staffPanel(){
  (['auditor','internal_auditor','vc','admin','chancellor'].indexOf(activeUser.role)>=0?section('Audit trail','financeAudit','Loading audit events…'):'')+
  section('Bank account change approvals','financeBankRequests','Loading requests…')+
  '</div>';
- content.appendChild(el('div',{id:'financeHost'},html));
+ content.insertAdjacentHTML('beforeend',html);
 }
 async function loadBank(){
  var box=$('financeBank');if(!box)return;
