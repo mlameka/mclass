@@ -1,0 +1,132 @@
+// MCLASS senior-official account management.
+// Main-Admin-only creation/replacement for the Vice Chancellor and Chancellor.
+// Replacing the VC archives and bans the previous Auth identity instead of
+// deleting it, preserving any finance/audit foreign-key history.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const DOMAIN = "@mclass.example.com";
+const loginEmail = (regNo: string) =>
+  String(regNo).trim().toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "") + DOMAIN;
+
+const reply = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+    },
+  });
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return reply({ ok: true });
+  if (req.method !== "POST") return reply({ ok: false, message: "POST required" }, 405);
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) return reply({ ok: false, message: "Server configuration is incomplete" }, 500);
+
+  const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+
+  try {
+    const authHeader = req.headers.get("Authorization") || "";
+    if (!authHeader.startsWith("Bearer ")) return reply({ ok: false, message: "Sign in as Main Admin first" }, 401);
+    const token = authHeader.slice(7);
+    const { data: authData, error: authError } = await admin.auth.getUser(token);
+    if (authError || !authData.user) return reply({ ok: false, message: "Your session could not be verified" }, 401);
+
+    const { data: mainAdmin, error: adminLookupError } = await admin
+      .from("users").select("id").eq("auth_id", authData.user.id).eq("role", "admin").maybeSingle();
+    if (adminLookupError) return reply({ ok: false, message: adminLookupError.message }, 500);
+    if (!mainAdmin) return reply({ ok: false, message: "Only the Main Admin can manage these accounts" }, 403);
+
+    const body = await req.json();
+    const role = String(body.role || "").trim().toLowerCase();
+    const action = String(body.action || "").trim().toLowerCase();
+    const name = String(body.name || "").trim();
+    const password = String(body.password || "");
+    if (!["vc", "chancellor"].includes(role)) return reply({ ok: false, message: "Choose Vice Chancellor or Chancellor" }, 400);
+    if ((role === "vc" && action !== "replace") || (role === "chancellor" && action !== "create")) {
+      return reply({ ok: false, message: "Unsupported action for this office" }, 400);
+    }
+    if (!name) return reply({ ok: false, message: "Enter the official's full name" }, 400);
+    if (password.length < 8) return reply({ ok: false, message: "Password must contain at least 8 characters" }, 400);
+
+    const regNo = role === "vc" ? "VC" : "CHANCELLOR";
+    const email = loginEmail(regNo);
+
+    if (role === "chancellor") {
+      const { data: existing, error: existingError } = await admin
+        .from("users").select("id").eq("reg_no_lower", "chancellor").maybeSingle();
+      if (existingError) return reply({ ok: false, message: existingError.message }, 500);
+      if (existing) return reply({ ok: false, message: "A Chancellor account already exists. No duplicate was created." }, 409);
+
+      const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+      if (created.error || !created.data.user) return reply({ ok: false, message: created.error?.message || "Auth account creation failed" }, 400);
+
+      const inserted = await admin.from("users").insert([{
+        id: crypto.randomUUID(),
+        auth_id: created.data.user.id,
+        reg_no: regNo,
+        reg_no_lower: "chancellor",
+        name,
+        role: "chancellor",
+        course_group: null,
+        university: "Gulu",
+      }]);
+      if (inserted.error) {
+        await admin.auth.admin.deleteUser(created.data.user.id);
+        return reply({ ok: false, message: inserted.error.message }, 400);
+      }
+      return reply({ ok: true, login_id: regNo, message: "Chancellor account created and linked to Supabase Auth." });
+    }
+
+    const { data: existingVc, error: vcLookupError } = await admin
+      .from("users").select("id,auth_id").eq("reg_no_lower", "vc").maybeSingle();
+    if (vcLookupError) return reply({ ok: false, message: vcLookupError.message }, 500);
+    if (!existingVc?.auth_id) return reply({ ok: false, message: "The existing VC record or its Auth link was not found; no account was changed." }, 404);
+
+    const oldId = existingVc.auth_id;
+    const { data: oldAuthData, error: oldAuthError } = await admin.auth.admin.getUserById(oldId);
+    if (oldAuthError || !oldAuthData.user?.email) return reply({ ok: false, message: "The existing VC Auth account could not be read; no account was changed." }, 409);
+    const oldEmail = oldAuthData.user.email;
+    const archivedEmail = "retired-vc-" + oldId + DOMAIN;
+
+    // Move the old identity off the canonical VC login and ban it. Keep its
+    // Auth row so any existing finance/audit references remain valid.
+    const archived = await admin.auth.admin.updateUserById(oldId, {
+      email: archivedEmail,
+      email_confirm: true,
+      ban_duration: "876000h",
+    });
+    if (archived.error) return reply({ ok: false, message: "Could not safely archive the old VC login: " + archived.error.message }, 400);
+
+    const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    if (created.error || !created.data.user) {
+      await admin.auth.admin.updateUserById(oldId, { email: oldEmail, email_confirm: true, ban_duration: "none" });
+      return reply({ ok: false, message: "New VC login was not created. The previous VC login has been restored. " + (created.error?.message || ""), }, 400);
+    }
+
+    const updated = await admin.from("users").update({
+      auth_id: created.data.user.id,
+      name,
+      role: "vc",
+      reg_no: "VC",
+      reg_no_lower: "vc",
+    }).eq("id", existingVc.id);
+    if (updated.error) {
+      await admin.auth.admin.deleteUser(created.data.user.id);
+      await admin.auth.admin.updateUserById(oldId, { email: oldEmail, email_confirm: true, ban_duration: "none" });
+      return reply({ ok: false, message: "Could not link the replacement VC account. The previous VC login has been restored. " + updated.error.message }, 400);
+    }
+
+    return reply({
+      ok: true,
+      login_id: regNo,
+      message: "Vice Chancellor login replaced. The previous Auth identity is archived and blocked; the existing MCLASS user record and linked institutional history were preserved.",
+    });
+  } catch (error) {
+    return reply({ ok: false, message: String((error as Error)?.message || error) }, 500);
+  }
+});
