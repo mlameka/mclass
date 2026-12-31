@@ -171,18 +171,27 @@ async function loadFinanceNotifications(){
  if(rowsBox)rowsBox.innerHTML=rows.length?rows.map(function(x){return '<button type="button" onclick="financeOpenNotification(\''+x.id+'\')" style="display:block;text-align:left;width:100%;white-space:normal;border:1px solid '+(x.read_at?'#e2e8f0':'#93c5fd')+';background:'+(x.read_at?'#fff':'#eff6ff')+';border-radius:8px;padding:9px;margin:6px 0;color:#0f172a;cursor:pointer"><b>'+esc(x.title)+'</b><div style="font-size:12px;margin-top:4px">'+esc(x.message)+'</div><small style="color:#64748b">'+date(x.created_at)+(x.read_at?' · Read':' · New')+'</small></button>'}).join(''):'<p>No notifications yet.</p>';
 }
 function restrictFinancialNavigation(){
- if(!activeUser||['bursar','auditor','internal_auditor'].indexOf(activeUser.role)<0)return;
+ var role=String((activeUser&&activeUser.role)||(typeof cur!=='undefined'&&cur&&cur.role)||'').toLowerCase().replace(/\\s+/g,'_');
+ if(['bursar','auditor','internal_auditor'].indexOf(role)<0)return;
  var allowed={th:true,tfinance:true,tset:true,tmail:true,telections:true};
- if(activeUser.role==='bursar')allowed.tbu=true;
- document.querySelectorAll('#sb button').forEach(function(b){
-  if(/doLogout/.test(b.getAttribute('onclick')||''))return;
-  b.style.display=allowed[b.id]?'':'none';
- });
+ if(role==='bursar')allowed.tbu=true;
+ function applyNav(){
+  var sidebar=$('sb');if(!sidebar)return;
+  sidebar.querySelectorAll('button').forEach(function(b){
+   if(/doLogout/.test(b.getAttribute('onclick')||'')){b.style.removeProperty('display');return}
+   b.style.setProperty('display',allowed[b.id]?'':'none','important');
+  });
+ }
+ applyNav();
+ if(!window._financeRoleNavObserver&&window.MutationObserver){
+  window._financeRoleNavObserver=new MutationObserver(applyNav);
+  var sidebar=$('sb');if(sidebar)window._financeRoleNavObserver.observe(sidebar,{childList:true,subtree:true});
+ }
  if(!window._financeRoleTabWrapped&&typeof window.tab==='function'){
   var originalTab=window.tab;
   window.tab=function(n){
    var permitted=['home','finance','settings','mail','elections'];
-   if(activeUser&&activeUser.role==='bursar')permitted.push('bursar');
+   if(role==='bursar')permitted.push('bursar');
    if(permitted.indexOf(n)<0)return;
    return originalTab.apply(this,arguments);
   };
