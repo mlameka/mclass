@@ -66,12 +66,40 @@ function searchDiscoveriesOnline(q){
  }).catch(function(){if(webSearch!==q)return;webLoading=false;webError='Could not reach the online catalogue. Please check your internet connection and try again.';render()});
 }
 function render(){
- var root=document.getElementById('historyDiscoveries');if(!root)return;
+ var root=document.getElementById('historyDiscoveries');
+ if(!root)return;
  var categories=['All'].concat(Array.from(new Set(entries.map(function(x){return x.category}))));
- var filtered=entries.filter(function(x){var hay=[x.title,x.person,x.year,x.intent,x.impact,x.category].join(' ').toLowerCase();return(active==='All'||x.category===active)&&hay.indexOf(search.toLowerCase())!==-1});
- root.innerHTML='<div class="hd-hero"><div class="hd-kicker">MCLASS KNOWLEDGE LIBRARY</div><h2>🌍 History &amp; Discoveries</h2><p>Explore the people, ideas and inventions that helped shape our world — what they set out to do, when it happened and why it matters today. Search the internet for additional discoveries and explanations beyond this collection.</p></div><div class="hd-tools"><input id="hdSearch" type="search" placeholder="Search MCLASS and the internet for discoveries…" value="'+esc(search)+'"><div class="hd-categories">'+categories.map(function(c){return '<button type="button" class="hd-category '+(active===c?'active':'')+'" data-hd-category="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div></div><p class="hd-count">Showing '+filtered.length+' of '+entries.length+' discoveries in the MCLASS collection</p><section class="hd-online"><h3>🌐 Search results from the internet</h3><p class="hd-online-note">Online results are retrieved from Wikipedia and may include broader background topics. Check cited references and reliable sources for academic work.</p>'+(search.trim().length<2?'<p class="hd-online-status">Type at least two characters to search online.</p>':(webLoading&&webSearch===search?'<p class="hd-online-status">Searching online…</p>':(webError&&webSearch===search?'<p class="hd-online-status">'+esc(webError)+'</p>':(webSearch===search&&webResults.length?'<div class="hd-online-grid">'+webResults.map(function(x){return '<article class="hd-online-card">'+(x.image?'<img src="'+esc(x.image)+'" alt="" loading="lazy">':'')+'<div><h4>'+esc(x.title)+'</h4><p>'+esc(x.summary)+'</p><a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">Read online ↗</a></div></article>'}).join('')+'</div>':(webSearch===search?'<p class="hd-online-status">No online results found. Try a different search.</p>':'<p class="hd-online-status">Online search will start as you type.</p>'))))+'</section><div class="hd-grid">'+filtered.map(function(x){return '<article class="hd-card"><img src="'+esc(x.image)+'" alt="'+esc(x.title)+'" loading="lazy" onerror="this.onerror=null;this.src=\'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80\'"><div class="hd-card-body"><span class="hd-tag">'+esc(x.category)+'</span><h3>'+esc(x.title)+'</h3><div class="hd-year">'+esc(x.year)+'</div><p><b>Who:</b> '+esc(x.person)+'</p><p><b>Intention:</b> '+esc(x.intent)+'</p><p><b>Impact:</b> '+esc(x.impact)+'</p><p><b>How people use it:</b> '+esc(x.uses||'It continues to influence everyday life, research, education and work.')+'</p></div></article>'}).join('')+'</div>'+(filtered.length?'':'<div class="hd-empty">No matching discoveries. Try another search or category.</div>');
- var input=document.getElementById('hdSearch');if(input)input.addEventListener('input',function(){search=this.value;var pos=this.selectionStart;render();var next=document.getElementById('hdSearch');next.focus();next.setSelectionRange(pos,pos);if(window.hdOnlineTimer)clearTimeout(window.hdOnlineTimer);if(search.trim().length>=2){var q=search.trim();window.hdOnlineTimer=setTimeout(function(){searchDiscoveriesOnline(q)},550)}else{webSearch='';webResults=[];webLoading=false;webError=''}});
- root.querySelectorAll('[data-hd-category]').forEach(function(b){b.addEventListener('click',function(){active=this.dataset.hdCategory;render()})});
+ var filtered=entries.filter(function(x){
+  var hay=[x.title,x.person,x.year,x.intent,x.impact,x.category,x.uses||''].join(' ').toLowerCase();
+  return(active==='All'||x.category===active)&&hay.indexOf(search.toLowerCase())!==-1;
+ });
+ var onlineHtml='';
+ if(search.trim().length<2) onlineHtml='<p class="hd-online-status">Type at least two characters to search online.</p>';
+ else if(webLoading&&webSearch===search) onlineHtml='<p class="hd-online-status">Searching online…</p>';
+ else if(webError&&webSearch===search) onlineHtml='<p class="hd-online-status">'+esc(webError)+'</p>';
+ else if(webSearch===search&&webResults.length) onlineHtml='<div class="hd-online-grid">'+webResults.map(function(x){
+  return '<article class="hd-online-card">'+(x.image?'<img src="'+esc(x.image)+'" alt="" loading="lazy">':'')+'<div><h4>'+esc(x.title)+'</h4><p>'+esc(x.summary)+'</p><a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">Read online ↗</a></div></article>';
+ }).join('')+'</div>';
+ else if(webSearch===search) onlineHtml='<p class="hd-online-status">No online results found. Try a different search.</p>';
+ else onlineHtml='<p class="hd-online-status">Online search will start as you type.</p>';
+ var cards=filtered.map(function(x){
+  return '<article class="hd-card"><img src="'+esc(x.image||'')+'" alt="'+esc(x.title)+'" loading="lazy" onerror="this.onerror=null;this.src=\'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80\'"><div class="hd-card-body"><span class="hd-tag">'+esc(x.category)+'</span><h3>'+esc(x.title)+'</h3><div class="hd-year">'+esc(x.year)+'</div><p><b>Who:</b> '+esc(x.person)+'</p><p><b>Intention:</b> '+esc(x.intent)+'</p><p><b>Impact:</b> '+esc(x.impact)+'</p><p><b>How people use it:</b> '+esc(x.uses||'It continues to influence everyday life, research, education and work.')+'</p></div></article>';
+ }).join('');
+ root.innerHTML='<div class="hd-hero"><div class="hd-kicker">MCLASS KNOWLEDGE LIBRARY</div><h2>🌍 History &amp; Discoveries</h2><p>Explore the people, ideas and inventions that helped shape our world — what they set out to do, when it happened and why it matters today. Search the internet for additional discoveries and explanations beyond this collection.</p></div><div class="hd-tools"><input id="hdSearch" type="search" placeholder="Search MCLASS and the internet for discoveries…" value="'+esc(search)+'"><div class="hd-categories">'+categories.map(function(c){return '<button type="button" class="hd-category '+(active===c?'active':'')+'" data-hd-category="'+esc(c)+'">'+esc(c)+'</button>';}).join('')+'</div></div><p class="hd-count">Showing '+filtered.length+' of '+entries.length+' discoveries in the MCLASS collection</p><section class="hd-online"><h3>🌐 Search results from the internet</h3><p class="hd-online-note">Online results are retrieved from Wikipedia and may include broader background topics. Check cited references and reliable sources for academic work.</p>'+onlineHtml+'</section><div class="hd-grid">'+cards+'</div>'+(filtered.length?'':'<div class="hd-empty">No matching discoveries. Try another search or category.</div>');
+ var input=document.getElementById('hdSearch');
+ if(input)input.addEventListener('input',function(){
+  search=this.value;
+  var pos=this.selectionStart;
+  render();
+  var next=document.getElementById('hdSearch');
+  if(next){next.focus();next.setSelectionRange(pos,pos);}
+  if(window.hdOnlineTimer)clearTimeout(window.hdOnlineTimer);
+  if(search.trim().length>=2){var q=search.trim();window.hdOnlineTimer=setTimeout(function(){searchDiscoveriesOnline(q);},550);}
+  else{webSearch='';webResults=[];webLoading=false;webError='';}
+ });
+ root.querySelectorAll('[data-hd-category]').forEach(function(b){
+  b.addEventListener('click',function(){active=this.dataset.hdCategory;render();});
+ });
 }
 window.loadMclassHistory=function(){render()};
 })();
