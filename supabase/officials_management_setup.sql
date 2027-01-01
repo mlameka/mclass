@@ -163,19 +163,19 @@ alter table public.user_role_assignment_history enable row level security;
 drop policy if exists mclass_roles_read_active on public.mclass_roles;
 create policy mclass_roles_read_active
   on public.mclass_roles for select to authenticated
-  using (is_active or public.mc_role() = 'admin');
+  using (is_active or exists (select 1 from public.users u where u.auth_id = auth.uid() and u.role = 'admin'));
 
 drop policy if exists mclass_faculties_read_active on public.mclass_faculties;
 create policy mclass_faculties_read_active
   on public.mclass_faculties for select to authenticated
-  using (is_active or public.mc_role() = 'admin');
+  using (is_active or exists (select 1 from public.users u where u.auth_id = auth.uid() and u.role = 'admin'));
 
 drop policy if exists mclass_departments_read_active on public.mclass_departments;
 create policy mclass_departments_read_active
   on public.mclass_departments for select to authenticated
   using (
     is_active
-    or public.mc_role() = 'admin'
+    or exists (select 1 from public.users u where u.auth_id = auth.uid() and u.role = 'admin')
   );
 
 drop policy if exists user_role_assignments_read_scoped on public.user_role_assignments;
@@ -183,7 +183,7 @@ create policy user_role_assignments_read_scoped
   on public.user_role_assignments for select to authenticated
   using (
     user_id in (select u.id from public.users u where u.auth_id = auth.uid())
-    or public.mc_role() = 'admin'
+    or exists (select 1 from public.users u where u.auth_id = auth.uid() and u.role = 'admin')
   );
 
 drop policy if exists user_role_assignment_history_read_scoped on public.user_role_assignment_history;
@@ -191,7 +191,7 @@ create policy user_role_assignment_history_read_scoped
   on public.user_role_assignment_history for select to authenticated
   using (
     user_id in (select u.id from public.users u where u.auth_id = auth.uid())
-    or public.mc_role() = 'admin'
+    or exists (select 1 from public.users u where u.auth_id = auth.uid() and u.role = 'admin')
   );
 
 -- No direct insert/update/delete policy: lifecycle events are written only
@@ -201,24 +201,24 @@ create policy user_role_assignment_history_read_scoped
 drop policy if exists mclass_faculties_admin_insert on public.mclass_faculties;
 create policy mclass_faculties_admin_insert
   on public.mclass_faculties for insert to authenticated
-  with check (public.mc_role() = 'admin');
+  with check (exists (select 1 from public.users u where u.auth_id = auth.uid() and u.role = 'admin'));
 
 drop policy if exists mclass_faculties_admin_update on public.mclass_faculties;
 create policy mclass_faculties_admin_update
   on public.mclass_faculties for update to authenticated
-  using (public.mc_role() = 'admin')
-  with check (public.mc_role() = 'admin');
+  using (exists (select 1 from public.users u where u.auth_id = auth.uid() and u.role = 'admin'))
+  with check (exists (select 1 from public.users u where u.auth_id = auth.uid() and u.role = 'admin'));
 
 drop policy if exists mclass_departments_admin_insert on public.mclass_departments;
 create policy mclass_departments_admin_insert
   on public.mclass_departments for insert to authenticated
-  with check (public.mc_role() = 'admin');
+  with check (exists (select 1 from public.users u where u.auth_id = auth.uid() and u.role = 'admin'));
 
 drop policy if exists mclass_departments_admin_update on public.mclass_departments;
 create policy mclass_departments_admin_update
   on public.mclass_departments for update to authenticated
-  using (public.mc_role() = 'admin')
-  with check (public.mc_role() = 'admin');
+  using (exists (select 1 from public.users u where u.auth_id = auth.uid() and u.role = 'admin'))
+  with check (exists (select 1 from public.users u where u.auth_id = auth.uid() and u.role = 'admin'));
 
 -- Role assignments are read-only through the table API. All writes must pass
 -- through the validated, Main-Admin-only security-definer functions below.
