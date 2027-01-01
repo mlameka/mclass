@@ -44,7 +44,7 @@
   }
 
   window.addInternalAuditor = async function () {
-    if (!cur || cur.role !== 'admin') return alert('Only the Main Admin can register an Internal Auditor.');
+    if (!cur || !mclassHasRole('admin')) return alert('Only an assigned Main Admin can register an Internal Auditor.');
     const n = document.getElementById('ian').value.trim();
     const r = document.getElementById('iar').value.trim();
     const p = document.getElementById('iap').value;
@@ -83,7 +83,7 @@
 
   // Replace the lecturer registration handler so no student course field is read or saved.
   window.addLecturer = async function () {
-    if (!cur || cur.role !== 'admin') return alert('Only the Main Admin can register lecturers.');
+    if (!cur || !mclassHasRole('admin')) return alert('Only an assigned Main Admin can register lecturers.');
     const n = document.getElementById('ln').value.trim();
     const r = document.getElementById('lr2').value.trim();
     const g = document.getElementById('lgroups').value.trim();
