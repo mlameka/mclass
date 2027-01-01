@@ -213,9 +213,10 @@
     if (!isMainAdmin()) return;
     const label = status === 'retired' ? 'retire' : 'deactivate';
     if (!confirm('Are you sure you want to ' + label + ' this role assignment? Its history will be preserved.')) return;
-    const result = await sup.from('user_role_assignments').update({
-      status, ended_at: new Date().toISOString(), ended_by: cur.id, is_primary: false
-    }).eq('id', id).eq('status', 'active');
+    const result = await sup.rpc('mclass_end_official_role', {
+      p_assignment_id: id,
+      p_status: status
+    });
     if (result.error) return statusMessage(result.error.message, true);
     await loadOfficialsManagement();
   }
@@ -223,9 +224,9 @@
   async function reactivateAssignment(id) {
     if (!isMainAdmin()) return;
     if (!confirm('Reactivate this role assignment?')) return;
-    const result = await sup.from('user_role_assignments').update({
-      status: 'active', ended_at: null, ended_by: null
-    }).eq('id', id);
+    const result = await sup.rpc('mclass_reactivate_official_role', {
+      p_assignment_id: id
+    });
     if (result.error) return statusMessage(result.error.message, true);
     await loadOfficialsManagement();
   }
