@@ -7,7 +7,7 @@ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){r
 var KINDS={exam:{label:'EXAM',max:60},coursework:{label:'COURSEWORK',max:30},assignment:{label:'ASSIGNMENT',max:10}};
 var ST={pass_mark:50,academic_year:'2026/2027'},SCALE=[],PANE='exams',LAST={};
 function role(){return (typeof cur!=='undefined'&&cur)?cur.role:null}
- function hasRole(key){if(typeof cur==='undefined'||!cur)return false;var k=String(key||'').trim().toLowerCase().replace(/\s+/g,'_');var a=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];return a.indexOf(k)>=0||String(cur.role||'').trim().toLowerCase().replace(/\s+/g,'_')===k}
+ function hasRole(key){if(typeof cur==='undefined'||!cur)return false;var k=String(key||'').trim().toLowerCase().replace(/\s+/g,'_');var a=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];var effective=a.length?a:[String(cur.role||'').trim().toLowerCase().replace(/\s+/g,'_')];return effective.indexOf(k)>=0}
 function fmtDT(v){if(!v)return '';var d=new Date(v);return isNaN(d)?String(v):d.toLocaleString([], {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
 
 async function loadSettings(){
