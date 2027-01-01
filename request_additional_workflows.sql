@@ -48,7 +48,10 @@ as $function$
   where a.role_key = p_role_key
     and a.status = 'active'
     and u.auth_id is not null
-    and (a.faculty_id = p_faculty_id or a.faculty_id is null)
+    and (
+      (p_role_key in ('academic_registrar','admissions_officer','librarian') and a.faculty_id is null)
+      or (p_role_key not in ('academic_registrar','admissions_officer','librarian') and a.faculty_id = p_faculty_id)
+    )
   order by (a.faculty_id = p_faculty_id) desc nulls last,
            a.is_primary desc, a.assigned_at asc
   limit 1
@@ -167,7 +170,10 @@ begin
     where u.auth_id = auth.uid()
       and a.role_key = v_stage.role_key
       and a.status = 'active'
-      and (a.faculty_id = v_stage.faculty_id or a.faculty_id is null)
+      and (
+        (v_stage.role_key in ('academic_registrar','admissions_officer','librarian') and a.faculty_id is null)
+        or (v_stage.role_key not in ('academic_registrar','admissions_officer','librarian') and a.faculty_id = v_stage.faculty_id)
+      )
   ) then
     raise exception 'An active assignment for this approval stage is required';
   end if;
