@@ -212,7 +212,7 @@
       const names = matches.map(person).join(', ');
       if (role === 'hod' && matches.length > 1) {
         return '<span style="color:#b45309;font-weight:700">MULTIPLE ACTIVE HODs</span><br><small>' +
-          names + ' — routing currently selects the earliest active faculty match.</small>';
+          names + ' — requests for this faculty will be blocked until only one active HOD remains.</small>';
       }
       return '<span style="color:#166534;font-weight:700">ASSIGNED</span><br><small>' + names + '</small>';
     };
@@ -268,13 +268,14 @@
     if (!faculty || !department) return;
     const institutionWide = ['academic_registrar','librarian'].includes(roleKey);
     const facultyOnly = ['dean','faculty_registrar'].includes(roleKey);
-    const departmentRequired = roleKey === 'hod';
+    // HOD routing is faculty-level until programme mappings identify departments.
+    const facultyRequired = facultyOnly || roleKey === 'hod';
     faculty.disabled = institutionWide;
-    department.disabled = institutionWide || facultyOnly;
-    faculty.required = facultyOnly || departmentRequired;
-    department.required = departmentRequired;
+    department.disabled = institutionWide || facultyOnly || roleKey === 'hod';
+    faculty.required = facultyRequired;
+    department.required = false;
     if (institutionWide) { faculty.value = ''; department.value = ''; }
-    if (facultyOnly) department.value = '';
+    if (facultyOnly || roleKey === 'hod') department.value = '';
     refreshNewOfficialDepartments();
   }
 
