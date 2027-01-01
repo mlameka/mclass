@@ -31,8 +31,8 @@ using (true);
 
 create policy modules_padmin_manage
 on public.modules for all to authenticated
-using (public.mc_role() = 'padmin' and course_group = public.mc_group())
-with check (public.mc_role() = 'padmin' and course_group = public.mc_group());
+using (public.mc_has_role('padmin') and course_group = public.mc_group())
+with check (public.mc_has_role('padmin') and course_group = public.mc_group());
 
 -- Module files: authenticated users can view/download. PAdmin controls all
 -- file management. Main Admin and lecturers can upload to modules that
@@ -43,13 +43,13 @@ using (true);
 
 create policy module_files_padmin_manage
 on public.module_files for all to authenticated
-using (public.mc_role() = 'padmin' and course_group = public.mc_group())
-with check (public.mc_role() = 'padmin' and course_group = public.mc_group());
+using (public.mc_has_role('padmin') and course_group = public.mc_group())
+with check (public.mc_has_role('padmin') and course_group = public.mc_group());
 
 create policy module_files_staff_upload
 on public.module_files for insert to authenticated
 with check (
-  public.mc_role() in ('admin', 'lecturer')
+  (public.mc_has_role('admin') or public.mc_has_role('lecturer'))
   and course_group = public.mc_group()
   and exists (
     select 1 from public.modules m
@@ -65,5 +65,5 @@ using (true);
 
 create policy timetable_padmin_manage
 on public.timetable for all to authenticated
-using (public.mc_role() = 'padmin' and course_group = public.mc_group())
-with check (public.mc_role() = 'padmin' and course_group = public.mc_group());
+using (public.mc_has_role('padmin') and course_group = public.mc_group())
+with check (public.mc_has_role('padmin') and course_group = public.mc_group());
