@@ -159,8 +159,7 @@ function cardHtml(x){
 /* ---------- admin: inbox on Home, highlighted rows, request amounts ---------- */
 var PENDING={};
 function buildAdmin(){
- if(!hasRole('admin'))return;
- var h=$('t-home');if(h&&!$('rqInbox')){var d=document.createElement('div');d.id='rqInbox';var t=h.querySelector('h3');t.parentNode.insertBefore(d,t.nextSibling)}
+ var h=$('t-home');if(hasRole('admin')&&h&&!$('rqInbox')){var d=document.createElement('div');d.id='rqInbox';var t=h.querySelector('h3');t.parentNode.insertBefore(d,t.nextSibling)}
  var b=$('t-bursar');if(hasRole('bursar')&&b&&!$('rqFees')){var f=document.createElement('div');f.id='rqFees';f.innerHTML='<h4 style="margin-top:20px">AMOUNTS FOR REQUESTS</h4><div class="mc-cap" style="font-size:11px;margin-bottom:6px">WHEN YOU APPROVE A REQUEST, ITS AMOUNT IS ADDED TO THE STUDENT\'S TUITION BALANCE AUTOMATICALLY. YOU CAN CHANGE THE AMOUNT FOR ONE REQUEST AT APPROVAL TIME.</div><div id="rqFeeRows"></div><button class="btn btn-green" id="rqFeeSave">SAVE AMOUNTS</button>';b.appendChild(f);$('rqFeeSave').onclick=saveFees}
 }
 async function loadFeeRows(){
