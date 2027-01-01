@@ -5,7 +5,7 @@ var $=function(i){return document.getElementById(i)};
 var qa=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function role(){return (typeof cur!=='undefined'&&cur)?cur.role:null}
- function hasRole(key){if(typeof cur==='undefined'||!cur)return false;var k=String(key||'').trim().toLowerCase().replace(/\s+/g,'_');var a=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];return a.indexOf(k)>=0||String(cur.role||'').trim().toLowerCase().replace(/\s+/g,'_')===k}
+ function hasRole(key){if(typeof cur==='undefined'||!cur)return false;var k=String(key||'').trim().toLowerCase().replace(/\s+/g,'_');var a=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];var effective=a.length?a:[String(cur.role||'').trim().toLowerCase().replace(/\s+/g,'_')];return effective.indexOf(k)>=0}
 var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 function blockLabel(b){var a=new Date(b.start_date+'T00:00:00'),z=new Date(b.end_date+'T00:00:00');return String(b.name||'BLOCK').toUpperCase()+' ('+a.getDate()+' '+MON[a.getMonth()]+' - '+z.getDate()+' '+MON[z.getMonth()]+' '+z.getFullYear()+')'}
 function place(g,y,s){return (g||'')+' '+(y||'?')+'.'+(s||'?')}
