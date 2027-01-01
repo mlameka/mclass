@@ -179,8 +179,8 @@ create policy admissions_application_update_applicant on public.admissions_appli
 ) with check(applicant_auth_id=auth.uid() and status='draft');
 drop policy if exists admissions_application_staff_update on public.admissions_applications;
 create policy admissions_application_staff_update on public.admissions_applications for update to authenticated using(public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar'])) with check(public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar']));
- public.mc_role() in ('admin','admissions','admissions_officer','academic_registrar')
-) with check(public.mc_role() in ('admin','admissions','admissions_officer','academic_registrar'));
+ public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar'])
+) with check(public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar']));
 
 drop policy if exists admissions_offer_read on public.admissions_offers;
 create policy admissions_offer_read on public.admissions_offers for select to authenticated using(exists(select 1 from public.admissions_applications a where a.id=application_id and a.applicant_auth_id=auth.uid()) or public.admissions_has_any_role(array['admin','admissions','admissions_officer','academic_registrar','faculty_registrar','dean','hod']));
@@ -189,8 +189,8 @@ create policy admissions_offer_read on public.admissions_offers for select to au
 );
 drop policy if exists admissions_offer_staff on public.admissions_offers;
 create policy admissions_offer_staff on public.admissions_offers for all to authenticated using(public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar'])) with check(public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar']));
- public.mc_role() in ('admin','admissions','admissions_officer','academic_registrar')
-) with check(public.mc_role() in ('admin','admissions','admissions_officer','academic_registrar'));
+ public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar'])
+) with check(public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar']));
 
 drop policy if exists admissions_payment_read on public.admissions_fee_payments;
 create policy admissions_payment_read on public.admissions_fee_payments for select to authenticated using(exists(select 1 from public.admissions_applications a where a.id=application_id and a.applicant_auth_id=auth.uid()) or public.admissions_has_any_role(array['admin','bursar','admissions','admissions_officer','academic_registrar']));
@@ -216,8 +216,8 @@ create policy admissions_conversion_read on public.admissions_student_conversion
 );
 drop policy if exists admissions_conversion_staff on public.admissions_student_conversion_queue;
 create policy admissions_conversion_staff on public.admissions_student_conversion_queue for update to authenticated using(public.admissions_has_any_role(array['academic_registrar','faculty_registrar'])) with check(public.admissions_has_any_role(array['academic_registrar','faculty_registrar']));
- public.mc_role() in ('admin','academic_registrar','faculty_registrar')
-) with check(public.mc_role() in ('admin','academic_registrar','faculty_registrar'));
+ public.admissions_has_any_role(array['academic_registrar','faculty_registrar'])
+) with check(public.admissions_has_any_role(array['academic_registrar','faculty_registrar']));
 
 grant select on public.admissions_fee_schedules,public.admissions_programme_criteria to anon,authenticated;
 grant select,insert,update on public.admissions_applications to authenticated;
