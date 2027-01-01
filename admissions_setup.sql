@@ -231,12 +231,58 @@ create policy admissions_notifications_update on public.admissions_notifications
 drop policy if exists admissions_conversion_read on public.admissions_student_conversion_queue;
 create policy admissions_conversion_read on public.admissions_student_conversion_queue
  for select to authenticated
- using(public.admissions_has_any_role(array['academic_registrar','faculty_registrar','bursar']));
+ using(
+   public.mc_has_role('academic_registrar')
+   or public.mc_has_role('bursar')
+   or (
+     public.mc_has_role('faculty_registrar')
+     and exists(
+       select 1
+       from public.users u
+       join public.user_role_assignments ura on ura.user_id=u.id
+       join public.mclass_faculties mf on mf.id=ura.faculty_id
+       where u.auth_id=auth.uid()
+         and ura.role_key='faculty_registrar'
+         and ura.status='active'
+         and lower(trim(mf.name))=lower(trim(admissions_student_conversion_queue.faculty))
+     )
+   )
+ );
 drop policy if exists admissions_conversion_staff on public.admissions_student_conversion_queue;
 create policy admissions_conversion_staff on public.admissions_student_conversion_queue
  for update to authenticated
- using(public.admissions_has_any_role(array['academic_registrar','faculty_registrar']))
- with check(public.admissions_has_any_role(array['academic_registrar','faculty_registrar']));
+ using(
+   public.mc_has_role('academic_registrar')
+   or (
+     public.mc_has_role('faculty_registrar')
+     and exists(
+       select 1
+       from public.users u
+       join public.user_role_assignments ura on ura.user_id=u.id
+       join public.mclass_faculties mf on mf.id=ura.faculty_id
+       where u.auth_id=auth.uid()
+         and ura.role_key='faculty_registrar'
+         and ura.status='active'
+         and lower(trim(mf.name))=lower(trim(admissions_student_conversion_queue.faculty))
+     )
+   )
+ )
+ with check(
+   public.mc_has_role('academic_registrar')
+   or (
+     public.mc_has_role('faculty_registrar')
+     and exists(
+       select 1
+       from public.users u
+       join public.user_role_assignments ura on ura.user_id=u.id
+       join public.mclass_faculties mf on mf.id=ura.faculty_id
+       where u.auth_id=auth.uid()
+         and ura.role_key='faculty_registrar'
+         and ura.status='active'
+         and lower(trim(mf.name))=lower(trim(admissions_student_conversion_queue.faculty))
+     )
+   )
+ );
 
 grant select on public.admissions_fee_schedules,public.admissions_programme_criteria to anon,authenticated;
 grant select,insert,update on public.admissions_applications to authenticated;
