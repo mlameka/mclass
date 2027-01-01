@@ -196,7 +196,8 @@ function mclassHasRole(roleKey){
  if(!cur)return false;
  var key=String(roleKey||'').trim().toLowerCase().replace(/\\s+/g,'_');
  var assigned=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];
- return assigned.includes(key)||String(cur.role||'').trim().toLowerCase().replace(/\\s+/g,'_')===key;
+ var effective=assigned.length?assigned:[String(cur.role||'').trim().toLowerCase().replace(/\\s+/g,'_')];
+ return effective.includes(key);
 }
 function getMyGroups(){if(!cur||!cur.course_group)return[];return cur.course_group.split(',').map(s=>s.trim()).filter(Boolean)}
 function isProgrammeAdmin(){return mclassHasRole('padmin')||mclassHasRole('programme_admin')||mclassHasRole('program_admin')}
