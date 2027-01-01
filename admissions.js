@@ -2,17 +2,20 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const role=()=>{
- if(!window.cur)return '';
+const assignedRoles=()=>{
+ if(!window.cur)return [];
+ const legacy=String(cur.role||'').trim().toLowerCase().replace(/\\s+/g,'_');
  const assigned=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];
- const operational=['admissions_officer','admissions','academic_registrar','faculty_registrar','dean','hod','bursar'];
- return operational.find(r=>assigned.includes(r))||String(cur.role||'').trim().toLowerCase().replace(/\\s+/g,'_');
+ return Array.from(new Set(assigned.concat(legacy).map(r=>String(r||'').trim().toLowerCase().replace(/\\s+/g,'_'))));
 };
+const hasRole=r=>assignedRoles().includes(r);
+const role=()=>{const operational=['admissions_officer','admissions','academic_registrar','faculty_registrar','dean','hod','bursar','applicant'];return operational.find(hasRole)||''};
 const money=n=>'UGX '+Number(n||0).toLocaleString();
-const staff=()=>['admissions','admissions_officer','academic_registrar','faculty_registrar','dean','hod'].includes(role());
-const bursar=()=>role()==='bursar';
+const staff=()=>['admissions','admissions_officer','academic_registrar','faculty_registrar','dean','hod'].some(hasRole);
+const bursar=()=>hasRole('bursar');
+const applicant=()=>hasRole('applicant');
 function addNav(){
- const allowed=staff()||bursar()||role()==='applicant';
+ const allowed=staff()||bursar()||applicant();
  if(!allowed||$('t-admissions'))return;
  const side=document.querySelector('.sidebar');if(!side)return;
  const ref=$('tset')||$('tbu')||$('th');
