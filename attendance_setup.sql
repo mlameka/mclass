@@ -47,8 +47,8 @@ ALTER TABLE public.physical_attendance_codes ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS physical_codes_staff_read ON public.physical_attendance_codes;
 CREATE POLICY physical_codes_staff_read ON public.physical_attendance_codes
 FOR SELECT USING (
-  public.me_role() = 'admin'
-  OR (public.me_role() = 'lecturer' AND EXISTS (
+  false
+  OR (public.mc_has_role('lecturer') AND EXISTS (
     SELECT 1 FROM public.lectures l
     WHERE l.id = physical_attendance_codes.lecture_id
       AND (l.course_group IS NULL OR l.course_group = ANY(public.me_groups()))
@@ -87,12 +87,12 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
 AS $$
 DECLARE v_l public.lectures%ROWTYPE; v_token text; v_end timestamptz;
 BEGIN
-  IF auth.uid() IS NULL OR public.me_role() NOT IN ('admin','lecturer') THEN
+  IF auth.uid() IS NULL OR NOT public.mc_has_role('lecturer') THEN
     RAISE EXCEPTION 'Lecturer or admin login required';
   END IF;
   SELECT * INTO v_l FROM public.lectures WHERE id=p_lecture_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'Lecture not found'; END IF;
-  IF public.me_role()='lecturer' AND v_l.course_group IS NOT NULL
+  IF public.mc_has_role('lecturer') AND v_l.course_group IS NOT NULL
      AND NOT (v_l.course_group = ANY(public.me_groups())) THEN
     RAISE EXCEPTION 'You cannot manage this lecture group';
   END IF;
@@ -263,7 +263,7 @@ AS $$
 DECLARE v_s public.online_lecture_sessions%ROWTYPE; v_l public.lectures%ROWTYPE;
         v_u public.users%ROWTYPE;
 BEGIN
-  IF auth.uid() IS NULL OR public.me_role() NOT IN ('admin','lecturer') THEN
+  IF auth.uid() IS NULL OR NOT public.mc_has_role('lecturer') THEN
     RAISE EXCEPTION 'Lecturer or admin login required';
   END IF;
   SELECT * INTO v_s FROM public.online_lecture_sessions WHERE id=p_session_id FOR UPDATE;
@@ -271,7 +271,7 @@ BEGIN
     RAISE EXCEPTION 'This session has not met the online attendance requirements';
   END IF;
   SELECT * INTO v_l FROM public.lectures WHERE id=v_s.lecture_id;
-  IF public.me_role()='lecturer' AND v_l.course_group IS NOT NULL
+  IF public.mc_has_role('lecturer') AND v_l.course_group IS NOT NULL
      AND NOT (v_l.course_group=ANY(public.me_groups())) THEN
     RAISE EXCEPTION 'You cannot verify this lecture group';
   END IF;
