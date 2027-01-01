@@ -92,6 +92,9 @@
       </div>
       <p id="mclassOfficialsStatus" role="status" style="font-size:12px;margin:8px 0"></p>
       <div id="mclassOfficialsAssignments" style="overflow-x:auto"></div>
+      <h4 style="margin:16px 0 6px">Role lifecycle history</h4>
+      <p style="font-size:12px;color:#475569">A permanent event log of role creation, deactivation, retirement and reactivation.</p>
+      <div id="mclassOfficialsHistory" style="overflow-x:auto"></div>
     `;
     host.insertBefore(card, host.firstChild);
     $('mclassCreateOfficial').addEventListener('click', createOfficial);
@@ -113,17 +116,19 @@
     if (!$('mclassOfficialsAssignments')) return;
     statusMessage('Loading officials and assignments…');
     try {
-      const [usersRes, rolesRes, facultyRes, deptRes, assignmentsRes] = await Promise.all([
+      const [usersRes, rolesRes, facultyRes, deptRes, assignmentsRes, historyRes] = await Promise.all([
         sup.from('users').select('id,reg_no,name,role,course_group').order('name'),
         sup.from('mclass_roles').select('role_key,display_name,role_category').eq('is_active', true).order('display_name'),
         sup.from('mclass_faculties').select('id,name').eq('is_active', true).order('name'),
         sup.from('mclass_departments').select('id,name,faculty_id').eq('is_active', true).order('name'),
         sup.from('user_role_assignments').select('id,user_id,role_key,faculty_id,department_id,is_primary,status,assigned_at,ended_at')
-          .order('assigned_at', { ascending: false })
+          .order('assigned_at', { ascending: false }),
+        sup.from('user_role_assignment_history').select('id,user_id,role_key,event_type,previous_status,new_status,faculty_id,department_id,changed_at')
+          .order('changed_at', { ascending: false }).limit(300)
       ]);
-      for (const result of [usersRes, rolesRes, facultyRes, deptRes, assignmentsRes]) if (result.error) throw result.error;
+      for (const result of [usersRes, rolesRes, facultyRes, deptRes, assignmentsRes, historyRes]) if (result.error) throw result.error;
       const users = usersRes.data || [], roles = rolesRes.data || [], faculties = facultyRes.data || [];
-      const departments = deptRes.data || [], assignments = assignmentsRes.data || [];
+      const departments = deptRes.data || [], assignments = assignmentsRes.data || [], history = historyRes.data || [];
       window.mclassOfficialsCache = { users, roles, faculties, departments, assignments };
       $('mclassOfficialUser').innerHTML = '<option value="">Choose an existing account</option>' +
         users.filter(u => u.role !== 'student').map(u => '<option value="' + esc(u.id) + '">' +
@@ -167,7 +172,21 @@
         btn.addEventListener('click', () => endAssignment(btn.dataset.endRole, btn.dataset.endStatus)));
       $('mclassOfficialsAssignments').querySelectorAll('[data-reactivate-role]').forEach(btn =>
         btn.addEventListener('click', () => reactivateAssignment(btn.dataset.reactivateRole)));
-      statusMessage('Loaded ' + users.filter(u => u.role !== 'student').length + ' official accounts and ' + assignments.length + ' role records.');
+      $('mclassOfficialsHistory').innerHTML = history.length
+        ? '<table style="width:100%;border-collapse:collapse"><thead><tr><th>Date</th><th>Official</th><th>Role</th><th>Event</th><th>Status change</th><th>Scope</th></tr></thead><tbody>' +
+          history.map(h => {
+            const u = users.find(x => x.id === h.user_id) || {};
+            const r = roles.find(x => x.role_key === h.role_key) || { display_name: h.role_key };
+            const f = faculties.find(x => x.id === h.faculty_id);
+            const d = departments.find(x => x.id === h.department_id);
+            const scope = [f && f.name, d && d.name].filter(Boolean).join(' / ') || 'Institution-wide';
+            return '<tr><td>' + esc(new Date(h.changed_at).toLocaleString()) + '</td><td>' +
+              esc(u.name || u.reg_no || 'Unknown') + '</td><td>' + esc(r.display_name) +
+              '</td><td>' + esc(h.event_type) + '</td><td>' +
+              esc((h.previous_status || '—') + ' → ' + h.new_status) + '</td><td>' + esc(scope) + '</td></tr>';
+          }).join('') + '</tbody></table>'
+        : '<p>No lifecycle events recorded yet.</p>';
+      statusMessage('Loaded ' + users.filter(u => u.role !== 'student').length + ' official accounts, ' + assignments.length + ' role records and ' + history.length + ' history events.');
     } catch (error) {
       statusMessage('Could not load Officials Management. Apply the officials-management SQL migration first. ' + (error.message || error), true);
     }
