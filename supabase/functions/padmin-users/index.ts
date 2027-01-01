@@ -16,6 +16,7 @@ const reply = (obj: unknown, status = 200) =>
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return reply({ ok: false, message: "Method not allowed" }, 405);
   try {
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const jwt = (req.headers.get("Authorization") || "").replace("Bearer ", "");
@@ -37,7 +38,7 @@ Deno.serve(async (req: Request) => {
     if (b.action === "create_padmin") {
       if (!isMainAdmin) return reply({ ok: false, message: "Only an assigned Main Admin can register a programme admin" }, 403);
       const reg = String(b.reg_no || "").trim(), name = String(b.name || "").trim(), grp = String(b.course_group || "").trim();
-      if (!reg || !name || !grp || String(b.password || "").length < 4) return reply({ ok: false, message: "Missing details" });
+      if (!reg || !name || !grp || String(b.password || "").length < 4) return reply({ ok: false, message: "Name, staff ID, programme group and a password of at least 4 characters are required." }, 400);
       const { data: dup, error: duplicateLookupError } = await admin.from("users")
         .select("id").eq("reg_no_lower", reg.toLowerCase()).limit(1);
       if (duplicateLookupError) return reply({ ok: false, message: "Could not verify whether this staff ID is already registered. Account creation was blocked. " + duplicateLookupError.message }, 500);
@@ -84,7 +85,7 @@ Deno.serve(async (req: Request) => {
     if (b.action === "reset_student_password") {
       if (!isProgrammeAdmin) return reply({ ok: false, message: "Only an assigned Programme Admin can change a student's password" }, 403);
       const reg = String(b.reg_no || "").trim();
-      if (String(b.new_password || "").length < 4) return reply({ ok: false, message: "Password is too short" });
+      if (String(b.new_password || "").length < 4) return reply({ ok: false, message: "Password must contain at least 4 characters." }, 400);
       if (!me.course_group) return reply({ ok: false, message: "Your Programme Admin account has no assigned group. Password reset is blocked." }, 403);
       const { data: st, error: studentLookupError } = await admin.from("users").select("id,auth_id,course_group")
         .eq("reg_no_lower", reg.toLowerCase()).eq("role", "student").limit(1);
