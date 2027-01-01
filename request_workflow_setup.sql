@@ -403,6 +403,7 @@ declare
   v_request public.requests%rowtype;
   v_student_auth uuid;
   v_tuition numeric;
+  v_student_matches integer;
 begin
   if not public.mc_has_role('bursar') then
     raise exception 'Only an assigned Bursar may process request fees';
@@ -426,14 +427,24 @@ begin
     raise exception 'Invalid request fee amount';
   end if;
 
+  select count(*) into v_student_matches
+  from public.users
+  where reg_no = v_request.reg_no;
+
+  if v_student_matches = 0 then
+    raise exception 'Student account not found';
+  elsif v_student_matches > 1 then
+    raise exception 'Multiple student accounts share this registration number. Resolve the duplicate records before processing the fee.';
+  end if;
+
   select auth_id, coalesce(tuition_amount,0)
     into v_student_auth, v_tuition
   from public.users
   where reg_no = v_request.reg_no
   for update;
 
-  if not found then
-    raise exception 'Student account not found';
+  if not found or v_student_auth is null then
+    raise exception 'The student account is not linked to a valid sign-in account. Resolve the account link before processing the fee.';
   end if;
 
   if coalesce(v_request.fee,0) > 0 then
