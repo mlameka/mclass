@@ -30,17 +30,17 @@ alter table public.requests enable row level security;
 drop policy if exists rf_read on public.request_fees;
 create policy rf_read on public.request_fees for select to authenticated using (true);
 drop policy if exists rf_admin on public.request_fees;
-create policy rf_admin on public.request_fees for all to authenticated using (mc_role()='admin') with check (mc_role()='admin');
+create policy rf_admin on public.request_fees for all to authenticated using (mc_has_role('admin')) with check (mc_has_role('admin'));
 
 -- students see only their own requests; the main admin sees all
 drop policy if exists rq_read on public.requests;
-create policy rq_read on public.requests for select to authenticated using (reg_no = mc_reg() or mc_role()='admin');
+create policy rq_read on public.requests for select to authenticated using (reg_no = mc_reg() or mc_has_role('admin'));
 -- only students can create requests, always pending and never with a fee
 drop policy if exists rq_student_insert on public.requests;
 create policy rq_student_insert on public.requests for insert to authenticated with check (
-  mc_role()='student' and reg_no = mc_reg() and status='pending' and fee=0 and charged=false and decided_by is null);
+  mc_has_role('student') and reg_no = mc_reg() and status='pending' and fee=0 and charged=false and decided_by is null);
 -- only the main admin can approve, reject or mark a fee as added
 drop policy if exists rq_admin_update on public.requests;
-create policy rq_admin_update on public.requests for update to authenticated using (mc_role()='admin') with check (mc_role()='admin');
+create policy rq_admin_update on public.requests for update to authenticated using (mc_has_role('admin')) with check (mc_has_role('admin'));
 drop policy if exists rq_admin_delete on public.requests;
-create policy rq_admin_delete on public.requests for delete to authenticated using (mc_role()='admin');
+create policy rq_admin_delete on public.requests for delete to authenticated using (mc_has_role('admin'));
