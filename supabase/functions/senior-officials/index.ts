@@ -36,10 +36,29 @@ Deno.serve(async (req: Request) => {
     const { data: authData, error: authError } = await admin.auth.getUser(token);
     if (authError || !authData.user) return reply({ ok: false, message: "Your session could not be verified" }, 401);
 
-    const { data: mainAdmin, error: adminLookupError } = await admin
-      .from("users").select("id").eq("auth_id", authData.user.id).eq("role", "admin").maybeSingle();
-    if (adminLookupError) return reply({ ok: false, message: adminLookupError.message }, 500);
-    if (!mainAdmin) return reply({ ok: false, message: "Only the Main Admin can manage these accounts" }, 403);
+    const { data: account, error: accountLookupError } = await admin
+      .from("users").select("id,role").eq("auth_id", authData.user.id).maybeSingle();
+    if (accountLookupError) return reply({ ok: false, message: accountLookupError.message }, 500);
+    if (!account) return reply({ ok: false, message: "Only the Main Admin can manage these accounts" }, 403);
+
+    // Prefer the explicit multi-role assignment. Use the legacy users.role
+    // fallback only for accounts that have never had role-assignment records;
+    // a deactivated/retired Main Admin must not retain this privileged access.
+    const { data: anyAssignment, error: assignmentLookupError } = await admin
+      .from("user_role_assignments").select("id").eq("user_id", account.id).limit(1).maybeSingle();
+    if (assignmentLookupError) return reply({ ok: false, message: assignmentLookupError.message }, 500);
+
+    let isMainAdmin = false;
+    if (anyAssignment) {
+      const { data: activeAdmin, error: activeAdminError } = await admin
+        .from("user_role_assignments").select("id")
+        .eq("user_id", account.id).eq("role_key", "admin").eq("status", "active").maybeSingle();
+      if (activeAdminError) return reply({ ok: false, message: activeAdminError.message }, 500);
+      isMainAdmin = Boolean(activeAdmin);
+    } else {
+      isMainAdmin = account.role === "admin";
+    }
+    if (!isMainAdmin) return reply({ ok: false, message: "Only the Main Admin can manage these accounts" }, 403);
 
     const body = await req.json();
     const role = String(body.role || "").trim().toLowerCase();
