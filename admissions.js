@@ -11,6 +11,7 @@ const assignedRoles=()=>{
 const hasRole=r=>assignedRoles().includes(r);
 const role=()=>{const operational=['admissions_officer','admissions','academic_registrar','faculty_registrar','dean','hod','bursar','applicant'];return operational.find(hasRole)||''};
 const money=n=>'UGX '+Number(n||0).toLocaleString();
+let admissionsNotificationTimerStarted=false;
 const staff=()=>['admissions','admissions_officer','academic_registrar','faculty_registrar','dean','hod'].some(hasRole);
 const bursar=()=>hasRole('bursar');
 const applicant=()=>hasRole('applicant');
@@ -80,7 +81,7 @@ async function render(){
 }
 function wrap(){
  addNav();const old=window.tab;if(typeof old==='function'&&!old._admissions){window.tab=function(n){if(n==='admissions'){addNav();document.querySelectorAll('.content > div').forEach(d=>d.style.display='none');$('t-admissions').style.display='block';document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));$('tAdmissionsNav')?.classList.add('active');render();return;}return old.apply(this,arguments)};window.tab._admissions=true;}
- const init=window.init;if(typeof init==='function'&&!init._admissions){window.init=async function(){const v=await init.apply(this,arguments);addNav();return v};window.init._admissions=true;}
+ const init=window.init;if(typeof init==='function'&&!init._admissions){window.init=async function(){const v=await init.apply(this,arguments);addNav();if(!admissionsNotificationTimerStarted){admissionsNotificationTimerStarted=true;setInterval(function(){const panel=$('t-admissions');if(panel&&panel.style.display!=='none')notificationInbox()},45000)}return v};window.init._admissions=true;}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wrap);else wrap();
 window.loadMclassAdmissions=render;
