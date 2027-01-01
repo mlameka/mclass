@@ -282,7 +282,7 @@ function wrapTab3(){
    try{pauseMoris()}catch(e){}
    qa('.content > div').forEach(function(d){d.style.display='none'});$('t-requests').style.display='block';
    qa('.sidebar button').forEach(function(b){b.classList.remove('active')});if($('trq'))$('trq').classList.add('active');
-   if(CURT)openPanel(CURT);else showHome();return;
+   if(CURT)openPanel(CURT);else showHome();setTimeout(function(){loadRequestNotifications('rqStudentNotifications')},100);return;
   }
   var r=t0.apply(this,arguments);
   if((hasRole('dean')||hasRole('bursar'))&&n==='home')setTimeout(function(){loadRequestNotifications('rqOfficialNotifications')},150);if(hasRole('student')&&n==='requests')setTimeout(function(){loadRequestNotifications('rqStudentNotifications')},150);if(hasRole('dean')&&n==='home')setTimeout(loadDeanInbox,150);if(hasRole('bursar')&&n==='bursar'){setTimeout(loadFeeRows,150);setTimeout(loadBursarRequests,180)}
