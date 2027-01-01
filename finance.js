@@ -234,8 +234,8 @@ function restrictFinancialNavigation(){
 function setup(){
  if(typeof cur==='undefined'||!cur||!cur.id)return;
  var legacyRole=String(cur.role||'').trim().toLowerCase().replace(/\s+/g,'_');
- var assigned=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[legacyRole];
-  assigned=Array.from(new Set(assigned.concat(legacyRole).map(function(r){return String(r||'').trim().toLowerCase().replace(/\s+/g,'_')})));
+ var assignedRaw=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];
+  var assigned=Array.from(new Set((assignedRaw.length?assignedRaw:[legacyRole]).map(function(r){return String(r||'').trim().toLowerCase().replace(/\s+/g,'_')})));
  // Finance access is granted only by an explicit finance-role assignment.
  // A Main Admin account alone does not become a Bursar or Auditor.
  var financeOrder=['bursar','internal_auditor','dvc_finance_admin','vc','chancellor'];
