@@ -163,11 +163,32 @@ create policy user_role_assignments_read_scoped
     or public.mc_role() = 'admin'
   );
 
-drop policy if exists user_role_assignments_admin_manage on public.user_role_assignments;
-create policy user_role_assignments_admin_manage
-  on public.user_role_assignments for all to authenticated
+-- Main Admin may add institutional structure, but cannot delete it.
+drop policy if exists mclass_faculties_admin_insert on public.mclass_faculties;
+create policy mclass_faculties_admin_insert
+  on public.mclass_faculties for insert to authenticated
+  with check (public.mc_role() = 'admin');
+
+drop policy if exists mclass_faculties_admin_update on public.mclass_faculties;
+create policy mclass_faculties_admin_update
+  on public.mclass_faculties for update to authenticated
   using (public.mc_role() = 'admin')
   with check (public.mc_role() = 'admin');
+
+drop policy if exists mclass_departments_admin_insert on public.mclass_departments;
+create policy mclass_departments_admin_insert
+  on public.mclass_departments for insert to authenticated
+  with check (public.mc_role() = 'admin');
+
+drop policy if exists mclass_departments_admin_update on public.mclass_departments;
+create policy mclass_departments_admin_update
+  on public.mclass_departments for update to authenticated
+  using (public.mc_role() = 'admin')
+  with check (public.mc_role() = 'admin');
+
+-- Role assignments are read-only through the table API. All writes must pass
+-- through the validated, Main-Admin-only security-definer functions below.
+drop policy if exists user_role_assignments_admin_manage on public.user_role_assignments;
 
 -- Return all currently active roles for the signed-in account.
 create or replace function public.mc_roles()
@@ -355,6 +376,85 @@ $function$;
 
 revoke all on function public.mclass_assign_official_role(uuid,text,uuid,uuid,boolean) from public;
 grant execute on function public.mclass_assign_official_role(uuid,text,uuid,uuid,boolean) to authenticated;
+
+-- End an assignment without deleting its institutional history.
+create or replace function public.mclass_end_official_role(
+  p_assignment_id uuid,
+  p_status text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $function$
+declare
+  v_admin_id uuid;
+begin
+  if p_status not in ('inactive','retired') then
+    raise exception 'Status must be inactive or retired';
+  end if;
+
+  select id into v_admin_id
+  from public.users
+  where auth_id = auth.uid() and role = 'admin'
+  limit 1;
+
+  if v_admin_id is null then
+    raise exception 'Only Main Admin can end official role assignments';
+  end if;
+
+  update public.user_role_assignments
+  set status = p_status,
+      ended_at = now(),
+      ended_by = v_admin_id,
+      is_primary = false
+  where id = p_assignment_id and status = 'active';
+
+  if not found then
+    raise exception 'Active role assignment not found';
+  end if;
+end;
+$function$;
+
+revoke all on function public.mclass_end_official_role(uuid,text) from public;
+grant execute on function public.mclass_end_official_role(uuid,text) to authenticated;
+
+-- Reactivation also passes through the role and history constraints.
+create or replace function public.mclass_reactivate_official_role(
+  p_assignment_id uuid
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $function$
+declare
+  v_admin_id uuid;
+begin
+  select id into v_admin_id
+  from public.users
+  where auth_id = auth.uid() and role = 'admin'
+  limit 1;
+
+  if v_admin_id is null then
+    raise exception 'Only Main Admin can reactivate official role assignments';
+  end if;
+
+  update public.user_role_assignments
+  set status = 'active',
+      ended_at = null,
+      ended_by = null,
+      is_primary = false
+  where id = p_assignment_id and status in ('inactive','retired');
+
+  if not found then
+    raise exception 'Inactive or retired role assignment not found';
+  end if;
+end;
+$function$;
+
+revoke all on function public.mclass_reactivate_official_role(uuid) from public;
+grant execute on function public.mclass_reactivate_official_role(uuid) to authenticated;
 
 commit;
 
