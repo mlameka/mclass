@@ -92,6 +92,9 @@
       </div>
       <p id="mclassOfficialsStatus" role="status" style="font-size:12px;margin:8px 0"></p>
       <div id="mclassOfficialsAssignments" style="overflow-x:auto"></div>
+      <h4 style="margin:16px 0 6px">Student request workflow coverage</h4>
+      <p style="font-size:12px;color:#475569">Shows whether the officials needed for request approvals have active assignments. A missing assignment can prevent a student request from being submitted.</p>
+      <div id="mclassWorkflowCoverage" style="overflow-x:auto"></div>
       <h4 style="margin:16px 0 6px">Role lifecycle history</h4>
       <p style="font-size:12px;color:#475569">A permanent event log of role creation, deactivation, retirement and reactivation.</p>
       <div id="mclassOfficialsHistory" style="overflow-x:auto"></div>
@@ -168,6 +171,7 @@
             '<td>' + esc(r.display_name) + (a.is_primary ? ' ★' : '') + '</td><td>' + esc(scope) + '</td>' +
             '<td>' + esc(a.status) + '</td><td>' + action + '</td></tr>';
         }).join('') + '</tbody></table>' : '<p>No role assignments found.</p>';
+      renderWorkflowCoverage(faculties, users, assignments);
       $('mclassOfficialsAssignments').querySelectorAll('[data-end-role]').forEach(btn =>
         btn.addEventListener('click', () => endAssignment(btn.dataset.endRole, btn.dataset.endStatus)));
       $('mclassOfficialsAssignments').querySelectorAll('[data-reactivate-role]').forEach(btn =>
@@ -190,6 +194,46 @@
     } catch (error) {
       statusMessage('Could not load Officials Management. Apply the officials-management SQL migration first. ' + (error.message || error), true);
     }
+  }
+
+  function renderWorkflowCoverage(faculties, users, assignments) {
+    const host = $('mclassWorkflowCoverage');
+    if (!host) return;
+    const active = assignments.filter(a => a.status === 'active');
+    const person = assignment => {
+      const u = users.find(x => x.id === assignment.user_id) || {};
+      return esc(u.name || u.reg_no || 'Account unavailable');
+    };
+    const cell = (role, facultyId, institutionWideOnly) => {
+      const matches = active.filter(a => a.role_key === role &&
+        (institutionWideOnly ? !a.faculty_id && !a.department_id :
+          a.faculty_id === facultyId));
+      if (!matches.length) return '<span style="color:#b91c1c;font-weight:700">NOT ASSIGNED</span>';
+      const names = matches.map(person).join(', ');
+      if (role === 'hod' && matches.length > 1) {
+        return '<span style="color:#b45309;font-weight:700">MULTIPLE ACTIVE HODs</span><br><small>' +
+          names + ' — routing currently selects the earliest active faculty match.</small>';
+      }
+      return '<span style="color:#166534;font-weight:700">ASSIGNED</span><br><small>' + names + '</small>';
+    };
+    const centralCell = role => {
+      const matches = active.filter(a => a.role_key === role && !a.faculty_id && !a.department_id);
+      return matches.length ? '<span style="color:#166534;font-weight:700">ASSIGNED</span><br><small>' +
+        matches.map(person).join(', ') + '</small>' :
+        '<span style="color:#b91c1c;font-weight:700">NOT ASSIGNED</span>';
+    };
+    const rows = faculties.map(f => '<tr><td>' + esc(f.name) + '</td>' +
+      '<td>' + cell('hod', f.id, false) + '</td>' +
+      '<td>' + cell('dean', f.id, false) + '</td>' +
+      '<td>' + cell('faculty_registrar', f.id, false) + '</td></tr>').join('');
+    const admissions = active.filter(a => a.role_key === 'admissions_officer');
+    host.innerHTML = '<div style="padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:10px"><b>Central approval offices</b><table><thead><tr><th>Admissions Officer</th><th>Librarian</th><th>Academic Registrar</th></tr></thead><tbody><tr><td>' +
+      (admissions.length ? '<span style="color:#166534;font-weight:700">ASSIGNED</span><br><small>' + admissions.map(person).join(', ') + '</small>' : '<span style="color:#b91c1c;font-weight:700">NOT ASSIGNED</span>') +
+      '</td><td>' + centralCell('librarian') + '</td><td>' + centralCell('academic_registrar') +
+      '</td></tr></tbody></table></div>' +
+      (faculties.length ? '<table><thead><tr><th>Faculty</th><th>Head of Department</th><th>Dean</th><th>Faculty Registrar</th></tr></thead><tbody>' + rows + '</tbody></table>' :
+        '<p>No active faculties are registered yet. Add faculties before assigning faculty-based officials.</p>') +
+      '<p style="font-size:11px;color:#92400e;margin-top:8px">Note: HOD assignments are currently resolved at faculty level by the request workflow. If several active HODs are assigned within one faculty, the earliest active assignment is selected; confirm the intended routing before accepting requests.</p>';
   }
 
   async function changeOfficialLogin(action) {
