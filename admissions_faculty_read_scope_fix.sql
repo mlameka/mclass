@@ -73,7 +73,7 @@ as $function$
     where o.id=p_offer_id
       and (
         a.applicant_auth_id=auth.uid()
-        or public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar','bursar'])
+        or public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar'])
         or public.admissions_user_has_faculty_role('faculty_registrar',o.faculty)
         or public.admissions_user_has_faculty_role('dean',o.faculty)
         or public.admissions_user_has_faculty_role('hod',o.faculty)
