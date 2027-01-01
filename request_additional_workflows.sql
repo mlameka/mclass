@@ -244,6 +244,19 @@ begin
     values(v_request.id,v_student_auth,'Academic approval completed',
       'Your '||replace(v_request.type,'_',' ')||' request has completed all required official approval stages. Any applicable fee will be handled separately by the Bursar.');
   end if;
+  if coalesce(v_request.fee,0) > 0 then
+    insert into public.request_notifications(request_id,recipient_auth_id,title,message)
+    select distinct v_request.id,u.auth_id,'Approved request requires fee processing',
+      'An academically approved '||replace(v_request.type,'_',' ')||
+      ' request requires Bursar fee processing. Amount: UGX '||
+      to_char(v_request.fee,'FM999,999,999,990.00')||
+      '. Request reference: '||v_request.id::text
+    from public.user_role_assignments a
+    join public.users u on u.id = a.user_id
+    where a.role_key = 'bursar'
+      and a.status = 'active'
+      and u.auth_id is not null;
+  end if;
   return 'approved';
 end;
 $function$;
