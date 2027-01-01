@@ -266,7 +266,7 @@
     const roleKey = $('mclassNewOfficialRole') && $('mclassNewOfficialRole').value;
     const faculty = $('mclassNewOfficialFaculty'), department = $('mclassNewOfficialDepartment');
     if (!faculty || !department) return;
-    const institutionWide = ['academic_registrar','librarian'].includes(roleKey);
+    const institutionWide = ['academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor'].includes(roleKey);
     const facultyOnly = ['dean','faculty_registrar'].includes(roleKey);
     // HOD routing is faculty-level until programme mappings identify departments.
     const facultyRequired = facultyOnly || roleKey === 'hod';
@@ -325,7 +325,7 @@
     const roleKey = $('mclassOfficialRole') && $('mclassOfficialRole').value;
     const faculty = $('mclassOfficialFaculty'), department = $('mclassOfficialDepartment');
     if (!faculty || !department) return;
-    const institutionWide = ['academic_registrar','librarian'].includes(roleKey);
+    const institutionWide = ['academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor'].includes(roleKey);
     const facultyOnly = ['dean','faculty_registrar'].includes(roleKey);
     // Request routing currently resolves one HOD per faculty because student
     // programme mappings identify the faculty, not an individual department.
