@@ -22,7 +22,7 @@ const officialRoles = [
   'university_secretary', 'hr_director', 'procurement_officer',
   'legal_counsel', 'librarian',
 ]
-const legacyRoles = ['student', 'lecturer', 'bursar', 'internal_auditor']
+const legacyRoles = ['lecturer', 'bursar', 'internal_auditor']
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -66,6 +66,7 @@ Deno.serve(async (req) => {
       const name = String(u.name || '').trim()
       const pw = String(u.password || '')
       const role = String(u.role || '').trim().toLowerCase()
+      if (role === 'student') return reply({ ok: false, message: 'Student accounts can only be created through the approved Admissions and Registrar workflow. Main Admin cannot register students.' }, 403)
       if (!reg || !pw || !name) return reply({ ok: false, message: 'Name, Reg/Staff ID and password are required' }, 400)
       if (!(legacyRoles.includes(role) || officialRoles.includes(role))) return reply({ ok: false, message: 'Unsupported role' }, 400)
       if (['vc','chancellor','admin'].includes(role)) return reply({ ok: false, message: 'Use the dedicated controlled account process for this office' }, 400)
