@@ -88,7 +88,7 @@ AS $$
 DECLARE v_l public.lectures%ROWTYPE; v_token text; v_end timestamptz;
 BEGIN
   IF auth.uid() IS NULL OR NOT public.mc_has_role('lecturer') THEN
-    RAISE EXCEPTION 'Lecturer or admin login required';
+    RAISE EXCEPTION 'Lecturer login required';
   END IF;
   SELECT * INTO v_l FROM public.lectures WHERE id=p_lecture_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'Lecture not found'; END IF;
@@ -264,7 +264,7 @@ DECLARE v_s public.online_lecture_sessions%ROWTYPE; v_l public.lectures%ROWTYPE;
         v_u public.users%ROWTYPE;
 BEGIN
   IF auth.uid() IS NULL OR NOT public.mc_has_role('lecturer') THEN
-    RAISE EXCEPTION 'Lecturer or admin login required';
+    RAISE EXCEPTION 'Lecturer login required';
   END IF;
   SELECT * INTO v_s FROM public.online_lecture_sessions WHERE id=p_session_id FOR UPDATE;
   IF NOT FOUND OR v_s.ended_at IS NULL OR v_s.qualified_at IS NULL THEN
