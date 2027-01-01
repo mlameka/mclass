@@ -42,9 +42,18 @@ Deno.serve(async (req) => {
     const { data: me, error: meError } = await db.from('users').select('id,role')
       .eq('auth_id', au.user.id).maybeSingle()
     if (meError || !me) return reply({ ok: false, message: 'Admin only' }, 403)
-    const { data: adminAssignments, error: adminAssignmentsError } = await db.from('user_role_assignments')
-      .select('id').eq('user_id', me.id).eq('role_key', 'admin').eq('status', 'active').limit(1)
-    const isMainAdmin = adminAssignmentsError ? me.role === 'admin' : (me.role === 'admin' || !!adminAssignments?.length)
+    const { data: anyAssignment, error: assignmentLookupError } = await db.from('user_role_assignments')
+      .select('id').eq('user_id', me.id).limit(1).maybeSingle()
+    if (assignmentLookupError) return reply({ ok: false, message: assignmentLookupError.message }, 500)
+    let isMainAdmin = false
+    if (anyAssignment) {
+      const { data: activeAdmin, error: activeAdminError } = await db.from('user_role_assignments')
+        .select('id').eq('user_id', me.id).eq('role_key', 'admin').eq('status', 'active').maybeSingle()
+      if (activeAdminError) return reply({ ok: false, message: activeAdminError.message }, 500)
+      isMainAdmin = !!activeAdmin
+    } else {
+      isMainAdmin = me.role === 'admin'
+    }
     if (!isMainAdmin) return reply({ ok: false, message: 'Admin only' }, 403)
 
     const b = await req.json()
@@ -136,9 +145,18 @@ Deno.serve(async (req) => {
       if (!b.id) return reply({ ok: false, message: 'Missing account ID' }, 400)
       const { data: target, error } = await db.from('users').select('id,auth_id,role').eq('id', b.id).maybeSingle()
       if (error || !target) return reply({ ok: false, message: 'User not found' }, 404)
-      const { data: targetAdminAssignments, error: targetRoleError } = await db.from('user_role_assignments')
-        .select('id').eq('user_id', target.id).eq('role_key', 'admin').eq('status', 'active').limit(1)
-      const targetIsMainAdmin = targetRoleError ? target.role === 'admin' : (target.role === 'admin' || !!targetAdminAssignments?.length)
+      const { data: targetAnyAssignment, error: targetAssignmentLookupError } = await db.from('user_role_assignments')
+        .select('id').eq('user_id', target.id).limit(1).maybeSingle()
+      if (targetAssignmentLookupError) return reply({ ok: false, message: targetAssignmentLookupError.message }, 500)
+      let targetIsMainAdmin = false
+      if (targetAnyAssignment) {
+        const { data: targetActiveAdmin, error: targetAdminError } = await db.from('user_role_assignments')
+          .select('id').eq('user_id', target.id).eq('role_key', 'admin').eq('status', 'active').maybeSingle()
+        if (targetAdminError) return reply({ ok: false, message: targetAdminError.message }, 500)
+        targetIsMainAdmin = !!targetActiveAdmin
+      } else {
+        targetIsMainAdmin = target.role === 'admin'
+      }
       if (targetIsMainAdmin) return reply({ ok: false, message: 'The Main Admin account cannot be deactivated here' }, 403)
       if (!target.auth_id) return reply({ ok: false, message: 'This account has no linked Supabase login' }, 409)
 
