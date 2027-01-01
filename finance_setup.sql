@@ -107,7 +107,7 @@ drop policy if exists finance_transactions_read on public.finance_payment_transa
 create policy finance_transactions_read on public.finance_payment_transactions
 for select to authenticated using (
   student_user_id = public.finance_current_user_id()
-  or public.mc_role() in ('admin','vc','bursar','auditor','internal_auditor','chancellor')
+  or public.mc_role() in ('vc','dvc_finance_admin','bursar','auditor','internal_auditor','chancellor')
 );
 
 grant select on public.finance_payment_transactions, public.finance_bank_accounts, public.finance_bank_change_requests, public.finance_audit_events to authenticated;
@@ -119,21 +119,21 @@ drop policy if exists finance_bank_accounts_read on public.finance_bank_accounts
 create policy finance_bank_accounts_read on public.finance_bank_accounts
 for select to authenticated using (
   is_active = true
-  or public.mc_role() in ('admin','vc','bursar','auditor','internal_auditor','chancellor')
+  or public.mc_role() in ('vc','dvc_finance_admin','bursar','auditor','internal_auditor','chancellor')
 );
 
 -- Bank account changes are made only by the approval RPC below.
 drop policy if exists finance_bank_requests_read on public.finance_bank_change_requests;
 create policy finance_bank_requests_read on public.finance_bank_change_requests
 for select to authenticated using (
-  public.mc_role() in ('admin','vc','bursar','auditor','internal_auditor','chancellor')
+  public.mc_role() in ('vc','dvc_finance_admin','bursar','auditor','internal_auditor','chancellor')
 );
 
 -- Audit evidence is read-only to authorised oversight roles. No client insert/update/delete policies.
 drop policy if exists finance_audit_events_read on public.finance_audit_events;
 create policy finance_audit_events_read on public.finance_audit_events
 for select to authenticated using (
-  public.mc_role() in ('admin','vc','auditor','internal_auditor','chancellor')
+  public.mc_role() in ('vc','auditor','internal_auditor','chancellor')
 );
 
 create or replace function public.finance_add_audit_event(
@@ -299,7 +299,7 @@ set search_path = public
 as $$
 declare v_req public.finance_bank_change_requests%rowtype; v_bank_id uuid;
 begin
-  if auth.uid() is null or public.mc_role() <> 'admin' then raise exception 'Only the Main Administrator can implement an approved change'; end if;
+  if auth.uid() is null or public.mc_role() <> 'bursar' then raise exception 'Only the Bursar can implement a Chancellor-approved bank account change'; end if;
 
   select * into v_req from public.finance_bank_change_requests where id=p_request_id for update;
   if not found or v_req.status <> 'approved' then raise exception 'Only a Chancellor-approved request can be implemented'; end if;
@@ -313,7 +313,7 @@ begin
   set status='implemented', implemented_by=auth.uid(), implemented_at=now(), implemented_bank_account_id=v_bank_id
   where id=p_request_id;
 
-  perform public.finance_add_audit_event('bank_change_request',p_request_id,'implemented','Main Administrator implemented the fully approved bank account change',jsonb_build_object('bank_account_id',v_bank_id));
+  perform public.finance_add_audit_event('bank_change_request',p_request_id,'implemented','Bursar implemented the fully approved bank account change',jsonb_build_object('bank_account_id',v_bank_id));
   perform public.finance_add_audit_event('bank_account',v_bank_id,'activated','New university bank account activated through approved workflow',jsonb_build_object('bank_name',v_req.bank_name,'account_name',v_req.account_name));
   return v_bank_id;
 end;
