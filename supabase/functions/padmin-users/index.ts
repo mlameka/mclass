@@ -38,8 +38,10 @@ Deno.serve(async (req: Request) => {
       if (!isMainAdmin) return reply({ ok: false, message: "Only an assigned Main Admin can register a programme admin" }, 403);
       const reg = String(b.reg_no || "").trim(), name = String(b.name || "").trim(), grp = String(b.course_group || "").trim();
       if (!reg || !name || !grp || String(b.password || "").length < 4) return reply({ ok: false, message: "Missing details" });
-      const { data: dup } = await admin.from("users").select("id").eq("reg_no_lower", reg.toLowerCase()).limit(1);
-      if (dup && dup.length) return reply({ ok: false, message: "That staff ID is already registered" });
+      const { data: dup, error: duplicateLookupError } = await admin.from("users")
+        .select("id").eq("reg_no_lower", reg.toLowerCase()).limit(1);
+      if (duplicateLookupError) return reply({ ok: false, message: "Could not verify whether this staff ID is already registered. Account creation was blocked. " + duplicateLookupError.message }, 500);
+      if (dup && dup.length) return reply({ ok: false, message: "That staff ID is already registered" }, 409);
       const created = await admin.auth.admin.createUser({ email: regEmail(reg), password: authPw(b.password), email_confirm: true });
       if (created.error) return reply({ ok: false, message: created.error.message });
       const row: Record<string, unknown> = {
