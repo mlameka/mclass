@@ -199,9 +199,13 @@ async function loadFinanceNotifications(){
  if(rowsBox)rowsBox.innerHTML=rows.length?rows.map(function(x){return '<button type="button" onclick="financeOpenNotification(\''+x.id+'\')" style="display:block;text-align:left;width:100%;white-space:normal;border:1px solid '+(x.read_at?'#e2e8f0':'#93c5fd')+';background:'+(x.read_at?'#fff':'#eff6ff')+';border-radius:8px;padding:9px;margin:6px 0;color:#0f172a;cursor:pointer"><b>'+esc(x.title)+'</b><div style="font-size:12px;margin-top:4px">'+esc(x.message)+'</div><small style="color:#64748b">'+date(x.created_at)+(x.read_at?' · Read':' · New')+'</small></button>'}).join(''):'<p>No notifications yet.</p>';
 }
 function restrictFinancialNavigation(){
- function isRestricted(){return hasFinanceRole('bursar')||hasFinanceRole('auditor')||hasFinanceRole('internal_auditor')}
+ // Apply the finance-only navigation boundary only when the account has no
+ // additional operational role. Combined-role accounts must retain the
+ // navigation granted by every explicitly assigned role.
+ var financeOnlyRoles=['bursar','auditor','internal_auditor','dvc_finance_admin','vc','chancellor','admin','student'];
+ function isFinanceOnly(){return Array.isArray(activeUser&&activeUser.assigned_roles)&&activeUser.assigned_roles.some(function(r){return ['bursar','auditor','internal_auditor'].indexOf(r)>=0})&&!activeUser.assigned_roles.some(function(r){return financeOnlyRoles.indexOf(r)<0})}
  function applyNav(){
-  if(!isRestricted())return;
+  if(!isFinanceOnly())return;
   var allowed={th:true,tfinance:true,tset:true,tmail:true,telections:true,ta:false};
   if(hasFinanceRole('bursar'))allowed.tbu=true;
   var sidebar=$('sb');if(!sidebar)return;
@@ -220,7 +224,7 @@ function restrictFinancialNavigation(){
   window.tab=function(n){
    var permitted=['home','finance','settings','mail','elections'];
    if(hasFinanceRole('bursar'))permitted.push('bursar');
-   if(isRestricted()&&permitted.indexOf(n)<0)return;
+   if(isFinanceOnly()&&permitted.indexOf(n)<0)return;
    return originalTab.apply(this,arguments);
   };
   window._financeRoleTabWrapped=true;
