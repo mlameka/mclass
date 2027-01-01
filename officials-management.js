@@ -237,6 +237,10 @@
       '<td>' + centralCell('dvc_academic') + '</td><td>' + centralCell('dvc_finance_admin') +
       '</td><td>' + centralCell('vc') + '</td><td>' + centralCell('chancellor') +
       '</td></tr></tbody></table><small>Assignment status only; this panel does not grant operational permissions or change approval routing.</small></div>' +
+      '<div style="padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:10px"><b>Central administration and advisory offices</b><table><thead><tr><th>University Secretary</th><th>Human Resources Director</th><th>Procurement Officer</th><th>Legal Counsel</th></tr></thead><tbody><tr>' +
+      '<td>' + centralCell('university_secretary') + '</td><td>' + centralCell('hr_director') +
+      '</td><td>' + centralCell('procurement_officer') + '</td><td>' + centralCell('legal_counsel') +
+      '</td></tr></tbody></table><small>Assignment status only; operational access remains governed by each role's separately defined permissions.</small></div>' +
       (faculties.length ? '<table><thead><tr><th>Faculty</th><th>Head of Department</th><th>Dean</th><th>Faculty Registrar</th></tr></thead><tbody>' + rows + '</tbody></table>' :
         '<p>No active faculties are registered yet. Add faculties before assigning faculty-based officials.</p>') +
       '<p style="font-size:11px;color:#92400e;margin-top:8px">Note: HOD assignments are currently resolved at faculty level by the request workflow. If several active HODs are assigned within one faculty, the earliest active assignment is selected; confirm the intended routing before accepting requests.</p>';
