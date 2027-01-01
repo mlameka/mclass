@@ -272,7 +272,7 @@
     const roleKey = $('mclassNewOfficialRole') && $('mclassNewOfficialRole').value;
     const faculty = $('mclassNewOfficialFaculty'), department = $('mclassNewOfficialDepartment');
     if (!faculty || !department) return;
-    const institutionWide = ['academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor'].includes(roleKey);
+    const institutionWide = ['academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor','university_secretary','hr_director','procurement_officer','legal_counsel'].includes(roleKey);
     const facultyOnly = ['dean','faculty_registrar'].includes(roleKey);
     // HOD routing is faculty-level until programme mappings identify departments.
     const facultyRequired = facultyOnly || roleKey === 'hod';
@@ -298,7 +298,7 @@
     if (password.length < 4) return alert('The temporary password must contain at least 4 characters.');
     if (departmentId && !facultyId) return alert('Choose a faculty before choosing a department.');
     if (['dean','faculty_registrar','hod'].includes(role) && (!facultyId || departmentId)) return alert('This position must be assigned to one faculty only. HOD routing currently supports one HOD per faculty.');
-    if (['academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor'].includes(role) && (facultyId || departmentId)) return alert('This position is institution-wide and must not have a faculty or department.');
+    if (['academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor','university_secretary','hr_director','procurement_officer','legal_counsel'].includes(role) && (facultyId || departmentId)) return alert('This position is institution-wide and must not have a faculty or department.');
     const btn = $('mclassCreateOfficial');
     btn.disabled = true;
     statusMessage('Creating official account…');
@@ -331,7 +331,7 @@
     const roleKey = $('mclassOfficialRole') && $('mclassOfficialRole').value;
     const faculty = $('mclassOfficialFaculty'), department = $('mclassOfficialDepartment');
     if (!faculty || !department) return;
-    const institutionWide = ['academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor'].includes(roleKey);
+    const institutionWide = ['academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor','university_secretary','hr_director','procurement_officer','legal_counsel'].includes(roleKey);
     const facultyOnly = ['dean','faculty_registrar'].includes(roleKey);
     // Request routing currently resolves one HOD per faculty because student
     // programme mappings identify the faculty, not an individual department.
@@ -366,7 +366,7 @@
     const departmentId = $('mclassOfficialDepartment').value || null;
     if (departmentId && !facultyId) return alert('Choose the faculty before assigning a department.');
     if (['dean','faculty_registrar','hod'].includes(roleKey) && (!facultyId || departmentId)) return alert('This role must be assigned to one faculty only. HOD routing currently supports one HOD per faculty.');
-    if (['academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor'].includes(roleKey) && (facultyId || departmentId)) return alert('This role is institution-wide and must not have a faculty or department.');
+    if (['academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor','university_secretary','hr_director','procurement_officer','legal_counsel'].includes(roleKey) && (facultyId || departmentId)) return alert('This role is institution-wide and must not have a faculty or department.');
     const activePrimary = cache.assignments.some(a => a.user_id === userId && a.status === 'active' && a.is_primary);
     const makePrimary = $('mclassOfficialPrimary').checked || !activePrimary;
     statusMessage('Saving role assignment…');
