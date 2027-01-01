@@ -13,8 +13,8 @@ declare
   v_req public.finance_bank_change_requests%rowtype;
   v_bank_id uuid;
 begin
-  if auth.uid() is null or public.mc_role() <> 'admin' then
-    raise exception 'Only the Main Administrator can implement an approved change';
+  if auth.uid() is null or not public.mc_has_role('bursar') then
+    raise exception 'Only the Bursar can implement an approved change';
   end if;
 
   select * into v_req
@@ -56,7 +56,7 @@ begin
 
   perform public.finance_add_audit_event(
     'bank_change_request', p_request_id, 'implemented',
-    'Main Administrator implemented the fully approved bank account change',
+    'Bursar implemented the fully approved bank account change',
     jsonb_build_object('bank_account_id', v_bank_id)
   );
 
