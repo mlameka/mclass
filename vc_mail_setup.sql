@@ -171,7 +171,7 @@ begin
   if to_regclass('public.'||t) is not null then
    execute format('drop policy if exists vc_supervisor_read on public.%I',t);
    execute format('drop policy if exists senior_official_read on public.%I',t);
-   execute format('create policy senior_official_read on public.%I for select to authenticated using (public.mc_role() in (''vc'',''chancellor''))',t);
+   execute format('create policy senior_official_read on public.%I for select to authenticated using ((public.mc_has_role(''vc'') or public.mc_has_role(''chancellor'')))',t);
   end if;
  end loop;
 end $;
