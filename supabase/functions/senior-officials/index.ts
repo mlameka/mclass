@@ -93,7 +93,7 @@ Deno.serve(async (req: Request) => {
         role: "chancellor",
         course_group: null,
         university: "Gulu",
-      }]);
+      }]).select("id").single();
       if (inserted.error) {
         await admin.auth.admin.deleteUser(created.data.user.id);
         return reply({ ok: false, message: inserted.error.message }, 400);
@@ -139,7 +139,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const { data: existingVc, error: vcLookupError } = await admin
-      .from("users").select("id,auth_id").eq("reg_no_lower", "vc").maybeSingle();
+      .from("users").select("id,auth_id,name").eq("reg_no_lower", "vc").maybeSingle();
     if (vcLookupError) return reply({ ok: false, message: vcLookupError.message }, 500);
     if (!existingVc?.auth_id) return reply({ ok: false, message: "The existing VC record or its Auth link was not found; no account was changed." }, 404);
 
