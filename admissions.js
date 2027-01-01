@@ -6,7 +6,9 @@ const assignedRoles=()=>{
  if(!window.cur)return [];
  const legacy=String(cur.role||'').trim().toLowerCase().replace(/\s+/g,'_');
  const assigned=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];
- return Array.from(new Set(assigned.concat(legacy).map(r=>String(r||'').trim().toLowerCase().replace(/\s+/g,'_'))));
+ // Active role assignments take precedence; use the legacy primary role only for accounts with no assignment rows.
+ const effective=assigned.length?assigned:[legacy];
+ return Array.from(new Set(effective.map(r=>String(r||'').trim().toLowerCase().replace(/\s+/g,'_'))));
 };
 const hasRole=r=>assignedRoles().includes(r);
 const role=()=>{const operational=['admissions_officer','admissions','academic_registrar','faculty_registrar','dean','hod','bursar','applicant'];return operational.find(hasRole)||''};
