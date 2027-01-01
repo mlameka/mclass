@@ -59,8 +59,10 @@ alter table public.election_votes enable row level security;
 create or replace function public.mc_is_election_manager() returns boolean
 language sql stable security definer set search_path=public
 as $$
-  select lower(trim(coalesce(public.mc_role(),''))) in
-    ('admin','padmin','programme_admin','programme admin','program_admin','program admin')
+  select public.mc_has_role('admin')
+      or public.mc_has_role('padmin')
+      or public.mc_has_role('programme_admin')
+      or public.mc_has_role('program_admin')
 $$;
 
 -- Both Main Admin and Programme Admin can manage elections.
@@ -96,8 +98,8 @@ drop policy if exists election_votes_admin_read on public.election_votes;
 create policy election_votes_admin_read on public.election_votes for select to authenticated
   using (public.mc_is_election_manager());
 drop policy if exists election_votes_admin_manage on public.election_votes;
-create policy election_votes_admin_manage on public.election_votes for all to authenticated
-  using (public.mc_is_election_manager()) with check (public.mc_is_election_manager());
+-- Ballot writes are permitted only through cast_election_vote(); managers may
+-- inspect ballots but cannot insert, alter or delete votes through table access.
 
 create or replace function public.cast_election_vote(
   p_election_id uuid,
