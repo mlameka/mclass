@@ -40,6 +40,77 @@ create policy rq_read on public.requests for select to authenticated using (reg_
 drop policy if exists rq_student_insert on public.requests;
 create policy rq_student_insert on public.requests for insert to authenticated with check (
   mc_has_role('student') and reg_no = mc_reg() and status='pending' and fee=0 and charged=false and decided_by is null);
+-- Append-only audit trail for every request submission and status/fee change.
+-- This records actions without granting Main Admin or Bursar academic approval powers.
+create table if not exists public.request_history(
+  id uuid primary key default gen_random_uuid(),
+  request_id uuid not null references public.requests(id) on delete restrict,
+  event_type text not null check (event_type in ('submitted','status_changed','fee_changed','charge_changed','updated')),
+  old_status text,
+  new_status text,
+  old_fee numeric,
+  new_fee numeric,
+  old_charged boolean,
+  new_charged boolean,
+  actor_auth_id uuid,
+  changed_at timestamptz not null default now()
+);
+create index if not exists request_history_request_idx
+  on public.request_history(request_id, changed_at desc);
+
+create or replace function public.mc_log_request_change()
+returns trigger
+language plpgsql
+security definer
+set search_path=public
+as $
+declare
+  v_event text;
+begin
+  if tg_op = 'INSERT' then
+    insert into public.request_history
+      (request_id,event_type,new_status,new_fee,new_charged,actor_auth_id)
+    values
+      (new.id,'submitted',new.status,new.fee,new.charged,auth.uid());
+    return new;
+  end if;
+
+  if old.status is distinct from new.status then
+    v_event := 'status_changed';
+  elsif old.fee is distinct from new.fee then
+    v_event := 'fee_changed';
+  elsif old.charged is distinct from new.charged then
+    v_event := 'charge_changed';
+  else
+    v_event := 'updated';
+  end if;
+
+  insert into public.request_history
+    (request_id,event_type,old_status,new_status,old_fee,new_fee,
+     old_charged,new_charged,actor_auth_id)
+  values
+    (new.id,v_event,old.status,new.status,old.fee,new.fee,
+     old.charged,new.charged,auth.uid());
+  return new;
+end;
+$;
+
+drop trigger if exists requests_audit_change on public.requests;
+create trigger requests_audit_change
+  after insert or update on public.requests
+  for each row execute function public.mc_log_request_change();
+
+alter table public.request_history enable row level security;
+drop policy if exists request_history_read_own on public.request_history;
+create policy request_history_read_own
+  on public.request_history for select to authenticated
+  using (exists (
+    select 1 from public.requests r
+    where r.id = request_id and r.reg_no = mc_reg()
+  ) or mc_has_role('admin'));
+
+-- No direct insert/update/delete policy: history is written only by the trigger.
+
 -- only the main admin can approve, reject or mark a fee as added
 drop policy if exists rq_admin_update on public.requests;
 create policy rq_admin_update on public.requests for update to authenticated using (mc_has_role('admin')) with check (mc_has_role('admin'));
