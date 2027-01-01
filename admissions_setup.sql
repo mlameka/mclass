@@ -1,5 +1,5 @@
 -- MCLASS Uganda Admissions, Selection and Fee Workflow
--- Additive migration. Run in Supabase SQL Editor after the existing MCLASS core schema.
+-- Additive migration. Run after the core schema and supabase/officials_management_setup.sql role helpers.
 -- This creates the admissions data model and secure workflow primitives.
 -- Real MTN/Airtel/card collections require a contracted provider and server-side webhook.
 
