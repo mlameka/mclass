@@ -165,7 +165,8 @@ Deno.serve(async (req) => {
     if (b.action === 'deactivate' || b.action === 'reactivate') {
       if (!b.id) return reply({ ok: false, message: 'Missing account ID' }, 400)
       const { data: target, error } = await db.from('users').select('id,auth_id,role').eq('id', b.id).maybeSingle()
-      if (error || !target) return reply({ ok: false, message: 'User not found' }, 404)
+      if (error) return reply({ ok: false, message: 'Could not verify the target account. Account status change was blocked. ' + error.message }, 500)
+      if (!target) return reply({ ok: false, message: 'User not found' }, 404)
       const { data: targetAnyAssignment, error: targetAssignmentLookupError } = await db.from('user_role_assignments')
         .select('id').eq('user_id', target.id).limit(1).maybeSingle()
       if (targetAssignmentLookupError) return reply({ ok: false, message: targetAssignmentLookupError.message }, 500)
@@ -197,7 +198,8 @@ Deno.serve(async (req) => {
     if (b.action === 'delete') {
       if (!b.id) return reply({ ok: false, message: 'Missing details' }, 400)
       const { data: t, error: te } = await db.from('users').select('id,auth_id,role').eq('id', b.id).maybeSingle()
-      if (te || !t) return reply({ ok: false, message: 'User not found' }, 404)
+      if (te) return reply({ ok: false, message: 'Could not verify the target account. Deletion was blocked. ' + te.message }, 500)
+      if (!t) return reply({ ok: false, message: 'User not found' }, 404)
       const { data: assignedRoles, error: assignedRolesError } = await db.from('user_role_assignments')
         .select('id').eq('user_id', t.id).limit(1)
       if (assignedRolesError) return reply({ ok: false, message: 'Could not verify this account\'s role assignments. Deletion was blocked. ' + assignedRolesError.message }, 500)
