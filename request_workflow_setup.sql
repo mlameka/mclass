@@ -288,6 +288,17 @@ begin
         'Your '||replace(v_request.type,'_',' ')||' request was not approved. Reason: '||
         coalesce(nullif(trim(coalesce(p_decision_note,'')),''),'Please contact your Faculty Dean.'));
     end if;
+    if v_request.type = 'exemption' then
+      insert into public.request_notifications(request_id,recipient_auth_id,title,message)
+      select distinct v_request.id,u.auth_id,'Exemption outcome communication required',
+        'The Faculty Dean has decided this exemption request. Please communicate the outcome to the student within the required two-week period. Request reference: '||v_request.id::text
+      from public.user_role_assignments a
+      join public.users u on u.id = a.user_id
+      where a.status = 'active'
+        and a.role_key in ('academic_registrar','hod')
+        and u.auth_id is not null
+        and (a.role_key = 'academic_registrar' or a.faculty_id = v_approval.faculty_id);
+    end if;
     return 'rejected';
   end if;
 
@@ -306,6 +317,17 @@ begin
       insert into public.request_notifications(request_id,recipient_auth_id,title,message)
       values (v_request.id,v_student_auth,'Academic approval completed',
         'Your '||replace(v_request.type,'_',' ')||' request has received the required Dean approval. Any applicable fee will be handled separately by the Bursar.');
+    end if;
+    if v_request.type = 'exemption' then
+      insert into public.request_notifications(request_id,recipient_auth_id,title,message)
+      select distinct v_request.id,u.auth_id,'Exemption outcome communication required',
+        'The Faculty Dean has decided this exemption request. Please communicate the outcome to the student within the required two-week period. Request reference: '||v_request.id::text
+      from public.user_role_assignments a
+      join public.users u on u.id = a.user_id
+      where a.status = 'active'
+        and a.role_key in ('academic_registrar','hod')
+        and u.auth_id is not null
+        and (a.role_key = 'academic_registrar' or a.faculty_id = v_approval.faculty_id);
     end if;
     return 'approved';
   end if;
