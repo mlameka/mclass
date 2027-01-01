@@ -75,6 +75,7 @@
     $('mclassAddDepartment').addEventListener('click', addDepartment);
     $('mclassRefreshOfficials').addEventListener('click', loadOfficialsManagement);
     $('mclassOfficialFaculty').addEventListener('change', refreshDepartmentChoices);
+    $('mclassOfficialRole').addEventListener('change', applyRoleScopeRules);
     loadOfficialsManagement();
   }
 
@@ -106,6 +107,7 @@
       $('mclassDepartmentFaculty').innerHTML = '<option value="">Choose faculty</option>' +
         faculties.map(f => '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>').join('');
       refreshDepartmentChoices();
+      applyRoleScopeRules();
       $('mclassOfficialsAssignments').innerHTML = assignments.length ? '<table style="width:100%;border-collapse:collapse"><thead><tr>' +
         '<th>Official</th><th>Role</th><th>Faculty / Department</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
         assignments.map(a => {
@@ -132,6 +134,22 @@
     }
   }
 
+  function applyRoleScopeRules() {
+    const roleKey = $('mclassOfficialRole') && $('mclassOfficialRole').value;
+    const faculty = $('mclassOfficialFaculty'), department = $('mclassOfficialDepartment');
+    if (!faculty || !department) return;
+    const institutionWide = ['academic_registrar','librarian'].includes(roleKey);
+    const facultyOnly = ['dean','faculty_registrar'].includes(roleKey);
+    const departmentRequired = roleKey === 'hod';
+    faculty.disabled = institutionWide;
+    department.disabled = institutionWide || facultyOnly;
+    faculty.required = facultyOnly || departmentRequired;
+    department.required = departmentRequired;
+    if (institutionWide) { faculty.value = ''; department.value = ''; }
+    if (facultyOnly) department.value = '';
+    refreshDepartmentChoices();
+  }
+
   function refreshDepartmentChoices() {
     const cache = window.mclassOfficialsCache || { departments: [] };
     const facultyId = $('mclassOfficialFaculty') && $('mclassOfficialFaculty').value;
@@ -151,6 +169,9 @@
     const facultyId = $('mclassOfficialFaculty').value || null;
     const departmentId = $('mclassOfficialDepartment').value || null;
     if (departmentId && !facultyId) return alert('Choose the faculty before assigning a department.');
+    if (['dean','faculty_registrar'].includes(roleKey) && (!facultyId || departmentId)) return alert('This role must be assigned to a faculty only.');
+    if (roleKey === 'hod' && (!facultyId || !departmentId)) return alert('A Head of Department must have both a faculty and a department.');
+    if (['academic_registrar','librarian'].includes(roleKey) && (facultyId || departmentId)) return alert('This role is institution-wide and must not have a faculty or department.');
     const activePrimary = cache.assignments.some(a => a.user_id === userId && a.status === 'active' && a.is_primary);
     const makePrimary = $('mclassOfficialPrimary').checked || !activePrimary;
     statusMessage('Saving role assignment…');
