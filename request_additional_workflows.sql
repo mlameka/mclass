@@ -20,6 +20,9 @@ create table if not exists public.request_stage_approvals (
 );
 create index if not exists request_stage_approvals_assignee_idx
   on public.request_stage_approvals(assigned_auth_id,status,created_at);
+alter table public.request_stage_approvals drop constraint if exists request_stage_approvals_status_check;
+alter table public.request_stage_approvals add constraint request_stage_approvals_status_check
+  check (status in ('pending','queued','approved','rejected'));
 alter table public.request_stage_approvals enable row level security;
 
 drop policy if exists request_stage_approvals_read_assigned on public.request_stage_approvals;
