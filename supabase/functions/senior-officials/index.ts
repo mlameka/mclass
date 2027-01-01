@@ -99,7 +99,7 @@ Deno.serve(async (req: Request) => {
         return reply({ ok: false, message: inserted.error.message }, 400);
       }
 
-      const chancellorUserId = inserted.data?.[0]?.id;
+      const chancellorUserId = inserted.data?.id;
       if (!chancellorUserId) {
         await admin.from("users").delete().eq("auth_id", created.data.user.id);
         await admin.auth.admin.deleteUser(created.data.user.id);
