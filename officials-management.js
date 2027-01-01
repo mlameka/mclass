@@ -12,7 +12,9 @@
   }[c]));
 
   function isMainAdmin() {
-    return !!cur && ((Array.isArray(cur.assigned_roles) && cur.assigned_roles.indexOf('admin') >= 0) || String(cur.role || '').trim().toLowerCase() === 'admin');
+    if (!cur) return false;
+    const assigned = Array.isArray(cur.assigned_roles) ? cur.assigned_roles : [];
+    return assigned.length ? assigned.indexOf('admin') >= 0 : String(cur.role || '').trim().toLowerCase() === 'admin';
   }
 
   function statusMessage(message, error) {
