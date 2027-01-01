@@ -793,7 +793,7 @@ let activeOnlineSession=null,onlinePingTimer=null,onlinePingStartedAt=0,onlineCh
 function showAttendanceModal(title,html){document.getElementById('attendanceModalTitle').innerText=title;document.getElementById('attendanceModalBody').innerHTML=html;document.getElementById('attendanceModalClose').style.display=title.indexOf('Online attendance')===0?'none':'inline-block';document.getElementById('attendanceModal').style.display='block'}
 async function closeAttendanceModal(){document.getElementById('attendanceModal').style.display='none';if(physicalScanner){try{await physicalScanner.stop()}catch(e){}try{await physicalScanner.clear()}catch(e){}physicalScanner=null}}
 async function showPhysicalQr(id){try{let {data,error}=await sup.rpc('create_physical_attendance_code',{p_lecture_id:id});if(error)throw error;let row=Array.isArray(data)?data[0]:data;if(!row||!row.token)throw new Error('No QR token returned');showAttendanceModal('Physical attendance QR','<p>Display this QR code to students. It expires at '+new Date(row.expires_at).toLocaleTimeString()+'</p><div id="physicalQrImage" style="display:flex;justify-content:center;margin:18px"></div><p style="font-size:12px">Students can scan only during the final 30 minutes.</p>');if(typeof QRCode==='undefined')throw new Error('QR display library did not load. Refresh and try again.');new QRCode(document.getElementById('physicalQrImage'),{text:String(row.token).trim(),width:320,height:320,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});}catch(e){alert('Could not generate QR: '+e.message)}}
-const MCLASSasync function createQrTestLecture(){
+async function createQrTestLecture(){
  if(!cur||cur.role!=='lecturer')return alert('Only a lecturer can create this test lecture.');
  const groups=getMyGroups();if(!groups.length)return alert('Your lecturer account has no course group assigned. Ask the Main Admin to assign your teaching group first.');
  const group=groups[0];
@@ -815,7 +815,7 @@ const MCLASSasync function createQrTestLecture(){
   await loadAll();
  }catch(e){alert('The test lecture could not be created: '+((e&&e.message)||String(e)));}
 }
-on attendLecture(lectureId){
+async function attendLecture(lectureId){
  if(!cur||cur.role!=='student')return;
  let {data:l,error}=await sup.from('lectures').select('scheduled_date,scheduled_start,scheduled_end,duration_minutes,meet_link').eq('id',lectureId).single();
  if(error||!l)return alert('Could not check the lecture schedule. Please refresh and try again.');
