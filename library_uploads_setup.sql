@@ -1,6 +1,6 @@
 -- MCLASS Programme Admin Library uploads
 -- Run this complete script once in Supabase Dashboard > SQL Editor.
--- Uses the existing public.mc_role() helper from package2.sql.
+-- Uses the explicit multi-role public.mc_has_role() helper from officials setup.
 -- The bucket is private: registered MCLASS users read through short-lived signed URLs.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -34,13 +34,13 @@ drop policy if exists library_uploaded_books_padmin_insert on public.library_upl
 create policy library_uploaded_books_padmin_insert
 on public.library_uploaded_books
 for insert to authenticated
-with check (public.mc_role() = 'padmin');
+with check (public.mc_has_role('padmin'));
 
 drop policy if exists library_uploaded_books_padmin_delete on public.library_uploaded_books;
 create policy library_uploaded_books_padmin_delete
 on public.library_uploaded_books
 for delete to authenticated
-using (public.mc_role() = 'padmin');
+using (public.mc_has_role('padmin'));
 
 grant select, insert, delete on public.library_uploaded_books to authenticated;
 
@@ -55,10 +55,10 @@ drop policy if exists mclass_library_books_padmin_insert on storage.objects;
 create policy mclass_library_books_padmin_insert
 on storage.objects
 for insert to authenticated
-with check (bucket_id = 'mclass-library-books' and public.mc_role() = 'padmin');
+with check (bucket_id = 'mclass-library-books' and public.mc_has_role('padmin'));
 
 drop policy if exists mclass_library_books_padmin_delete on storage.objects;
 create policy mclass_library_books_padmin_delete
 on storage.objects
 for delete to authenticated
-using (bucket_id = 'mclass-library-books' and public.mc_role() = 'padmin');
+using (bucket_id = 'mclass-library-books' and public.mc_has_role('padmin'));
