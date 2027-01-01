@@ -30,6 +30,7 @@ alter table public.requests enable row level security;
 drop policy if exists rf_read on public.request_fees;
 create policy rf_read on public.request_fees for select to authenticated using (true);
 drop policy if exists rf_admin on public.request_fees;
+drop policy if exists rf_bursar on public.request_fees;
 create policy rf_bursar on public.request_fees for all to authenticated using (mc_has_role('bursar')) with check (mc_has_role('bursar'));
 
 -- students see only their own requests; the main admin sees all
