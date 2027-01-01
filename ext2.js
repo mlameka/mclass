@@ -170,7 +170,7 @@ function buildLecturer(){
  var c=document.querySelector('.content');if(!c)return;
  var d=pane('<h3>MARKS AND COURSEWORK</h3>'+
   '<h4>POST COURSEWORK</h4><input id="lcT" placeholder="Title"><input id="lcM" placeholder="Module"><input id="lcD" placeholder="Description"><label>Opens</label><input id="lcS" type="datetime-local"><label>Closes (students cannot upload after this time)</label><input id="lcE" type="datetime-local"><select id="lcG"><option value="">All groups</option></select><div class="file-box"><input type="file" id="lcF"></div><button class="btn btn-green" id="lcBtn">POST COURSEWORK</button>'+
-  '<h4 style="margin-top:22px">ENTER MARKS (CANNOT BE CHANGED AFTER SAVING - ONLY THE MAIN ADMIN CAN CHANGE THEM)</h4>'+
+  '<h4 style="margin-top:22px">ENTER MARKS (CANNOT BE CHANGED AFTER SAVING - ONLY THE ACADEMIC REGISTRAR CAN CORRECT THEM)</h4>'+
   '<input id="lmReg" list="lmStud" placeholder="Student reg number"><div id="lmName" class="mc-cap" style="font-size:12px;min-height:16px"></div><input id="lmMod" list="lmMods" placeholder="Module code"><div id="lmModName" class="mc-cap" style="font-size:12px;min-height:16px"></div>'+
   '<select id="lmKind"><option value="exam">EXAM (OUT OF 60)</option><option value="coursework">COURSEWORK (OUT OF 30)</option><option value="assignment">ASSIGNMENT (OUT OF 10)</option></select>'+
   '<input id="lmScore" type="number" min="0" step="0.5" placeholder="Marks"><label><input type="checkbox" id="lmAbs"> Student was absent (exam only)</label>'+
@@ -213,7 +213,7 @@ async function saveMark(){
  if(!confirm('Save these marks? You cannot change them afterwards. Only the main admin can.'))return;
  var row={reg_no:s.reg_no,student_name:s.name,kind:kind,module_code:m.code,module_title:m.name||m.title||'',credit_units:Number(m.credit_units)||3,academic_year:yr,semester:Number($('lmSem').value),score:abs?0:sc,max_score:mx,status:abs?'absent':'present',comment:$('lmCom').value.trim()||null,course_group:s.course_group||null,entered_by:cur.reg_no};
  var r=await sup.from('marks').insert([row]);
- if(r.error){alert(/duplicate|unique/i.test(r.error.message)?'These marks are already entered. Only the main admin can change them.':'Could not save: '+r.error.message);return}
+ if(r.error){alert(/duplicate|unique/i.test(r.error.message)?'These marks are already entered. Only the Academic Registrar can correct them.':'Could not save: '+r.error.message);return}
  $('lmStatus').innerHTML='<div class="ok">Saved: '+esc(s.name)+' - '+KINDS[kind].label+' - '+esc(m.code)+'</div>';
  $('lmScore').value='';$('lmAbs').checked=false;$('lmCom').value='';loadMyEntered();
 }
@@ -225,9 +225,9 @@ async function postCoursework(){
  alert('Coursework posted');$('lcT').value='';$('lcM').value='';$('lcD').value='';$('lcE').value='';$('lcS').value='';
 }
 
-/* ---------- main admin: grades, pass mark, marks update ---------- */
+/* ---------- Academic Registrar: academic settings, grades and marks corrections ---------- */
 function buildAdminExam(){
- if($('adExam')||!hasRole('admin'))return;
+ if($('adExam')||!hasRole('academic_registrar'))return;
  var t=$('t-exams');if(!t)return;
  var d=pane('<h4>ACADEMIC YEAR AND PASS MARK</h4><input id="adYear" placeholder="Academic year e.g. 2026/2027"><input id="adPass" type="number" min="0" max="100" placeholder="Pass mark"><button class="btn btn-green" id="adSet">SAVE</button>'+
   '<h4 style="margin-top:20px">GRADES AND GRADE POINTS (YOU SET THE RANGES)</h4><div id="adScale"></div><button class="btn" id="adAdd">+ ADD GRADE</button> <button class="btn btn-green" id="adSaveScale">SAVE GRADES</button>'+
@@ -300,7 +300,7 @@ function wrapTab2(){
    return;
   }
   var r=t0.apply(this,arguments);
-  if(n==='exams'&&hasRole('admin'))openAdminExam();
+  if(n==='exams'&&hasRole('academic_registrar'))openAdminExam();
   return r;
  };
  window.tab._m2=1;
