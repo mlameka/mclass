@@ -292,7 +292,7 @@
     if (password.length < 4) return alert('The temporary password must contain at least 4 characters.');
     if (departmentId && !facultyId) return alert('Choose a faculty before choosing a department.');
     if (['dean','faculty_registrar','hod'].includes(role) && (!facultyId || departmentId)) return alert('This position must be assigned to one faculty only. HOD routing currently supports one HOD per faculty.');
-    if (['academic_registrar','librarian'].includes(role) && (facultyId || departmentId)) return alert('This position is institution-wide.');
+    if (['academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor'].includes(role) && (facultyId || departmentId)) return alert('This position is institution-wide and must not have a faculty or department.');
     const btn = $('mclassCreateOfficial');
     btn.disabled = true;
     statusMessage('Creating official account…');
@@ -360,7 +360,7 @@
     const departmentId = $('mclassOfficialDepartment').value || null;
     if (departmentId && !facultyId) return alert('Choose the faculty before assigning a department.');
     if (['dean','faculty_registrar','hod'].includes(roleKey) && (!facultyId || departmentId)) return alert('This role must be assigned to one faculty only. HOD routing currently supports one HOD per faculty.');
-    if (['academic_registrar','librarian'].includes(roleKey) && (facultyId || departmentId)) return alert('This role is institution-wide and must not have a faculty or department.');
+    if (['academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor'].includes(roleKey) && (facultyId || departmentId)) return alert('This role is institution-wide and must not have a faculty or department.');
     const activePrimary = cache.assignments.some(a => a.user_id === userId && a.status === 'active' && a.is_primary);
     const makePrimary = $('mclassOfficialPrimary').checked || !activePrimary;
     statusMessage('Saving role assignment…');
