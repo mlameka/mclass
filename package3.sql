@@ -33,9 +33,9 @@ drop policy if exists rf_admin on public.request_fees;
 drop policy if exists rf_bursar on public.request_fees;
 create policy rf_bursar on public.request_fees for all to authenticated using (mc_has_role('bursar')) with check (mc_has_role('bursar'));
 
--- students see only their own requests; the main admin sees all
+-- Students see their own requests; assigned academic officials and the Bursar receive only their separately scoped access.
 drop policy if exists rq_read on public.requests;
-create policy rq_read on public.requests for select to authenticated using (reg_no = mc_reg() or mc_has_role('admin'));
+create policy rq_read on public.requests for select to authenticated using (reg_no = mc_reg());
 -- only students can create requests, always pending and never with a fee
 drop policy if exists rq_student_insert on public.requests;
 create policy rq_student_insert on public.requests for insert to authenticated with check (
@@ -107,7 +107,7 @@ create policy request_history_read_own
   using (exists (
     select 1 from public.requests r
     where r.id = request_id and r.reg_no = mc_reg()
-  ) or mc_has_role('admin'));
+  ));
 
 -- No direct insert/update/delete policy: history is written only by the trigger.
 
