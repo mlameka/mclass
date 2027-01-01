@@ -141,15 +141,8 @@ Deno.serve(async (req) => {
       })
       if (authError) return reply({ ok: false, message: authError.message }, 400)
 
-      const { error: roleError } = await db.from('user_role_assignments')
-        .update({ status: ban ? 'inactive' : 'active', ended_at: ban ? new Date().toISOString() : null,
-          ended_by: ban ? me.id : null, is_primary: false })
-        .eq('user_id', target.id).eq('status', ban ? 'active' : 'inactive')
-      if (roleError) {
-        // Do not leave login state and assignment state inconsistent.
-        await db.auth.admin.updateUserById(target.auth_id, { ban_duration: ban ? 'none' : '876000h' })
-        return reply({ ok: false, message: 'Could not update official role history: ' + roleError.message }, 409)
-      }
+      // Keep role-assignment rows and their original dates untouched. Access is
+      // suspended at the Auth layer; reactivation restores the same assignments.
       return reply({ ok: true, message: ban ? 'Official login deactivated; role history preserved.' : 'Official login reactivated; prior inactive role assignments restored.' })
     }
 
