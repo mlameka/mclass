@@ -154,6 +154,19 @@ where nullif(trim(u.role), '') is not null
     where a.user_id = u.id
   );
 
+-- Record a baseline assignment event for all pre-existing and backfilled roles.
+insert into public.user_role_assignment_history
+  (assignment_id, user_id, role_key, event_type, previous_status, new_status,
+   faculty_id, department_id, changed_at, changed_by)
+select
+  a.id, a.user_id, a.role_key, 'assigned', null, a.status,
+  a.faculty_id, a.department_id, a.assigned_at, a.assigned_by
+from public.user_role_assignments a
+where not exists (
+  select 1 from public.user_role_assignment_history h
+  where h.assignment_id = a.id
+);
+
 alter table public.mclass_roles enable row level security;
 alter table public.mclass_faculties enable row level security;
 alter table public.mclass_departments enable row level security;
