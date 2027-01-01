@@ -107,7 +107,7 @@ drop policy if exists finance_transactions_read on public.finance_payment_transa
 create policy finance_transactions_read on public.finance_payment_transactions
 for select to authenticated using (
   student_user_id = public.finance_current_user_id()
-  or public.mc_role() in ('vc','dvc_finance_admin','bursar','auditor','internal_auditor','chancellor')
+  or (public.mc_has_role('vc') or public.mc_has_role('dvc_finance_admin') or public.mc_has_role('bursar') or public.mc_has_role('auditor') or public.mc_has_role('internal_auditor') or public.mc_has_role('chancellor'))
 );
 
 grant select on public.finance_payment_transactions, public.finance_bank_accounts, public.finance_bank_change_requests, public.finance_audit_events to authenticated;
@@ -119,21 +119,21 @@ drop policy if exists finance_bank_accounts_read on public.finance_bank_accounts
 create policy finance_bank_accounts_read on public.finance_bank_accounts
 for select to authenticated using (
   is_active = true
-  or public.mc_role() in ('vc','dvc_finance_admin','bursar','auditor','internal_auditor','chancellor')
+  or (public.mc_has_role('vc') or public.mc_has_role('dvc_finance_admin') or public.mc_has_role('bursar') or public.mc_has_role('auditor') or public.mc_has_role('internal_auditor') or public.mc_has_role('chancellor'))
 );
 
 -- Bank account changes are made only by the approval RPC below.
 drop policy if exists finance_bank_requests_read on public.finance_bank_change_requests;
 create policy finance_bank_requests_read on public.finance_bank_change_requests
 for select to authenticated using (
-  public.mc_role() in ('vc','dvc_finance_admin','bursar','auditor','internal_auditor','chancellor')
+  (public.mc_has_role('vc') or public.mc_has_role('dvc_finance_admin') or public.mc_has_role('bursar') or public.mc_has_role('auditor') or public.mc_has_role('internal_auditor') or public.mc_has_role('chancellor'))
 );
 
 -- Audit evidence is read-only to authorised oversight roles. No client insert/update/delete policies.
 drop policy if exists finance_audit_events_read on public.finance_audit_events;
 create policy finance_audit_events_read on public.finance_audit_events
 for select to authenticated using (
-  public.mc_role() in ('vc','auditor','internal_auditor','chancellor')
+  (public.mc_has_role('vc') or public.mc_has_role('auditor') or public.mc_has_role('internal_auditor') or public.mc_has_role('chancellor'))
 );
 
 create or replace function public.finance_add_audit_event(
@@ -195,7 +195,7 @@ set search_path = public
 as $$
 declare v_id uuid;
 begin
-  if auth.uid() is null or public.mc_role() <> 'bursar' then
+  if auth.uid() is null or not public.mc_has_role('bursar') then
     raise exception 'Only the Bursar can submit a bank account change request';
   end if;
   if nullif(trim(p_bank_name),'') is null
@@ -225,7 +225,7 @@ set search_path = public
 as $$
 declare v_status text;
 begin
-  if auth.uid() is null or public.mc_role() not in ('auditor','internal_auditor') then
+  if auth.uid() is null or not (public.mc_has_role('auditor') or public.mc_has_role('internal_auditor')) then
     raise exception 'Only the Internal Auditor can review this request';
   end if;
   if nullif(trim(p_notes),'') is null then raise exception 'Review notes are required'; end if;
@@ -252,7 +252,7 @@ set search_path = public
 as $$
 declare v_status text;
 begin
-  if auth.uid() is null or public.mc_role() <> 'vc' then raise exception 'Only the Vice Chancellor can make this decision'; end if;
+  if auth.uid() is null or not public.mc_has_role('vc') then raise exception 'Only the Vice Chancellor can make this decision'; end if;
   if nullif(trim(p_notes),'') is null then raise exception 'Decision notes are required'; end if;
 
   select status into v_status from public.finance_bank_change_requests where id=p_request_id for update;
@@ -277,7 +277,7 @@ set search_path = public
 as $$
 declare v_status text;
 begin
-  if auth.uid() is null or public.mc_role() <> 'chancellor' then raise exception 'Only the Chancellor can give final institutional approval'; end if;
+  if auth.uid() is null or not public.mc_has_role('chancellor') then raise exception 'Only the Chancellor can give final institutional approval'; end if;
   if nullif(trim(p_notes),'') is null then raise exception 'Decision notes are required'; end if;
 
   select status into v_status from public.finance_bank_change_requests where id=p_request_id for update;
@@ -299,7 +299,7 @@ set search_path = public
 as $$
 declare v_req public.finance_bank_change_requests%rowtype; v_bank_id uuid;
 begin
-  if auth.uid() is null or public.mc_role() <> 'bursar' then raise exception 'Only the Bursar can implement a Chancellor-approved bank account change'; end if;
+  if auth.uid() is null or not public.mc_has_role('bursar') then raise exception 'Only the Bursar can implement a Chancellor-approved bank account change'; end if;
 
   select * into v_req from public.finance_bank_change_requests where id=p_request_id for update;
   if not found or v_req.status <> 'approved' then raise exception 'Only a Chancellor-approved request can be implemented'; end if;
