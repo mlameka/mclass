@@ -149,8 +149,10 @@ Deno.serve(async (req) => {
     if (b.action === 'reset_password') {
       const pw = String(b.password || '')
       if (!b.id || !pw) return reply({ ok: false, message: 'Missing details' }, 400)
+      if (pw.length < 4) return reply({ ok: false, message: 'Password must contain at least 4 characters' }, 400)
       const { data: t, error: te } = await db.from('users').select('id,auth_id').eq('id', b.id).maybeSingle()
-      if (te || !t) return reply({ ok: false, message: 'User not found' }, 404)
+      if (te) return reply({ ok: false, message: 'Could not verify the target account. Password reset was blocked. ' + te.message }, 500)
+      if (!t) return reply({ ok: false, message: 'User not found' }, 404)
       if (t.auth_id) {
         const { error } = await db.auth.admin.updateUserById(t.auth_id, { password: authPw(pw) })
         if (error) return reply({ ok: false, message: error.message }, 400)
