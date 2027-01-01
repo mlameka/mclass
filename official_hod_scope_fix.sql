@@ -1,0 +1,110 @@
+-- MCLASS HOD assignment scope correction
+-- Apply after supabase/officials_management_setup.sql.
+-- The request router currently knows the student's faculty but not department.
+-- Therefore HOD assignments must be faculty-scoped until programme mappings
+-- are extended with a department identifier.
+
+create or replace function public.mclass_assign_official_role(
+  p_user_id uuid,
+  p_role_key text,
+  p_faculty_id uuid default null,
+  p_department_id uuid default null,
+  p_is_primary boolean default false
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $function$
+declare
+  v_role text := lower(trim(coalesce(p_role_key, '')));
+  v_assignment_id uuid;
+  v_admin_id uuid;
+begin
+  select u.id into v_admin_id
+  from public.users u
+  where u.auth_id = auth.uid()
+    and (u.role = 'admin' or exists (
+      select 1 from public.user_role_assignments a
+      where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active'
+    ))
+  limit 1;
+
+  if v_admin_id is null then
+    raise exception 'Only Main Admin can assign official roles';
+  end if;
+
+  if not exists (
+    select 1 from public.mclass_roles
+    where role_key = v_role and role_category = 'official' and is_active
+  ) then
+    raise exception 'Choose an active official role';
+  end if;
+
+  if not exists (
+    select 1 from public.users where id = p_user_id and role <> 'student'
+  ) then
+    raise exception 'Choose an existing official or staff account, not a student account';
+  end if;
+
+  if p_department_id is not null and p_faculty_id is null then
+    raise exception 'A department assignment requires a faculty';
+  end if;
+  if v_role in ('dean','faculty_registrar','hod')
+     and (p_faculty_id is null or p_department_id is not null) then
+    raise exception 'This role must be assigned to one faculty only. HOD routing currently supports one HOD per faculty.';
+  end if;
+  if v_role in ('academic_registrar','librarian')
+     and (p_faculty_id is not null or p_department_id is not null) then
+    raise exception 'This role is institution-wide and must not have faculty or department scope';
+  end if;
+
+  if v_role <> 'admin' and exists (
+    select 1 from public.user_role_assignments
+    where user_id = p_user_id and role_key = 'admin'
+      and status = 'active' and is_primary
+  ) then
+    p_is_primary := false;
+  end if;
+
+  if p_is_primary then
+    update public.user_role_assignments
+    set is_primary = false
+    where user_id = p_user_id and status = 'active' and is_primary;
+  end if;
+
+  select id into v_assignment_id
+  from public.user_role_assignments
+  where user_id = p_user_id
+    and role_key = v_role
+    and faculty_id is not distinct from p_faculty_id
+    and department_id is not distinct from p_department_id
+    and status = 'active'
+  limit 1;
+
+  if v_assignment_id is not null then
+    update public.user_role_assignments
+    set is_primary = p_is_primary
+    where id = v_assignment_id;
+    return v_assignment_id;
+  end if;
+
+  insert into public.user_role_assignments
+    (user_id, role_key, faculty_id, department_id, is_primary, status, assigned_by)
+  values
+    (p_user_id, v_role, p_faculty_id, p_department_id, p_is_primary, 'active', v_admin_id)
+  returning id into v_assignment_id;
+
+  insert into public.user_role_assignment_history
+    (assignment_id, user_id, role_key, event_type, previous_status, new_status,
+     faculty_id, department_id, changed_by)
+  values
+    (v_assignment_id, p_user_id, v_role, 'assigned', null, 'active',
+     p_faculty_id, p_department_id, v_admin_id);
+
+  return v_assignment_id;
+end;
+$function$;
+
+revoke all on function public.mclass_assign_official_role(uuid,text,uuid,uuid,boolean) from public;
+grant execute on function public.mclass_assign_official_role(uuid,text,uuid,uuid,boolean) to authenticated;
