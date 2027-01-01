@@ -55,16 +55,16 @@ drop policy if exists blocks_read on public.blocks;
 create policy blocks_read on public.blocks for select to authenticated using (true);
 drop policy if exists blocks_padmin on public.blocks;
 create policy blocks_padmin on public.blocks for all to authenticated
-  using (mc_role()='padmin' and course_group = mc_group()) with check (mc_role()='padmin' and course_group = mc_group());
+  using (mc_has_role('padmin') and course_group = mc_group()) with check (mc_has_role('padmin') and course_group = mc_group());
 
 drop policy if exists pinfo_read on public.programme_info;
 create policy pinfo_read on public.programme_info for select to authenticated using (true);
 drop policy if exists pinfo_padmin on public.programme_info;
 create policy pinfo_padmin on public.programme_info for all to authenticated
-  using (mc_role()='padmin' and course_group = mc_group()) with check (mc_role()='padmin' and course_group = mc_group());
+  using (mc_has_role('padmin') and course_group = mc_group()) with check (mc_has_role('padmin') and course_group = mc_group());
 
 drop policy if exists sm_read on public.student_modules;
-create policy sm_read on public.student_modules for select to authenticated using (reg_no = mc_reg() or mc_role() in ('padmin','admin','lecturer'));
+create policy sm_read on public.student_modules for select to authenticated using (reg_no = mc_reg() or (mc_has_role('padmin') or mc_has_role('admin') or mc_has_role('lecturer')));
 drop policy if exists sm_insert on public.student_modules;
 create policy sm_insert on public.student_modules for insert to authenticated with check (mc_role()='student' and reg_no = mc_reg());
 drop policy if exists sm_delete on public.student_modules;
@@ -73,13 +73,13 @@ create policy sm_delete on public.student_modules for delete to authenticated us
 -- programme admins manage the modules, notes and timetable of their own group
 drop policy if exists modules_padmin on public.modules;
 create policy modules_padmin on public.modules for all to authenticated
-  using (mc_role()='padmin' and course_group = mc_group()) with check (mc_role()='padmin' and course_group = mc_group());
+  using (mc_has_role('padmin') and course_group = mc_group()) with check (mc_has_role('padmin') and course_group = mc_group());
 drop policy if exists mfiles_padmin on public.module_files;
 create policy mfiles_padmin on public.module_files for all to authenticated
-  using (mc_role()='padmin' and course_group = mc_group()) with check (mc_role()='padmin' and course_group = mc_group());
+  using (mc_has_role('padmin') and course_group = mc_group()) with check (mc_has_role('padmin') and course_group = mc_group());
 drop policy if exists tt_padmin on public.timetable;
 create policy tt_padmin on public.timetable for all to authenticated
-  using (mc_role()='padmin' and course_group = mc_group()) with check (mc_role()='padmin' and course_group = mc_group());
+  using (mc_has_role('padmin') and course_group = mc_group()) with check (mc_has_role('padmin') and course_group = mc_group());
 
 -- list and search the students of the programme admin's group (and students not yet in any group)
 create or replace function public.padmin_list_students(p_q text default '')
@@ -87,7 +87,7 @@ returns table(reg_no text, name text, course_group text, year_of_study int, seme
 language sql stable security definer set search_path=public as $$
   select u.reg_no, u.name, u.course_group, u.year_of_study, u.semester, u.block_id
   from public.users u
-  where public.mc_role()='padmin' and u.role='student'
+  where public.mc_has_role('padmin') and u.role='student'
     and (u.course_group = public.mc_group() or coalesce(u.course_group,'')='')
     and (coalesce(p_q,'')='' or u.reg_no ilike '%'||p_q||'%' or u.name ilike '%'||p_q||'%')
   order by u.reg_no limit 300 $$;
@@ -97,7 +97,7 @@ create or replace function public.padmin_set_placement(p_reg text, p_year int, p
 returns void language plpgsql security definer set search_path=public as $$
 declare g text; u record; b record;
 begin
-  if public.mc_role() <> 'padmin' then raise exception 'Only a programme admin can do this'; end if;
+  if not public.mc_has_role('padmin') then raise exception 'Only a programme admin can do this'; end if;
   g := public.mc_group();
   select * into u from public.users where reg_no = p_reg and role = 'student';
   if not found then raise exception 'Student not found'; end if;
