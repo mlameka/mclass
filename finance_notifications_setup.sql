@@ -72,11 +72,16 @@ begin
       for target_user_id in
         select distinct u.id
         from public.users u
-        where u.role = 'bursar'
-           or exists (
-             select 1 from public.user_role_assignments a
-             where a.user_id = u.id and a.role_key = 'bursar' and a.status = 'active'
-           )
+        where (
+          (u.role = 'bursar' and not exists (
+            select 1 from public.user_role_assignments a
+            where a.user_id = u.id and a.role_key = 'bursar'
+          ))
+          or exists (
+            select 1 from public.user_role_assignments a
+            where a.user_id = u.id and a.role_key = 'bursar' and a.status = 'active'
+          )
+        )
       loop
         insert into public.finance_notifications(recipient_user_id,request_id,title,message)
         values (target_user_id,new.id,notification_title,notification_message);
@@ -92,11 +97,16 @@ begin
   for target_user_id in
     select distinct u.id
     from public.users u
-    where u.role = target_role
-       or exists (
-         select 1 from public.user_role_assignments a
-         where a.user_id = u.id and a.role_key = target_role and a.status = 'active'
-       )
+    where (
+      (u.role = target_role and not exists (
+        select 1 from public.user_role_assignments a
+        where a.user_id = u.id and a.role_key = target_role
+      ))
+      or exists (
+        select 1 from public.user_role_assignments a
+        where a.user_id = u.id and a.role_key = target_role and a.status = 'active'
+      )
+    )
   loop
     insert into public.finance_notifications(recipient_user_id,request_id,title,message)
     values (target_user_id,new.id,notification_title,notification_message);
