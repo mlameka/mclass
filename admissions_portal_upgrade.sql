@@ -145,3 +145,90 @@ create policy admissions_notifications_update on public.admissions_notifications
 grant execute on function public.admissions_submit_payment_claim(uuid,text,text,text,text) to authenticated;
 grant execute on function public.admissions_verify_payment(uuid,boolean,text) to authenticated;
 revoke all on function public.mclass_admissions_notify_role(text[],uuid,text,text) from public,anon,authenticated;
+
+
+-- Workflow transition notifications: application submission, offer response and
+-- hand-off into faculty/university registration.
+create or replace function public.admissions_submit_application(p_application_id uuid)
+returns void language plpgsql security definer set search_path=public as $$
+declare v_app public.admissions_applications%rowtype; v_paid boolean;
+begin
+ select * into v_app from public.admissions_applications where id=p_application_id for update;
+ if not found or v_app.applicant_auth_id<>auth.uid() then raise exception 'Application not found'; end if;
+ if v_app.status<>'draft' then raise exception 'Application is not a draft'; end if;
+ select (v_app.application_fee_status='waived' or exists(
+  select 1 from public.admissions_fee_payments p
+  where p.application_id=v_app.id and p.fee_type='application' and p.status='verified'
+ )) into v_paid;
+ if not v_paid then raise exception 'Application fee must be verified before submission'; end if;
+ if jsonb_array_length(v_app.programme_choices)=0 then raise exception 'Select at least one programme choice'; end if;
+ update public.admissions_applications set status='submitted',submitted_at=now(),updated_at=now() where id=v_app.id;
+ perform public.mclass_admissions_notify_role(
+  array['admissions','admissions_officer'],v_app.id,'New application submitted',
+  'Application '||v_app.application_no||' from '||v_app.full_name||
+  ' is ready for review. Open the Admissions desk to assess the UCE/UACE results and programme choices.'
+ );
+end $$;
+
+create or replace function public.admissions_respond_offer(p_offer_id uuid,p_accept boolean)
+returns void language plpgsql security definer set search_path=public as $$
+declare v_offer public.admissions_offers%rowtype; v_app public.admissions_applications%rowtype;
+begin
+ select * into v_offer from public.admissions_offers where id=p_offer_id for update;
+ if not found then raise exception 'Offer not found'; end if;
+ select * into v_app from public.admissions_applications where id=v_offer.application_id;
+ if v_app.applicant_auth_id<>auth.uid() then raise exception 'Offer not found'; end if;
+ if v_offer.offer_status<>'issued' then raise exception 'Offer is no longer awaiting a response'; end if;
+ update public.admissions_offers set offer_status=case when p_accept then 'accepted' else 'declined' end,response_at=now() where id=v_offer.id;
+ update public.admissions_applications set status=case when p_accept then 'offer_accepted' else 'offer_declined' end where id=v_app.id;
+ perform public.mclass_admissions_notify_role(
+  array['admissions','admissions_officer'],v_app.id,
+  case when p_accept then 'Admission offer accepted' else 'Admission offer declined' end,
+  v_app.full_name||' ('||v_app.application_no||') has '||
+  case when p_accept then 'accepted' else 'declined' end||
+  ' the offer for '||v_offer.programme||'.'
+ );
+ if p_accept then
+  insert into public.admissions_notifications(recipient_auth_id,application_id,title,message)
+  values(auth.uid(),v_app.id,'Registration fee required',
+   'Your offer is accepted. Please pay the registration fee. Your student registration proceeds after Bursar verification and faculty/university checks.');
+ end if;
+end $$;
+
+create or replace function public.admissions_queue_student_registration(p_application_id uuid)
+returns uuid language plpgsql security definer set search_path=public as $$
+declare v_app public.admissions_applications%rowtype; v_offer public.admissions_offers%rowtype;
+ v_pay uuid; v_id uuid;
+begin
+ if public.mc_role() not in ('admin','academic_registrar','faculty_registrar') then
+  raise exception 'Only authorised academic registration staff can queue student registration';
+ end if;
+ select * into v_app from public.admissions_applications where id=p_application_id for update;
+ if not found or v_app.status<>'offer_accepted' then raise exception 'Applicant must accept the admission offer first'; end if;
+ select * into v_offer from public.admissions_offers where application_id=v_app.id and offer_status='accepted' limit 1;
+ if not found then raise exception 'Accepted offer not found'; end if;
+ select id into v_pay from public.admissions_fee_payments
+ where application_id=v_app.id and fee_type='registration' and status='verified'
+ order by verified_at desc limit 1;
+ if v_pay is null then raise exception 'Registration fee must be verified before registration'; end if;
+ insert into public.admissions_student_conversion_queue(
+  application_id,offer_id,registration_payment_id,faculty,department,programme
+ ) values(v_app.id,v_offer.id,v_pay,v_offer.faculty,v_offer.department,v_offer.programme)
+ on conflict(application_id) do update set registration_payment_id=excluded.registration_payment_id
+ returning id into v_id;
+ perform public.mclass_admissions_notify_role(
+  array['academic_registrar'],v_app.id,'Student registration awaiting university review',
+  'Applicant '||v_app.full_name||' ('||v_app.application_no||
+  ') has paid the registration fee and is in the registration queue for faculty verification.'
+ );
+ if v_app.applicant_auth_id is not null then
+  insert into public.admissions_notifications(recipient_auth_id,application_id,title,message)
+  values(v_app.applicant_auth_id,v_app.id,'Registration sent for verification',
+   'Your registration fee is verified. Your details have been sent for faculty and Academic Registrar checks.');
+ end if;
+ return v_id;
+end $$;
+
+grant execute on function public.admissions_submit_application(uuid) to authenticated;
+grant execute on function public.admissions_respond_offer(uuid,boolean) to authenticated;
+grant execute on function public.admissions_queue_student_registration(uuid) to authenticated;
