@@ -22,7 +22,7 @@ create table if not exists public.grade_scale(
   id bigint generated always as identity primary key,
   min_score int not null, max_score int not null,
   grade text not null, points numeric(3,1) not null, comment text);
--- starter scale (the main admin can change every row in the Exam tab)
+-- starter scale (the Academic Registrar manages the grade ranges)
 insert into public.grade_scale(min_score,max_score,grade,points,comment)
 select * from (values
  (80,100,'A',5.0,'Excellent'),(75,79,'B+',4.5,'Very good'),(70,74,'B',4.0,'Good'),(65,69,'C+',3.5,'Fairly good'),
@@ -93,7 +93,7 @@ create policy mk_student_read on public.marks for select to authenticated using 
 -- lecturers can ADD marks but never change or delete them
 drop policy if exists mk_lecturer_insert on public.marks;
 create policy mk_lecturer_insert on public.marks for insert to authenticated with check (public.mc_has_role('lecturer') and entered_by = mc_reg());
--- only the main admin can change marks
+-- only the Academic Registrar can correct lecturer-entered marks
 drop policy if exists mk_admin_update on public.marks;
 drop policy if exists mk_admin_delete on public.marks;
 drop policy if exists mk_academic_registrar_update on public.marks;
