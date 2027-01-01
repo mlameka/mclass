@@ -136,7 +136,10 @@ Deno.serve(async (req) => {
       if (!b.id) return reply({ ok: false, message: 'Missing account ID' }, 400)
       const { data: target, error } = await db.from('users').select('id,auth_id,role').eq('id', b.id).maybeSingle()
       if (error || !target) return reply({ ok: false, message: 'User not found' }, 404)
-      if (target.role === 'admin') return reply({ ok: false, message: 'The Main Admin account cannot be deactivated here' }, 403)
+      const { data: targetAdminAssignments, error: targetRoleError } = await db.from('user_role_assignments')
+        .select('id').eq('user_id', target.id).eq('role_key', 'admin').eq('status', 'active').limit(1)
+      const targetIsMainAdmin = targetRoleError ? target.role === 'admin' : (target.role === 'admin' || !!targetAdminAssignments?.length)
+      if (targetIsMainAdmin) return reply({ ok: false, message: 'The Main Admin account cannot be deactivated here' }, 403)
       if (!target.auth_id) return reply({ ok: false, message: 'This account has no linked Supabase login' }, 409)
 
       const ban = b.action === 'deactivate'
