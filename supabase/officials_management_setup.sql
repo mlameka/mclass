@@ -377,8 +377,8 @@ begin
     raise exception 'This role must be assigned to one faculty, not a department';
   end if;
   if v_role = 'hod'
-     and (p_faculty_id is null or p_department_id is null) then
-    raise exception 'A Head of Department must be assigned to a faculty and department';
+     and (p_faculty_id is null or p_department_id is not null) then
+    raise exception 'A Head of Department must be assigned to one faculty only. HOD routing currently supports one HOD per faculty.';
   end if;
   if v_role in ('academic_registrar','librarian')
      and (p_faculty_id is not null or p_department_id is not null) then
