@@ -144,4 +144,4 @@ create policy admissions_notifications_update on public.admissions_notifications
 
 grant execute on function public.admissions_submit_payment_claim(uuid,text,text,text,text) to authenticated;
 grant execute on function public.admissions_verify_payment(uuid,boolean,text) to authenticated;
-grant execute on function public.mclass_admissions_notify_role(text[],uuid,text,text) to authenticated;
+revoke all on function public.mclass_admissions_notify_role(text[],uuid,text,text) from public,anon,authenticated;
