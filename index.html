@@ -559,7 +559,7 @@ async function autoCleanMorish(){
 
 // --- MCLASS ELECTIONS ---
 let electionCache=[];
-function isElectionManager(){return !!cur&&['admin','padmin','programme_admin','programme admin','program_admin','program admin'].includes(String(cur.role||'').trim().toLowerCase())}
+function isElectionManager(){return !!cur&&(mclassHasRole('admin')||mclassHasRole('padmin')||mclassHasRole('programme_admin')||mclassHasRole('program_admin'))}
 function electionDateValue(v){if(!v)return '';let d=new Date(v);return d.toLocaleString()}
 function loadElectionGroupPhoto(){
  const img=document.querySelector('#electionWelcome .el-group-photo img');
