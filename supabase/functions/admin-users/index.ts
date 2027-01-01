@@ -153,13 +153,11 @@ Deno.serve(async (req) => {
       const { data: t, error: te } = await db.from('users').select('id,auth_id').eq('id', b.id).maybeSingle()
       if (te) return reply({ ok: false, message: 'Could not verify the target account. Password reset was blocked. ' + te.message }, 500)
       if (!t) return reply({ ok: false, message: 'User not found' }, 404)
-      if (t.auth_id) {
-        const { error } = await db.auth.admin.updateUserById(t.auth_id, { password: authPw(pw) })
-        if (error) return reply({ ok: false, message: error.message }, 400)
-      } else {
-        const { error } = await db.from('users').update({ password: pw }).eq('id', t.id)
-        if (error) return reply({ ok: false, message: error.message }, 400)
+      if (!t.auth_id) {
+        return reply({ ok: false, message: 'This account has no linked Supabase login. Password reset was blocked; no password was stored in the users table.' }, 409)
       }
+      const { error: passwordError } = await db.auth.admin.updateUserById(t.auth_id, { password: authPw(pw) })
+      if (passwordError) return reply({ ok: false, message: passwordError.message }, 400)
       return reply({ ok: true, message: 'Password reset successfully' })
     }
 
