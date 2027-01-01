@@ -4,9 +4,9 @@
 const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const assignedRoles=()=>{
  if(!window.cur)return [];
- const legacy=String(cur.role||'').trim().toLowerCase().replace(/\\s+/g,'_');
+ const legacy=String(cur.role||'').trim().toLowerCase().replace(/\s+/g,'_');
  const assigned=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];
- return Array.from(new Set(assigned.concat(legacy).map(r=>String(r||'').trim().toLowerCase().replace(/\\s+/g,'_'))));
+ return Array.from(new Set(assigned.concat(legacy).map(r=>String(r||'').trim().toLowerCase().replace(/\s+/g,'_'))));
 };
 const hasRole=r=>assignedRoles().includes(r);
 const role=()=>{const operational=['admissions_officer','admissions','academic_registrar','faculty_registrar','dean','hod','bursar','applicant'];return operational.find(hasRole)||''};
