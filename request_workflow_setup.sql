@@ -50,15 +50,29 @@ create index if not exists request_approvals_assignee_idx
 
 alter table public.request_approvals enable row level security;
 
--- Assigned Deans may read the student request details needed for their decisions.
+-- Security-definer helper avoids recursive RLS checks between requests
+-- and request_approvals when an assigned Dean opens a routed request.
+create or replace function public.mclass_can_read_routed_request(p_request_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $function$
+  select exists (
+    select 1 from public.request_approvals a
+    where a.request_id = p_request_id
+      and a.assigned_auth_id = auth.uid()
+  )
+$function$;
+
+revoke all on function public.mclass_can_read_routed_request(uuid) from public;
+grant execute on function public.mclass_can_read_routed_request(uuid) to authenticated;
+
 drop policy if exists rq_read_assigned_dean on public.requests;
 create policy rq_read_assigned_dean
   on public.requests for select to authenticated
-  using (exists (
-    select 1 from public.request_approvals a
-    where a.request_id = requests.id
-      and a.assigned_auth_id = auth.uid()
-  ));
+  using (public.mclass_can_read_routed_request(id));
 
 drop policy if exists request_approvals_read_assigned on public.request_approvals;
 create policy request_approvals_read_assigned
