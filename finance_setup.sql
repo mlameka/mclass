@@ -225,7 +225,7 @@ set search_path = public
 as $$
 declare v_status text;
 begin
-  if auth.uid() is null or not (public.mc_has_role('auditor') or public.mc_has_role('internal_auditor')) then
+  if auth.uid() is null or not public.mc_has_role('internal_auditor') then
     raise exception 'Only the Internal Auditor can review this request';
   end if;
   if nullif(trim(p_notes),'') is null then raise exception 'Review notes are required'; end if;
