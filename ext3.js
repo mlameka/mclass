@@ -82,7 +82,7 @@ async function applyModule(o,kind){
  var dup=await sup.from('requests').select('id').eq('reg_no',cur.reg_no).eq('type',kind).eq('status','pending');
  if((dup.data||[]).some(function(x){return x.details&&x.details.module_code===o.code})||false)return alert('YOU ALREADY HAVE A PENDING '+LABEL[kind]+' REQUEST FOR THIS MODULE.');
  await loadFees();
- modal(LABEL[kind]+' APPLICATION','<p>'+(kind==='resit'?'You will sit the exam again for':'You will retake the module')+' <b>'+esc(o.code)+' '+esc(o.title)+'</b> ('+esc(o.year)+').</p>'+(FEES[kind]>0?'<p class="wnc">AMOUNT: '+money(FEES[kind])+' (ADDED TO YOUR TUITION BALANCE WHEN THE ADMIN APPROVES)</p>':'')+'<p>Are you sure you want to apply?</p>',[
+ modal(LABEL[kind]+' APPLICATION','<p>'+(kind==='resit'?'You will sit the exam again for':'You will retake the module')+' <b>'+esc(o.code)+' '+esc(o.title)+'</b> ('+esc(o.year)+').</p>'+(FEES[kind]>0?'<p class="wnc">AMOUNT: '+money(FEES[kind])+' (ADDED TO YOUR TUITION BALANCE AFTER APPROVAL)</p>':'')+'<p>Are you sure you want to apply?</p>',[
   {label:'CONFIRM',cls:'btn-green',fn:async function(){
    var r=await sup.from('requests').insert([{status:'pending',fee:0,charged:false,reg_no:cur.reg_no,name:cur.name,course_group:cur.course_group,type:kind,details:{module_code:o.code,module_title:o.title,academic_year:o.year,semester:o.sem,score:o.score},reason:null}]);
    closeModal();if(r.error)return alert(/duplicate|unique/i.test(r.error.message)?'YOU ALREADY HAVE A PENDING REQUEST FOR THIS MODULE.':'Could not submit: '+r.error.message);
@@ -96,7 +96,7 @@ async function startFlow(t){
  if(t==='graduation'){return modal('GRADUATION CLEARANCE','<p>Are you sure you want to apply for graduation clearance?</p>',[{label:'CONFIRM',cls:'btn-green',fn:function(){submit('graduation',{},null)}},{label:'CANCEL',fn:closeModal}])}
  var n=NOTICES[t];
  if(!n)return form(t);
- var body=n.slice(1).map(function(x){return '<p>'+(x==='__FEE__'?'Applicants must pay a non-refundable evaluation fee of <b>'+money(FEES.exemption||0)+'</b>. The fee is added to your tuition balance when the admin approves.':esc(x))+'</p>'}).join('');
+ var body=n.slice(1).map(function(x){return '<p>'+(x==='__FEE__'?'Applicants must pay a non-refundable evaluation fee of <b>'+money(FEES.exemption||0)+'</b>. The fee is added to your tuition balance after approval.':esc(x))+'</p>'}).join('');
  modal('PLEASE NOTE: '+n[0],body,[{label:'AGREE & CONTINUE',cls:'btn-green',fn:function(){form(t)}},{label:'CANCEL',fn:closeModal}]);
 }
 function sessOpts(){return SESSIONS.map(function(s){return '<option>'+s+'</option>'}).join('')}
@@ -132,7 +132,7 @@ async function renderMine(types){
  var rows=r.data||[];await loadFees();
  box.innerHTML=rows.length?rows.map(cardHtml).join(''):'<div class="mc-cap">YOU HAVE NO REQUESTS YET</div>';
  qa('.rq-pay',box).forEach(function(b){b.onclick=function(){
-  if(b.dataset.s!=='approved')return alert('WAIT FOR APPROVAL. THE AMOUNT IS ADDED TO YOUR TUITION BALANCE WHEN THE ADMIN APPROVES YOUR REQUEST.');
+  if(b.dataset.s!=='approved')return alert('WAIT FOR APPROVAL. THE AMOUNT IS ADDED TO YOUR TUITION BALANCE AFTER YOUR REQUEST IS APPROVED.');
   tab('tuition')}});
 }
 function detailLines(x){
