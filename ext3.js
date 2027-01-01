@@ -178,6 +178,7 @@ var PENDING={};
 function buildAdmin(){
  var h=$('t-home');
  if((hasRole('dean')||hasRole('bursar')||hasRole('academic_registrar')||hasRole('hod'))&&h&&!$('rqOfficialNotifications')){var n=document.createElement('div');n.id='rqOfficialNotifications';n.style.margin='12px 0';var title=h.querySelector('h3');if(title)title.parentNode.insertBefore(n,title.nextSibling);else h.appendChild(n)}
+ if(['hod','dean','admissions_officer','faculty_registrar','librarian','academic_registrar'].some(function(r){return hasRole(r)})&&h&&!$('rqStageInbox')){var si=document.createElement('div');si.id='rqStageInbox';si.style.margin='12px 0';var nt=$('rqOfficialNotifications');if(nt&&nt.parentNode)nt.parentNode.insertBefore(si,nt.nextSibling);else h.appendChild(si)}
  if(hasRole('dean')&&h&&!$('rqDeanInbox')){
   var d=document.createElement('div');d.id='rqDeanInbox';
   var t=h.querySelector('h3');if(t)t.parentNode.insertBefore(d,t.nextSibling);else h.appendChild(d);
@@ -201,6 +202,34 @@ async function loadRequestNotifications(targetId){
  (rows.length?rows.map(function(x){return '<div class="rq-item" style="border-left:4px solid '+(x.read_at?'#cbd5e1':'#2563eb')+';opacity:'+(x.read_at?'.78':'1')+'"><div class="rq-head"><b>'+esc(x.title)+'</b><small>'+esc(fdt(x.created_at))+'</small></div><div class="rq-line">'+esc(x.message)+'</div>'+(x.read_at?'':'<button class="btn rq-notif-read" data-id="'+esc(x.id)+'">MARK AS READ</button>')+'</div>'}).join(''):'<div class="mc-cap">NO REQUEST NOTIFICATIONS</div>');
  var refresh=$(targetId+'Refresh');if(refresh)refresh.onclick=function(){loadRequestNotifications(targetId)};
  qa('.rq-notif-read',box).forEach(function(bt){bt.onclick=async function(){bt.disabled=true;var u=await sup.from('request_notifications').update({read_at:new Date().toISOString()}).eq('id',bt.dataset.id).is('read_at',null);if(u.error){bt.disabled=false;return alert('Could not mark notification as read: '+u.error.message)}await loadRequestNotifications(targetId)}});
+}
+function hasStageRole(){return ['hod','dean','admissions_officer','faculty_registrar','librarian','academic_registrar'].some(function(r){return hasRole(r)})}
+async function loadStageInbox(){
+ var box=$('rqStageInbox');if(!box||!hasStageRole())return;
+ var au=await sup.auth.getUser();if(au.error||!au.data||!au.data.user){box.innerHTML='';return}
+ box.innerHTML='<div class="rq-inbox-title">OFFICIAL REQUEST APPROVALS</div><div class="mc-cap">Loading assigned approvals...</div>';
+ var a=await sup.from('request_stage_approvals').select('id,request_id,stage_key,role_key,sequence_no,faculty_id,created_at').eq('assigned_auth_id',au.data.user.id).eq('status','pending').order('created_at',{ascending:true});
+ if(a.error){box.innerHTML='<div class="mc-cap">Additional approval stages are not available yet. Apply request_additional_workflows.sql in Supabase.</div>';return}
+ var rows=a.data||[];
+ if(!rows.length){box.innerHTML='<div class="rq-inbox-title">OFFICIAL REQUEST APPROVALS <button class="btn" id="rqStageRefresh">REFRESH</button></div><div class="mc-cap">NO PENDING APPROVALS ASSIGNED TO YOU</div>';$('rqStageRefresh').onclick=loadStageInbox;return}
+ var rr=await sup.from('requests').select('*').in('id',rows.map(function(x){return x.request_id}));
+ if(rr.error){box.innerHTML='<div class="mc-cap">Could not load request details: '+esc(rr.error.message)+'</div>';return}
+ var by={};(rr.data||[]).forEach(function(x){by[x.id]=x});
+ var names={hod:'HEAD OF DEPARTMENT',dean:'FACULTY DEAN',admissions_officer:'ADMISSIONS OFFICER',faculty_registrar:'FACULTY REGISTRAR',librarian:'LIBRARIAN',academic_registrar:'ACADEMIC REGISTRAR'};
+ box.innerHTML='<div class="rq-inbox-title">OFFICIAL REQUEST APPROVALS <span class="rq-count">'+rows.length+'</span><button class="btn" id="rqStageRefresh" style="margin-left:8px">REFRESH</button></div>'+
+ rows.map(function(a){var x=by[a.request_id];if(!x)return '';return '<div class="rq-item rq-pending"><div class="rq-head"><b>'+esc(x.reg_no)+' - '+esc(x.name||'')+' <span class="group-pill">'+esc(x.course_group||'No programme')+'</span></b><span class="rq-st">'+esc(LABEL[x.type]||x.type)+'</span></div><div class="rq-line"><b>YOUR RESPONSIBILITY:</b> '+(names[a.role_key]||esc(a.role_key))+'</div><div class="rq-line">SUBMITTED: '+esc(fdt(x.created_at))+'</div>'+detailLines(x).map(function(l){return '<div class="rq-line">'+esc(l)+'</div>'}).join('')+(x.reason?'<div class="rq-line">REASON: '+esc(x.reason)+'</div>':'')+(x.attachment?'<div class="rq-line"><a href="'+esc(x.attachment)+'" target="_blank" rel="noopener">SUPPORTING DOCUMENT</a></div>':'')+'<div class="rq-act"><input class="rq-stage-note" data-id="'+esc(a.id)+'" placeholder="Decision note (required when rejecting)"><button class="btn btn-green rq-stage-approve" data-id="'+esc(a.id)+'">APPROVE</button><button class="btn rq-stage-reject" data-id="'+esc(a.id)+'" style="color:#b91c1c!important">REJECT</button></div></div>'}).join('');
+ $('rqStageRefresh').onclick=loadStageInbox;
+ qa('.rq-stage-approve',box).forEach(function(bt){bt.onclick=function(){decideStage(bt.dataset.id,'approved',box)}});
+ qa('.rq-stage-reject',box).forEach(function(bt){bt.onclick=function(){decideStage(bt.dataset.id,'rejected',box)}});
+}
+async function decideStage(id,decision,box){
+ var field=box.querySelector('.rq-stage-note[data-id="'+id+'"]'),note=field?field.value.trim():'';
+ if(decision==='rejected'&&note.length<3)return alert('Please explain why the request is being rejected.');
+ var buttons=qa('.rq-stage-approve,.rq-stage-reject',box);buttons.forEach(function(b){b.disabled=true});
+ var r=await sup.rpc('mclass_decide_request_stage',{p_stage_approval_id:id,p_decision:decision,p_decision_note:note||null});
+ if(r.error){buttons.forEach(function(b){b.disabled=false});return alert(r.error.message)}
+ alert(decision==='rejected'?'The request was rejected and the student was notified.':r.data==='forwarded'?'Your approval was recorded. The request has moved to the next official.':'All required official approvals are complete.');
+ await loadStageInbox();
 }
 async function loadDeanInbox(){
  var box=$('rqDeanInbox');if(!box||!hasRole('dean'))return;
@@ -285,7 +314,7 @@ function wrapTab3(){
    if(CURT)openPanel(CURT);else showHome();setTimeout(function(){loadRequestNotifications('rqStudentNotifications')},100);return;
   }
   var r=t0.apply(this,arguments);
-  if((hasRole('dean')||hasRole('bursar')||hasRole('academic_registrar')||hasRole('hod'))&&n==='home')setTimeout(function(){loadRequestNotifications('rqOfficialNotifications')},150);if(hasRole('student')&&n==='requests')setTimeout(function(){loadRequestNotifications('rqStudentNotifications')},150);if(hasRole('dean')&&n==='home')setTimeout(loadDeanInbox,150);if(hasRole('bursar')&&n==='bursar'){setTimeout(loadFeeRows,150);setTimeout(loadBursarRequests,180)}
+  if((hasRole('dean')||hasRole('bursar')||hasRole('academic_registrar')||hasRole('hod'))&&n==='home')setTimeout(function(){loadRequestNotifications('rqOfficialNotifications')},150);if(hasRole('student')&&n==='requests')setTimeout(function(){loadRequestNotifications('rqStudentNotifications')},150);if(hasStageRole()&&n==='home')setTimeout(loadStageInbox,150);if(hasRole('dean')&&n==='home')setTimeout(loadDeanInbox,150);if(hasRole('bursar')&&n==='bursar'){setTimeout(loadFeeRows,150);setTimeout(loadBursarRequests,180)}
   return r;
  };
  window.tab._m3=1;
@@ -294,7 +323,7 @@ function wrapInit3(){
  var i0=window.init;if(typeof i0!=='function'||i0._m3)return;
  window.init=async function(){
   var r=await i0.apply(this,arguments);
-  try{buildStudent();buildAdmin();if(hasRole('student'))loadRequestNotifications('rqStudentNotifications');if(hasRole('dean')||hasRole('bursar')||hasRole('academic_registrar')||hasRole('hod'))loadRequestNotifications('rqOfficialNotifications');if(hasRole('dean')){loadDeanInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadDeanInbox()},45000)}if(hasRole('bursar')){loadFeeRows();loadBursarRequests();setInterval(function(){if($('t-bursar')&&$('t-bursar').style.display!=='none')loadBursarRequests()},60000)}}catch(e){console.error('ext3 init',e)}
+  try{buildStudent();buildAdmin();if(hasRole('student'))loadRequestNotifications('rqStudentNotifications');if(hasRole('dean')||hasRole('bursar')||hasRole('academic_registrar')||hasRole('hod'))loadRequestNotifications('rqOfficialNotifications');if(hasStageRole()){loadStageInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadStageInbox()},45000)}if(hasRole('dean')){loadDeanInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadDeanInbox()},45000)}if(hasRole('bursar')){loadFeeRows();loadBursarRequests();setInterval(function(){if($('t-bursar')&&$('t-bursar').style.display!=='none')loadBursarRequests()},60000)}}catch(e){console.error('ext3 init',e)}
   return r;
  };
  window.init._m3=1;
