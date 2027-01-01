@@ -77,6 +77,15 @@
           <button type="button" class="btn btn-green" id="mclassAddDepartment">Add department</button>
         </div>
       </div>
+      <div style="background:#fff;border:1px solid #bfdbfe;padding:12px;border-radius:10px;margin-bottom:12px">
+        <h4>Official login access</h4>
+        <p style="font-size:12px;color:#475569">Suspend or restore an official's login without deleting their account, role assignments or institutional history.</p>
+        <select id="mclassAccountLifecycleUser" style="width:100%;padding:9px;margin:6px 0"></select>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-yellow" id="mclassSuspendOfficial">Suspend login</button>
+          <button type="button" class="btn btn-green" id="mclassRestoreOfficial">Restore login</button>
+        </div>
+      </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <h4 style="margin-right:auto">Current assignments and history</h4>
         <button type="button" class="btn btn-blue" id="mclassRefreshOfficials">Refresh</button>
@@ -86,6 +95,8 @@
     `;
     host.insertBefore(card, host.firstChild);
     $('mclassCreateOfficial').addEventListener('click', createOfficial);
+    $('mclassSuspendOfficial').addEventListener('click', () => changeOfficialLogin('deactivate'));
+    $('mclassRestoreOfficial').addEventListener('click', () => changeOfficialLogin('reactivate'));
     $('mclassNewOfficialRole').addEventListener('change', applyNewOfficialScopeRules);
     $('mclassNewOfficialFaculty').addEventListener('change', refreshNewOfficialDepartments);
     $('mclassAssignRole').addEventListener('click', assignRole);
@@ -117,6 +128,9 @@
       $('mclassOfficialUser').innerHTML = '<option value="">Choose an existing account</option>' +
         users.filter(u => u.role !== 'student').map(u => '<option value="' + esc(u.id) + '">' +
           esc(u.name || u.reg_no) + ' · ' + esc(u.reg_no) + ' (' + esc(u.role || 'no legacy role') + ')</option>').join('');
+      $('mclassAccountLifecycleUser').innerHTML = '<option value="">Choose an official account</option>' +
+        users.filter(u => u.role !== 'student' && u.role !== 'admin').map(u =>
+          '<option value="' + esc(u.id) + '">' + esc(u.name || u.reg_no) + ' · ' + esc(u.reg_no) + '</option>').join('');
       $('mclassOfficialRole').innerHTML = '<option value="">Choose a role</option>' +
         roles.filter(r => !['student','admin'].includes(r.role_key)).map(r =>
           '<option value="' + esc(r.role_key) + '">' + esc(r.display_name) + '</option>').join('');
@@ -156,6 +170,23 @@
       statusMessage('Loaded ' + users.filter(u => u.role !== 'student').length + ' official accounts and ' + assignments.length + ' role records.');
     } catch (error) {
       statusMessage('Could not load Officials Management. Apply the officials-management SQL migration first. ' + (error.message || error), true);
+    }
+  }
+
+  async function changeOfficialLogin(action) {
+    if (!isMainAdmin()) return alert('Only Main Admin can manage official login access.');
+    const id = $('mclassAccountLifecycleUser').value;
+    if (!id) return alert('Choose an official account first.');
+    const verb = action === 'deactivate' ? 'suspend' : 'restore';
+    if (!confirm('Are you sure you want to ' + verb + ' this official login? Their account and institutional history will be preserved.')) return;
+    try {
+      const result = await callFn('admin-users', { action, id });
+      if (!result || !result.ok) throw new Error(result && result.message || 'Request failed');
+      statusMessage(result.message || 'Official login updated.');
+      alert(result.message || 'Official login updated.');
+    } catch (error) {
+      statusMessage('Could not update official login: ' + (error.message || error), true);
+      alert('Could not update official login: ' + (error.message || error));
     }
   }
 
