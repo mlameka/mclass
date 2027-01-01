@@ -187,6 +187,7 @@ function buildAdmin(){
   f.innerHTML='<h4 style="margin-top:20px">REQUEST FEE AMOUNTS</h4><div class="mc-cap" style="font-size:11px;margin-bottom:6px">The Bursar manages the fee schedule. Academic approval is handled separately by the responsible Dean(s).</div><div id="rqFeeRows"></div><button class="btn btn-green" id="rqFeeSave">SAVE AMOUNTS</button>';
   b.appendChild(f);$('rqFeeSave').onclick=saveFees;
  }
+ if(hasRole('bursar')&&b&&!$('rqBursarInbox')){var q=document.createElement('div');q.id='rqBursarInbox';q.style.marginTop='22px';b.appendChild(q)}
 }
 async function loadDeanInbox(){
  var box=$('rqDeanInbox');if(!box||!hasRole('dean'))return;
@@ -227,6 +228,23 @@ async function loadFeeRows(){
  await loadFees();var box=$('rqFeeRows');if(!box)return;
  box.innerHTML=Object.keys(LABEL).filter(function(k){return k!=='help'}).map(function(k){return '<div class="gr-row"><span style="min-width:200px;font-size:12px;font-weight:800">'+LABEL[k]+'</span><input type="number" min="0" data-t="'+k+'" value="'+(FEES[k]||0)+'" style="max-width:140px!important;width:140px!important"> UGX</div>'}).join('');
 }
+async function loadBursarRequests(){
+ var box=$('rqBursarInbox');if(!box||!hasRole('bursar'))return;
+ box.innerHTML='<div class="rq-inbox-title">APPROVED REQUEST FEES</div><div class="mc-cap">Loading approved requests…</div>';
+ var r=await sup.from('requests').select('id,reg_no,name,course_group,type,details,reason,fee,charged,charged_at,created_at,status').eq('status','approved').eq('charged',false).order('created_at',{ascending:true});
+ if(r.error){box.innerHTML='<div class="mc-cap">Could not load approved requests: '+esc(r.error.message)+'</div>';return}
+ var rows=r.data||[];
+ box.innerHTML='<div class="rq-inbox-title">APPROVED REQUEST FEES <span class="rq-count">'+rows.length+'</span><button class="btn" id="rqBursarRefresh" style="margin-left:10px">REFRESH</button></div>'+
+ (rows.length?rows.map(function(x){return '<div class="rq-item rq-pending"><div class="rq-head"><b>'+esc(x.reg_no)+' - '+esc(x.name||'')+' <span class="group-pill">'+esc(x.course_group||'No programme')+'</span></b><span class="rq-st">'+esc(LABEL[x.type]||x.type)+'</span></div><div class="rq-line">ACADEMIC STATUS: APPROVED</div><div class="rq-line">REQUEST DATE: '+esc(fdt(x.created_at))+'</div>'+detailLines(x).map(function(l){return '<div class="rq-line">'+esc(l)+'</div>'}).join('')+'<div class="rq-line"><b>FEE TO ADD TO TUITION: '+money(x.fee)+'</b></div><button class="btn btn-green rq-bursar-charge" data-id="'+esc(x.id)+'">ADD APPROVED FEE TO TUITION</button></div>'}).join(''):'<div class="mc-cap">NO APPROVED REQUEST FEES ARE WAITING TO BE PROCESSED</div>');
+ $('rqBursarRefresh').onclick=loadBursarRequests;
+ qa('.rq-bursar-charge',box).forEach(function(bt){bt.onclick=async function(){
+  if(!confirm('Add this approved request fee to the student tuition balance?'))return;
+  bt.disabled=true;var r=await sup.rpc('mclass_bursar_process_request_fee',{p_request_id:bt.dataset.id});
+  if(r.error){bt.disabled=false;return alert(r.error.message)}
+  alert('The approved fee has been added to the student tuition balance.');
+  await loadBursarRequests();
+ }});
+}
 async function saveFees(){
  var rows=qa('#rqFeeRows input'),rec=[];
  for(var i=0;i<rows.length;i++){var v=parseFloat(rows[i].value);if(isNaN(v)||v<0)return alert('Amounts must be zero or more');rec.push({type:rows[i].dataset.t,label:LABEL[rows[i].dataset.t],amount:v})}
@@ -254,7 +272,7 @@ function wrapTab3(){
    if(CURT)openPanel(CURT);else showHome();return;
   }
   var r=t0.apply(this,arguments);
-  if(hasRole('dean')&&n==='home')setTimeout(loadDeanInbox,150);if(hasRole('bursar')&&n==='bursar')setTimeout(loadFeeRows,150);
+  if(hasRole('dean')&&n==='home')setTimeout(loadDeanInbox,150);if(hasRole('bursar')&&n==='bursar'){setTimeout(loadFeeRows,150);setTimeout(loadBursarRequests,180)}
   return r;
  };
  window.tab._m3=1;
@@ -263,7 +281,7 @@ function wrapInit3(){
  var i0=window.init;if(typeof i0!=='function'||i0._m3)return;
  window.init=async function(){
   var r=await i0.apply(this,arguments);
-  try{buildStudent();buildAdmin();if(hasRole('dean')){loadDeanInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadDeanInbox()},45000)}if(hasRole('bursar'))loadFeeRows();}catch(e){console.error('ext3 init',e)}
+  try{buildStudent();buildAdmin();if(hasRole('dean')){loadDeanInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadDeanInbox()},45000)}if(hasRole('bursar')){loadFeeRows();loadBursarRequests();setInterval(function(){if($('t-bursar')&&$('t-bursar').style.display!=='none')loadBursarRequests()},60000)}}catch(e){console.error('ext3 init',e)}
   return r;
  };
  window.init._m3=1;
