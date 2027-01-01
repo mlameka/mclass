@@ -130,7 +130,24 @@ async function renderMine(types){
  var box=$('rqMine');if(!box)return;
  var r=await sup.from('requests').select('*').eq('reg_no',cur.reg_no).in('type',types).order('created_at',{ascending:false});
  var rows=r.data||[];await loadFees();
- box.innerHTML=rows.length?rows.map(cardHtml).join(''):'<div class="mc-cap">YOU HAVE NO REQUESTS YET</div>';
+ var history={};
+ if(rows.length){
+  try{
+   var hr=await sup.from('request_history').select('request_id,event_type,old_status,new_status,old_fee,new_fee,changed_at').in('request_id',rows.map(function(x){return x.id})).order('changed_at',{ascending:true});
+   (hr.data||[]).forEach(function(e){(history[e.request_id]=history[e.request_id]||[]).push(e)});
+  }catch(e){}
+ }
+ box.innerHTML=rows.length?rows.map(function(x){
+  var events=history[x.id]||[];
+  var labels={submitted:'REQUEST SUBMITTED',status_changed:'STATUS UPDATED',fee_changed:'FEE UPDATED',charge_changed:'TUITION BALANCE UPDATED',updated:'REQUEST DETAILS UPDATED'};
+  var timeline=events.length?'<div class="rq-line" style="margin-top:8px"><b>REQUEST HISTORY</b></div>'+events.map(function(e){
+   var extra=e.new_status?' - '+String(e.new_status).toUpperCase():'';
+   if(e.event_type==='fee_changed')extra=' - '+money(e.new_fee);
+   if(e.event_type==='charge_changed')extra=e.new_charged?' - CHARGED':' - NOT CHARGED';
+   return '<div class="rq-line"><small>'+esc(fdt(e.changed_at))+' · '+esc(labels[e.event_type]||'UPDATED')+esc(extra)+'</small></div>';
+  }).join(''):'';
+  return cardHtml(x)+timeline;
+ }).join(''):'<div class="mc-cap">YOU HAVE NO REQUESTS YET</div>';
  qa('.rq-pay',box).forEach(function(b){b.onclick=function(){
   if(b.dataset.s!=='approved')return alert('WAIT FOR APPROVAL. THE AMOUNT IS ADDED TO YOUR TUITION BALANCE AFTER YOUR REQUEST IS APPROVED.');
   tab('tuition')}});
