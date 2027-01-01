@@ -203,7 +203,7 @@ function restrictFinancialNavigation(){
  // additional operational role. Combined-role accounts must retain the
  // navigation granted by every explicitly assigned role.
  var financeOnlyRoles=['bursar','internal_auditor','dvc_finance_admin','vc','chancellor','admin','student'];
- function isFinanceOnly(){return Array.isArray(activeUser&&activeUser.assigned_roles)&&activeUser.assigned_roles.some(function(r){return ['bursar','internal_auditor'].indexOf(r)>=0})&&!activeUser.assigned_roles.some(function(r){return financeOnlyRoles.indexOf(r)<0})}
+ function isFinanceOnly(){return Array.isArray(activeUser&&activeUser.assigned_roles)&&activeUser.assigned_roles.some(function(r){return ['bursar','internal_auditor','dvc_finance_admin','vc','chancellor'].indexOf(r)>=0})&&!activeUser.assigned_roles.some(function(r){return financeOnlyRoles.indexOf(r)<0})}
  function applyNav(){
   if(!isFinanceOnly())return;
   var allowed={th:true,tfinance:true,tset:true,tmail:true,telections:true,ta:false};
