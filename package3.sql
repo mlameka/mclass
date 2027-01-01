@@ -1,7 +1,7 @@
 -- ===== MClass Package 3: Requests and Applications =====
 -- Run this whole file once in Supabase > SQL Editor (after package2.sql). Safe to run twice.
 
--- amounts the main admin sets for each kind of request (added to the student's tuition balance on approval)
+-- Bursar-managed request fee schedule; the fee is added to the student's tuition balance after approval.
 create table if not exists public.request_fees(
   type text primary key, label text, amount numeric not null default 0);
 insert into public.request_fees(type,label,amount) values
@@ -30,7 +30,7 @@ alter table public.requests enable row level security;
 drop policy if exists rf_read on public.request_fees;
 create policy rf_read on public.request_fees for select to authenticated using (true);
 drop policy if exists rf_admin on public.request_fees;
-create policy rf_admin on public.request_fees for all to authenticated using (mc_has_role('admin')) with check (mc_has_role('admin'));
+create policy rf_bursar on public.request_fees for all to authenticated using (mc_has_role('bursar')) with check (mc_has_role('bursar'));
 
 -- students see only their own requests; the main admin sees all
 drop policy if exists rq_read on public.requests;
