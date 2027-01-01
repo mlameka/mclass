@@ -5,7 +5,7 @@ var $=function(id){return document.getElementById(id)};
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var money=function(v){return 'UGX '+Math.round(Number(v)||0).toLocaleString()};
 var date=function(v){if(!v)return '—';var d=new Date(v);return isNaN(d)?'—':d.toLocaleString()};
-var roles=['vc','dvc_finance_admin','bursar','auditor','internal_auditor','chancellor'];
+var roles=['vc','dvc_finance_admin','bursar','internal_auditor','chancellor'];
 var activeUser=null,ready=false;
 function hasFinanceRole(role){return !!activeUser&&Array.isArray(activeUser.assigned_roles)&&activeUser.assigned_roles.indexOf(role)>=0;}
 function el(tag,attrs,html){var n=document.createElement(tag);Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,attrs[k])});n.innerHTML=html||'';return n}
@@ -31,7 +31,7 @@ function staffPanel(){
   var html='<div id="t-finance" class="card" style="display:none"><h3>💼 Finance & Audit</h3><p style="color:#475569;font-size:13px">Controlled financial records. Payment transactions are read-only in this workspace; only trusted payment integrations can record or confirm collections.</p>'+
   section('Active university bank account','financeBank','Loading bank details…')+
   section('Payment ledger','financeLedger','Loading transactions…')+
-  (['auditor','internal_auditor','vc','chancellor'].some(hasFinanceRole)?section('Audit trail','financeAudit','Loading audit events…'):'')+
+  (['internal_auditor','vc','chancellor'].some(hasFinanceRole)?section('Audit trail','financeAudit','Loading audit events…'):'')+
   section('Bank account change approvals','financeBankRequests','Loading requests…')+
   '</div>';
   content.insertAdjacentHTML('beforeend',html);
@@ -63,7 +63,7 @@ async function loadAudit(){
 function approvalControls(x){
  var html='';
  if(hasFinanceRole('bursar')&&x.status==='submitted')return '';
- if((hasFinanceRole('auditor')||hasFinanceRole('internal_auditor'))&&x.status==='submitted')html='<button class="btn btn-green" onclick="financeDecision(\''+x.id+'\',\'auditor\',true)">Approve review</button> <button class="btn btn-red" onclick="financeDecision(\''+x.id+'\',\'auditor\',false)">Reject</button>';
+ if(hasFinanceRole('internal_auditor')&&x.status==='submitted')html='<button class="btn btn-green" onclick="financeDecision(\''+x.id+'\',\'auditor\',true)">Approve review</button> <button class="btn btn-red" onclick="financeDecision(\''+x.id+'\',\'auditor\',false)">Reject</button>';
  if(hasFinanceRole('vc')&&x.status==='auditor_approved')html='<button class="btn btn-green" onclick="financeDecision(\''+x.id+'\',\'vc\',true)">Recommend</button> <button class="btn btn-red" onclick="financeDecision(\''+x.id+'\',\'vc\',false)">Reject</button>';
  if(hasFinanceRole('chancellor')&&x.status==='vc_recommended')html='<button class="btn btn-green" onclick="financeDecision(\''+x.id+'\',\'chancellor\',true)">Give final approval</button> <button class="btn btn-red" onclick="financeDecision(\''+x.id+'\',\'chancellor\',false)">Reject</button>';
  if(hasFinanceRole('bursar')&&x.status==='approved'&&/TEST|NOT REAL|NON-OPERATING/i.test([x.bank_name,x.account_name,x.account_number,x.branch].join(' ')))html='<p style="color:#b45309;font-weight:600">TEST request: implementation is disabled. Fictional details cannot become an active bank account.</p><button class="btn btn-red" onclick="financeArchiveTestRequest(\''+x.id+'\')">Close and archive test request</button>';
@@ -203,7 +203,7 @@ function restrictFinancialNavigation(){
  // additional operational role. Combined-role accounts must retain the
  // navigation granted by every explicitly assigned role.
  var financeOnlyRoles=['bursar','auditor','internal_auditor','dvc_finance_admin','vc','chancellor','admin','student'];
- function isFinanceOnly(){return Array.isArray(activeUser&&activeUser.assigned_roles)&&activeUser.assigned_roles.some(function(r){return ['bursar','auditor','internal_auditor'].indexOf(r)>=0})&&!activeUser.assigned_roles.some(function(r){return financeOnlyRoles.indexOf(r)<0})}
+ function isFinanceOnly(){return Array.isArray(activeUser&&activeUser.assigned_roles)&&activeUser.assigned_roles.some(function(r){return ['bursar','internal_auditor'].indexOf(r)>=0})&&!activeUser.assigned_roles.some(function(r){return financeOnlyRoles.indexOf(r)<0})}
  function applyNav(){
   if(!isFinanceOnly())return;
   var allowed={th:true,tfinance:true,tset:true,tmail:true,telections:true,ta:false};
@@ -238,14 +238,14 @@ function setup(){
   assigned=Array.from(new Set(assigned.concat(legacyRole).map(function(r){return String(r||'').trim().toLowerCase().replace(/\s+/g,'_')})));
  // Finance access is granted only by an explicit finance-role assignment.
  // A Main Admin account alone does not become a Bursar or Auditor.
- var financeOrder=['bursar','internal_auditor','auditor','dvc_finance_admin','vc','chancellor'];
+ var financeOrder=['bursar','internal_auditor','dvc_finance_admin','vc','chancellor'];
  var currentRole=financeOrder.find(function(r){return assigned.includes(r)})||legacyRole;
  if(roles.indexOf(currentRole)<0)return;
  activeUser=Object.assign({},cur,{role:currentRole,assigned_roles:assigned});
  notificationCenter();
  if(currentRole==='student'){studentPanel();ready=true;return}
  staffPanel();
- if(assigned.some(function(r){return ['bursar','auditor','internal_auditor'].indexOf(r)>=0}))financialHome();
+ if(assigned.some(function(r){return ['bursar','internal_auditor'].indexOf(r)>=0}))financialHome();
  restrictFinancialNavigation();
  if(!window._financeTabWrapped&&typeof window.tab==='function'){
   var old=window.tab;
