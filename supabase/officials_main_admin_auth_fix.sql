@@ -3,6 +3,40 @@
 -- Legacy users.role='admin' fallback applies only when no assignment history exists.
 begin;
 
+-- Main Admin is active only through an active assignment. Legacy fallback is
+-- retained solely for accounts that have never had any role-assignment rows.
+create or replace function public.mclass_is_main_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $function$
+  select exists (
+    select 1
+    from public.users u
+    where u.auth_id = auth.uid()
+      and (
+        exists (
+          select 1 from public.user_role_assignments a
+          where a.user_id = u.id
+            and a.role_key = 'admin'
+            and a.status = 'active'
+        )
+        or (
+          u.role = 'admin'
+          and not exists (
+            select 1 from public.user_role_assignments any_assignment
+            where any_assignment.user_id = u.id
+          )
+        )
+      )
+  );
+$function$;
+
+revoke all on function public.mclass_is_main_admin() from public;
+grant execute on function public.mclass_is_main_admin() to authenticated;
+
 
 drop policy if exists mclass_roles_read_active on public.mclass_roles;
 create policy mclass_roles_read_active
