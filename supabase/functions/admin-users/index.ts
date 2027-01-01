@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
         return reply({ ok: false, message: 'This role must be assigned to one faculty only' }, 400)
       if (role === 'hod' && (!facultyId || departmentId))
         return reply({ ok: false, message: 'A Head of Department must be assigned to one faculty only; department scope is not supported' }, 400)
-      if (['academic_registrar','librarian'].includes(role) && (facultyId || departmentId))
+      if (['academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor'].includes(role) && (facultyId || departmentId))
         return reply({ ok: false, message: 'This role is institution-wide and must not have faculty or department scope' }, 400)
 
       const esc = reg.replace(/[\\%_]/g, '\\$&')
