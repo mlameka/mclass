@@ -191,12 +191,25 @@ Deno.serve(async (req: Request) => {
     }
 
     if (!activeVcRole.data) {
+      // Do not violate the one-active-primary-role constraint or demote an
+      // explicitly assigned role merely because the legacy VC assignment is
+      // missing. Make VC primary only when this account has no active primary.
+      const primaryRole = await admin.from("user_role_assignments")
+        .select("id").eq("user_id", existingVc.id)
+        .eq("status", "active").eq("is_primary", true).maybeSingle();
+      if (primaryRole.error) {
+        await admin.from("users").update({ auth_id: oldId, name: existingVc.name ?? name }).eq("id", existingVc.id);
+        await admin.auth.admin.deleteUser(created.data.user.id);
+        await admin.auth.admin.updateUserById(oldId, { email: oldEmail, email_confirm: true, ban_duration: "none" });
+        return reply({ ok: false, message: "Could not verify the existing primary role. The previous VC login has been restored. " + primaryRole.error.message }, 500);
+      }
+
       const assignment = await admin.from("user_role_assignments").insert([{
         user_id: existingVc.id,
         role_key: "vc",
         faculty_id: null,
         department_id: null,
-        is_primary: true,
+        is_primary: !primaryRole.data,
         status: "active",
       }]).select("id").single();
       if (assignment.error || !assignment.data?.id) {
