@@ -76,8 +76,8 @@ Deno.serve(async (req) => {
       if (departmentId && !facultyId) return reply({ ok: false, message: 'A department requires a faculty' }, 400)
       if (['dean','faculty_registrar'].includes(role) && (!facultyId || departmentId))
         return reply({ ok: false, message: 'This role must be assigned to one faculty only' }, 400)
-      if (role === 'hod' && (!facultyId || !departmentId))
-        return reply({ ok: false, message: 'A Head of Department requires a faculty and department' }, 400)
+      if (role === 'hod' && (!facultyId || departmentId))
+        return reply({ ok: false, message: 'A Head of Department must be assigned to one faculty only; department scope is not supported' }, 400)
       if (['academic_registrar','librarian'].includes(role) && (facultyId || departmentId))
         return reply({ ok: false, message: 'This role is institution-wide and must not have faculty or department scope' }, 400)
 
@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
       if (role !== 'student') {
         const assignment = await db.from('user_role_assignments').insert([{
           user_id: inserted.id, role_key: role, faculty_id: facultyId,
-          department_id: departmentId, is_primary: true, status: 'active', assigned_by: me.id,
+          department_id: role === 'hod' ? null : departmentId, is_primary: true, status: 'active', assigned_by: me.id,
         }])
         // Existing legacy registration can continue before the additive migration
         // is applied. New institutional roles require the migration to be present.
