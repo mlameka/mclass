@@ -93,3 +93,71 @@ FROM public.user_role_assignments ura
 JOIN public.users u ON u.id = ura.user_id
 WHERE ura.role_key IN ('admin', 'vc', 'chancellor')
 ORDER BY ura.role_key, ura.status, u.name;
+
+
+-- 6) Full MCLASS account inventory, including legacy users.role values.
+-- This is the keeper-account cross-check: an account is a keeper if either
+-- its legacy role OR an active multi-role assignment identifies it as one
+-- of the three protected offices. Review names and login IDs before reset.
+SELECT
+  u.id AS user_id,
+  u.auth_id,
+  au.email AS login_email,
+  u.reg_no,
+  u.name,
+  u.role AS legacy_role,
+  COALESCE(
+    array_agg(DISTINCT ura.role_key ORDER BY ura.role_key)
+      FILTER (WHERE ura.status = 'active'),
+    ARRAY[]::text[]
+  ) AS active_assigned_roles,
+  (
+    lower(trim(COALESCE(u.role, ''))) IN ('admin', 'vc', 'chancellor')
+    OR bool_or(
+      ura.status = 'active'
+      AND ura.role_key IN ('admin', 'vc', 'chancellor')
+    )
+  ) AS is_protected_account
+FROM public.users u
+LEFT JOIN auth.users au ON au.id = u.auth_id
+LEFT JOIN public.user_role_assignments ura ON ura.user_id = u.id
+GROUP BY u.id, u.auth_id, au.email, u.reg_no, u.name, u.role
+ORDER BY is_protected_account DESC, u.name, u.reg_no;
+
+-- 7) Auth identities with no linked MCLASS users row.
+-- These may be abandoned sign-ins or service/bootstrap identities; do not
+-- delete them automatically. Review before any Auth cleanup.
+SELECT
+  au.id AS auth_user_id,
+  au.email,
+  au.created_at,
+  au.last_sign_in_at
+FROM auth.users au
+LEFT JOIN public.users u ON u.auth_id = au.id
+WHERE u.id IS NULL
+ORDER BY au.created_at;
+
+-- 8) Column inventory for public tables. Useful for planning a reset without
+-- guessing table-specific semantics or assuming every table is user-owned.
+SELECT
+  c.table_name,
+  c.ordinal_position,
+  c.column_name,
+  c.data_type,
+  c.is_nullable,
+  c.column_default
+FROM information_schema.columns c
+WHERE c.table_schema = 'public'
+ORDER BY c.table_name, c.ordinal_position;
+
+-- 9) Trigger inventory. Some tables may have triggers that create audit,
+-- history, notification, or derived records during a reset.
+SELECT
+  event_object_table AS table_name,
+  trigger_name,
+  action_timing,
+  event_manipulation,
+  action_statement
+FROM information_schema.triggers
+WHERE trigger_schema = 'public'
+ORDER BY event_object_table, trigger_name;
