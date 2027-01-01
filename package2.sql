@@ -76,25 +76,23 @@ create policy gs_admin on public.grade_scale for all to authenticated using (mc_
 drop policy if exists cw_read on public.coursework;
 create policy cw_read on public.coursework for select to authenticated using (true);
 drop policy if exists cw_staff on public.coursework;
-create policy cw_staff on public.coursework for all to authenticated using (mc_role() in ('lecturer','admin')) with check (mc_role() in ('lecturer','admin'));
+create policy cw_staff on public.coursework for all to authenticated using (public.mc_has_role('lecturer')) with check (public.mc_has_role('lecturer'));
 
 drop policy if exists cwa_read on public.coursework_answers;
-create policy cwa_read on public.coursework_answers for select to authenticated using (reg_no = mc_reg() or mc_role() in ('lecturer','admin','padmin'));
+create policy cwa_read on public.coursework_answers for select to authenticated using (reg_no = mc_reg() or public.mc_has_role('lecturer') or public.mc_has_role('padmin'));
 drop policy if exists cwa_insert on public.coursework_answers;
 -- students can upload only while the coursework is open (time limit enforced here)
 create policy cwa_insert on public.coursework_answers for insert to authenticated with check (
   reg_no = mc_reg() and exists (select 1 from public.coursework c where c.id = coursework_id
     and now() >= coalesce(c.start_at,'-infinity') and now() <= c.deadline));
 drop policy if exists cwa_delete on public.coursework_answers;
-create policy cwa_delete on public.coursework_answers for delete to authenticated using (mc_role() in ('lecturer','admin'));
+create policy cwa_delete on public.coursework_answers for delete to authenticated using (public.mc_has_role('lecturer'));
 
 drop policy if exists mk_student_read on public.marks;
-create policy mk_student_read on public.marks for select to authenticated using (reg_no = mc_reg() or mc_role() in ('lecturer','admin','padmin'));
+create policy mk_student_read on public.marks for select to authenticated using (reg_no = mc_reg() or public.mc_has_role('lecturer') or public.mc_has_role('padmin'));
 -- lecturers can ADD marks but never change or delete them
 drop policy if exists mk_lecturer_insert on public.marks;
-create policy mk_lecturer_insert on public.marks for insert to authenticated with check (mc_role()='lecturer' and entered_by = mc_reg());
+create policy mk_lecturer_insert on public.marks for insert to authenticated with check (public.mc_has_role('lecturer') and entered_by = mc_reg());
 -- only the main admin can change marks
 drop policy if exists mk_admin_update on public.marks;
-create policy mk_admin_update on public.marks for update to authenticated using (mc_role()='admin') with check (mc_role()='admin');
 drop policy if exists mk_admin_delete on public.marks;
-create policy mk_admin_delete on public.marks for delete to authenticated using (mc_role()='admin');
