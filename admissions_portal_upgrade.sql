@@ -91,8 +91,8 @@ declare
  v_pay public.admissions_fee_payments%rowtype;
  v_app public.admissions_applications%rowtype;
 begin
- if public.mc_role() not in ('admin','bursar') then
-   raise exception 'Only the Bursar or Main Admin can verify admissions payments';
+ if not public.mc_has_role('bursar') then
+   raise exception 'Only the Bursar can verify admissions payments';
  end if;
  select * into v_pay from public.admissions_fee_payments where id=p_payment_id for update;
  if not found or v_pay.status<>'awaiting_verification' then
@@ -200,7 +200,7 @@ returns uuid language plpgsql security definer set search_path=public as $$
 declare v_app public.admissions_applications%rowtype; v_offer public.admissions_offers%rowtype;
  v_pay uuid; v_id uuid;
 begin
- if public.mc_role() not in ('admin','academic_registrar','faculty_registrar') then
+ if not public.admissions_has_any_role(array['academic_registrar','faculty_registrar']) then
   raise exception 'Only authorised academic registration staff can queue student registration';
  end if;
  select * into v_app from public.admissions_applications where id=p_application_id for update;
