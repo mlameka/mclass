@@ -1366,3 +1366,91 @@ body .content > #t-tutorials.card,
   outline-offset:1px!important;
   border-color:#2563eb!important;
 }
+
+
+/* FINANCE DASHBOARD: restore clear, high-contrast white panels and form fields */
+#financeHomeDashboard,
+#t-finance{color:#f8fafc!important}
+#financeHomeDashboard .finance-panel,
+#t-finance .finance-panel{background:#fff!important;color:#172033!important}
+#financeHomeDashboard input:not([type=checkbox]):not([type=radio]),
+#financeHomeDashboard select,
+#financeHomeDashboard textarea,
+#t-finance input:not([type=checkbox]):not([type=radio]),
+#t-finance select,
+#t-finance textarea{
+ background:#fff!important;
+ background-color:#fff!important;
+ color:#172033!important;
+ -webkit-text-fill-color:#172033!important;
+ border:1px solid #94a3b8!important;
+ border-radius:8px!important;
+ padding:10px!important;
+ opacity:1!important;
+ box-shadow:0 1px 3px rgba(15,23,42,.10)!important;
+ color-scheme:light!important;
+}
+#financeHomeDashboard input::placeholder,
+#t-finance input::placeholder,
+#financeHomeDashboard textarea::placeholder,
+#t-finance textarea::placeholder{
+ color:#64748b!important;
+ -webkit-text-fill-color:#64748b!important;
+ opacity:1!important;
+}
+#financeHomeDashboard input:focus,
+#financeHomeDashboard select:focus,
+#financeHomeDashboard textarea:focus,
+#t-finance input:focus,
+#t-finance select:focus,
+#t-finance textarea:focus{
+ outline:2px solid #2563eb!important;
+ outline-offset:1px!important;
+ border-color:#2563eb!important;
+}
+#financeHomeStats>div{
+ background:#fff!important;
+ color:#172033!important;
+ border:1px solid #cbd5e1!important;
+ box-shadow:0 2px 8px rgba(15,23,42,.10)!important;
+}
+#financeHomeStats>div div,
+#financeHomeStats>div b{color:#172033!important}
+#financeStudentTable,
+#financeAuditExceptions,
+#financeTuitionChanges,
+#financeFindings,
+#financeBankDetails,
+#financePayments,
+#financeBankRequests{
+ color:#f8fafc!important;
+}
+#financeStudentTable table,
+#financeAuditExceptions table,
+#financeTuitionChanges table,
+#financeFindings table,
+#t-finance table{
+ color:#f8fafc!important;
+}
+#financeStudentTable th,
+#financeAuditExceptions th,
+#financeTuitionChanges th,
+#financeFindings th,
+#t-finance th{
+ background:rgba(255,255,255,.16)!important;
+ color:#fff!important;
+ border-bottom:1px solid rgba(255,255,255,.28)!important;
+}
+#financeStudentTable td,
+#financeAuditExceptions td,
+#financeTuitionChanges td,
+#financeFindings td,
+#t-finance td{
+ color:#f8fafc!important;
+ border-bottom:1px solid rgba(255,255,255,.18)!important;
+}
+#financeHomeDashboard h2,
+#financeHomeDashboard h3,
+#financeHomeDashboard h4,
+#t-finance h3,
+#t-finance h4{color:#fff!important}
