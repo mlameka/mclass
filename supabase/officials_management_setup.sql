@@ -28,7 +28,14 @@ values
   ('dvc_finance_admin', 'Deputy Vice Chancellor – Finance and Administration', 'official'),
   ('academic_registrar', 'Academic Registrar', 'official'),
   ('dean', 'Dean', 'official'),
-  ('hod', 'Head of Department', 'official')
+  ('hod', 'Head of Department', 'official'),
+  ('admissions_officer', 'Admissions Officer', 'official'),
+  ('faculty_registrar', 'Faculty Registrar', 'official'),
+  ('university_secretary', 'University Secretary', 'official'),
+  ('hr_director', 'Human Resources Director', 'official'),
+  ('procurement_officer', 'Procurement Officer', 'official'),
+  ('legal_counsel', 'Legal Counsel', 'official'),
+  ('librarian', 'Librarian', 'official')
 on conflict (role_key) do update
 set display_name = excluded.display_name,
     role_category = excluded.role_category;
