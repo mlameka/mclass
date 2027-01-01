@@ -5,6 +5,7 @@ var $=function(i){return document.getElementById(i)};
 var qa=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function role(){return (typeof cur!=='undefined'&&cur)?cur.role:null}
+ function hasRole(key){if(typeof cur==='undefined'||!cur)return false;var k=String(key||'').trim().toLowerCase().replace(/\s+/g,'_');var a=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];return a.indexOf(k)>=0||String(cur.role||'').trim().toLowerCase().replace(/\s+/g,'_')===k}
 var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 function blockLabel(b){var a=new Date(b.start_date+'T00:00:00'),z=new Date(b.end_date+'T00:00:00');return String(b.name||'BLOCK').toUpperCase()+' ('+a.getDate()+' '+MON[a.getMonth()]+' - '+z.getDate()+' '+MON[z.getMonth()]+' '+z.getFullYear()+')'}
 function place(g,y,s){return (g||'')+' '+(y||'?')+'.'+(s||'?')}
@@ -17,7 +18,7 @@ function sec(id,html){var d=document.createElement('div');d.id=id;d.className='c
 
 /* ---------- admin: register programme admin ---------- */
 async function buildAdminReg(){
- var t=$('t-students');if(!t||$('paReg')||role()!=='admin')return;
+ var t=$('t-students');if(!t||$('paReg')||!hasRole('admin'))return;
  var g=await sup.from('course_groups').select('name').order('name');
  var d=document.createElement('div');d.id='paRegBox';d.style.cssText='border-left:4px solid #a78bfa;padding:6px 10px;margin:10px 0';
  d.innerHTML='<h4>&#128188; Register PROGRAMME ADMIN</h4><input id="paName" placeholder="Full Name"><input id="paReg" placeholder="Staff ID"><select id="paGrp"><option value="">Choose the group (for example GBE)</option>'+(g.data||[]).map(function(x){return '<option>'+esc(x.name)+'</option>'}).join('')+'</select><input id="paPw" placeholder="Password" type="password"><input id="paEm" placeholder="Email"><button class="btn btn-green" id="paBtn">Register Programme Admin</button><div id="paMsg"></div>';
@@ -39,7 +40,7 @@ function showCustom(n,btn,open){
  try{pauseMoris()}catch(e){}if(open)open();
 }
 function buildPadmin(){
- if(role()!=='padmin'||$('t-pah'))return;
+ if(!hasRole('padmin')||$('t-pah'))return;
  qa('.sidebar button').forEach(function(b){if(b.id!=='tset'&&!/doLogout/.test(b.getAttribute('onclick')||''))b.style.display='none'});
  var ref=$('tset');
  [['tpah','1. Home','pah'],['tpam','2. Modules','pam'],['tpaa','3. Attendance','paa'],['tpat','4. Timetable','pat'],['tpae','5. 🗳️ Elections','elections']].forEach(function(x){var b=document.createElement('button');b.id=x[0];b.setAttribute('onclick',"tab('"+x[2]+"');closeMenu()");b.textContent=x[1];ref.parentNode.insertBefore(b,ref)});
@@ -179,7 +180,7 @@ async function loadStudents(){
 
 /* ----- settings: change a student's password ----- */
 function padminSettings(){
- var t=$('t-settings');if(!t||$('paPwBox')||role()!=='padmin')return;
+ var t=$('t-settings');if(!t||$('paPwBox')||!hasRole('padmin'))return;
  var d=document.createElement('div');d.id='paPwBox';d.innerHTML='<h4>CHANGE A STUDENT\'S PASSWORD</h4><input id="spReg" placeholder="Student registration number"><input id="spPw" type="password" placeholder="New password"><button class="btn btn-green" id="spBtn">Change Student Password</button>';
  var h=t.querySelector('h3');h.parentNode.insertBefore(d,h.nextSibling);
  $('spBtn').onclick=async function(){var reg=$('spReg').value.trim(),pw=$('spPw').value;if(!reg||pw.length<4)return alert('Enter the registration number and a password of at least 4 characters');
@@ -224,7 +225,7 @@ async function renderTimetable(){
  var r=await sup.from('timetable').select('*');var rows=[];try{rows=filterForView(r.data||[])||[]}catch(e){rows=r.data||[]}
  var live={};if(rows.some(function(x){return x.block_id})){var b=await sup.from('blocks').select('id,name,start_date,end_date');(b.data||[]).forEach(function(x){live[x.id]=x})}
  rows=rows.filter(function(x){if(!x.block_id)return true;var b=live[x.block_id];return b&&b.end_date>=today()});
- if(role()==='student'){var pl=await myPlacement();rows=rows.filter(function(x){return !x.block_id||String(x.block_id)===String(pl.block_id)})}
+ if(hasRole('student')){var pl=await myPlacement();rows=rows.filter(function(x){return !x.block_id||String(x.block_id)===String(pl.block_id)})}
  rows.sort(function(a,b){return DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||String(a.time).localeCompare(b.time)});
  box.innerHTML=rows.length?'<div class="tbl-scroll"><table data-mcs="1"><thead><tr><th>Day</th><th>Time</th><th>Module</th><th>Room</th><th>Block</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+esc(x.day)+'</td><td>'+esc(x.time)+'</td><td>'+esc(x.module)+'</td><td>'+esc(x.room||'')+'</td><td>'+esc(x.block_id&&live[x.block_id]?live[x.block_id].name:'-')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="mc-cap">NO TIMETABLE YET. YOUR PROGRAMME ADMIN ADDS IT.</div>';
 }
@@ -233,7 +234,7 @@ async function renderTimetable(){
 function wrapTab4(){
  var t0=window.tab;if(typeof t0!=='function'||t0._m4)return;
  window.tab=function(n){
-  if(role()==='padmin'){
+  if(hasRole('padmin')){
    if(n==='home'||n==='pah'){showCustom('pah','tpah',openPaHome);return}
    if(n==='pam'){showCustom('pam','tpam',openPaModules);return}
    if(n==='paa'){showCustom('paa','tpaa',openPaStudents);return}
@@ -241,9 +242,9 @@ function wrapTab4(){
    if(n==='elections'){showCustom('elections','tpae',loadElections);return}
   }
   var r=t0.apply(this,arguments);
-  if(n==='modules'&&role()==='student')setTimeout(renderStudentModules,100);
+  if(n==='modules'&&hasRole('student'))setTimeout(renderStudentModules,100);
   if(n==='timetable')setTimeout(renderTimetable,150);
-  if(n==='settings'&&role()==='padmin')padminSettings();
+  if(n==='settings'&&hasRole('padmin'))padminSettings();
   return r;
  };
  window.tab._m4=1;
@@ -256,7 +257,7 @@ function wrapInit4(){
    document.body.dataset.role=role()||'';
    try{await sup.rpc('mc_purge_expired')}catch(e){}
    await buildAdminReg();buildPadmin();padminSettings();
-   if(role()==='padmin')showCustom('pah','tpah',openPaHome);
+   if(hasRole('padmin'))showCustom('pah','tpah',openPaHome);
   }catch(e){console.error('ext4 init',e)}
   return r;
  };
@@ -264,7 +265,7 @@ function wrapInit4(){
 }
 function wrapLoadAll4(){
  var l0=window.loadAll;if(typeof l0!=='function'||l0._m4)return;
- window.loadAll=async function(){var r=await l0.apply(this,arguments);try{if(role()==='student'||role()==='lecturer'||role()==='admin')await renderTimetable()}catch(e){}return r};
+ window.loadAll=async function(){var r=await l0.apply(this,arguments);try{if(hasRole('student')||hasRole('lecturer')||hasRole('admin'))await renderTimetable()}catch(e){}return r};
  window.loadAll._m4=1;
 }
 function start(){wrapTab4();wrapInit4();wrapLoadAll4()}
