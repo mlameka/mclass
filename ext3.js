@@ -41,7 +41,7 @@ function buildStudent(){
  if($('t-requests')||!hasRole('student'))return;
  var c=document.querySelector('.content');if(!c)return;
  var d=document.createElement('div');d.id='t-requests';d.className='card';d.style.display='none';
- d.innerHTML='<h3>REQUESTS &amp; APPLICATIONS</h3><div id="rqHome" class="rq-grid">'+CARDS.map(function(x){return '<div class="rq-card" data-t="'+x[0]+'"><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div>'}).join('')+'</div><div id="rqPanel" style="display:none"></div>';
+ d.innerHTML='<h3>REQUESTS &amp; APPLICATIONS</h3><div id="rqStudentNotifications" style="margin:12px 0"></div><div id="rqHome" class="rq-grid">'+CARDS.map(function(x){return '<div class="rq-card" data-t="'+x[0]+'"><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div>'}).join('')+'</div><div id="rqPanel" style="display:none"></div>';
  c.appendChild(d);
  $('rqHome').addEventListener('click',function(e){var k=e.target.closest('.rq-card');if(k)openPanel(k.dataset.t)});
  var ref=$('tset')||$('tmo')||document.querySelector('.sidebar button[onclick*="doLogout"]');
@@ -177,6 +177,7 @@ function cardHtml(x){
 var PENDING={};
 function buildAdmin(){
  var h=$('t-home');
+ if((hasRole('dean')||hasRole('bursar'))&&h&&!$('rqOfficialNotifications')){var n=document.createElement('div');n.id='rqOfficialNotifications';n.style.margin='12px 0';var title=h.querySelector('h3');if(title)title.parentNode.insertBefore(n,title.nextSibling);else h.appendChild(n)}
  if(hasRole('dean')&&h&&!$('rqDeanInbox')){
   var d=document.createElement('div');d.id='rqDeanInbox';
   var t=h.querySelector('h3');if(t)t.parentNode.insertBefore(d,t.nextSibling);else h.appendChild(d);
@@ -188,6 +189,18 @@ function buildAdmin(){
   b.appendChild(f);$('rqFeeSave').onclick=saveFees;
  }
  if(hasRole('bursar')&&b&&!$('rqBursarInbox')){var q=document.createElement('div');q.id='rqBursarInbox';q.style.marginTop='22px';b.appendChild(q)}
+}
+async function loadRequestNotifications(targetId){
+ var box=$(targetId);if(!box)return;
+ var auth=await sup.auth.getUser();
+ if(auth.error||!auth.data||!auth.data.user){box.innerHTML='';return}
+ var r=await sup.from('request_notifications').select('id,request_id,title,message,read_at,created_at').eq('recipient_auth_id',auth.data.user.id).order('created_at',{ascending:false}).limit(30);
+ if(r.error){box.innerHTML='<div class="mc-cap">Notifications are not available yet. Apply the request-workflow database migration to enable them.</div>';return}
+ var rows=r.data||[],unread=rows.filter(function(x){return !x.read_at}).length;
+ box.innerHTML='<div class="rq-inbox-title">REQUEST NOTIFICATIONS <span class="rq-count">'+unread+' UNREAD</span><button class="btn" id="'+targetId+'Refresh" style="margin-left:8px">REFRESH</button></div>'+
+ (rows.length?rows.map(function(x){return '<div class="rq-item" style="border-left:4px solid '+(x.read_at?'#cbd5e1':'#2563eb')+';opacity:'+(x.read_at?'.78':'1')+'"><div class="rq-head"><b>'+esc(x.title)+'</b><small>'+esc(fdt(x.created_at))+'</small></div><div class="rq-line">'+esc(x.message)+'</div>'+(x.read_at?'':'<button class="btn rq-notif-read" data-id="'+esc(x.id)+'">MARK AS READ</button>')+'</div>'}).join(''):'<div class="mc-cap">NO REQUEST NOTIFICATIONS</div>');
+ var refresh=$(targetId+'Refresh');if(refresh)refresh.onclick=function(){loadRequestNotifications(targetId)};
+ qa('.rq-notif-read',box).forEach(function(bt){bt.onclick=async function(){bt.disabled=true;var u=await sup.from('request_notifications').update({read_at:new Date().toISOString()}).eq('id',bt.dataset.id).is('read_at',null);if(u.error){bt.disabled=false;return alert('Could not mark notification as read: '+u.error.message)}await loadRequestNotifications(targetId)}});
 }
 async function loadDeanInbox(){
  var box=$('rqDeanInbox');if(!box||!hasRole('dean'))return;
@@ -272,7 +285,7 @@ function wrapTab3(){
    if(CURT)openPanel(CURT);else showHome();return;
   }
   var r=t0.apply(this,arguments);
-  if(hasRole('dean')&&n==='home')setTimeout(loadDeanInbox,150);if(hasRole('bursar')&&n==='bursar'){setTimeout(loadFeeRows,150);setTimeout(loadBursarRequests,180)}
+  if((hasRole('dean')||hasRole('bursar'))&&n==='home')setTimeout(function(){loadRequestNotifications('rqOfficialNotifications')},150);if(hasRole('student')&&n==='requests')setTimeout(function(){loadRequestNotifications('rqStudentNotifications')},150);if(hasRole('dean')&&n==='home')setTimeout(loadDeanInbox,150);if(hasRole('bursar')&&n==='bursar'){setTimeout(loadFeeRows,150);setTimeout(loadBursarRequests,180)}
   return r;
  };
  window.tab._m3=1;
@@ -281,7 +294,7 @@ function wrapInit3(){
  var i0=window.init;if(typeof i0!=='function'||i0._m3)return;
  window.init=async function(){
   var r=await i0.apply(this,arguments);
-  try{buildStudent();buildAdmin();if(hasRole('dean')){loadDeanInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadDeanInbox()},45000)}if(hasRole('bursar')){loadFeeRows();loadBursarRequests();setInterval(function(){if($('t-bursar')&&$('t-bursar').style.display!=='none')loadBursarRequests()},60000)}}catch(e){console.error('ext3 init',e)}
+  try{buildStudent();buildAdmin();if(hasRole('student'))loadRequestNotifications('rqStudentNotifications');if(hasRole('dean')||hasRole('bursar'))loadRequestNotifications('rqOfficialNotifications');if(hasRole('dean')){loadDeanInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadDeanInbox()},45000)}if(hasRole('bursar')){loadFeeRows();loadBursarRequests();setInterval(function(){if($('t-bursar')&&$('t-bursar').style.display!=='none')loadBursarRequests()},60000)}}catch(e){console.error('ext3 init',e)}
   return r;
  };
  window.init._m3=1;
