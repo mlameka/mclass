@@ -368,3 +368,85 @@ $function$;
 revoke all on function public.mclass_request_dean_for_faculty(uuid) from public;
 revoke all on function public.mclass_decide_request_approval(uuid,text,text) from public;
 grant execute on function public.mclass_decide_request_approval(uuid,text,text) to authenticated;
+ 
+-- Bursar can inspect academically approved requests and process their fees.
+drop policy if exists rq_read_bursar_approved on public.requests;
+create policy rq_read_bursar_approved
+  on public.requests for select to authenticated
+  using (public.mc_has_role('bursar') and status = 'approved');
+
+-- Process an approved request fee exactly once. The row lock and balance update
+-- are in one transaction; academic status cannot be changed by the Bursar.
+create or replace function public.mclass_bursar_process_request_fee(p_request_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $function$
+declare
+  v_request public.requests%rowtype;
+  v_student_auth uuid;
+  v_tuition numeric;
+begin
+  if not public.mc_has_role('bursar') then
+    raise exception 'Only an assigned Bursar may process request fees';
+  end if;
+
+  select * into v_request
+  from public.requests
+  where id = p_request_id
+  for update;
+
+  if not found then
+    raise exception 'Request not found';
+  end if;
+  if v_request.status <> 'approved' then
+    raise exception 'Only academically approved requests may be charged';
+  end if;
+  if v_request.charged then
+    raise exception 'This request fee has already been processed';
+  end if;
+  if coalesce(v_request.fee,0) < 0 then
+    raise exception 'Invalid request fee amount';
+  end if;
+
+  select auth_id, coalesce(tuition_amount,0)
+    into v_student_auth, v_tuition
+  from public.users
+  where reg_no = v_request.reg_no
+  for update;
+
+  if not found then
+    raise exception 'Student account not found';
+  end if;
+
+  if coalesce(v_request.fee,0) > 0 then
+    update public.users
+    set tuition_amount = v_tuition + v_request.fee
+    where reg_no = v_request.reg_no;
+  end if;
+
+  update public.requests
+  set charged = true, charged_at = now()
+  where id = v_request.id;
+
+  if v_student_auth is not null then
+    insert into public.request_notifications(request_id,recipient_auth_id,title,message)
+    values (
+      v_request.id,
+      v_student_auth,
+      'Approved request fee processed',
+      case when coalesce(v_request.fee,0) > 0
+        then 'The Bursar has added UGX '||to_char(v_request.fee,'FM999,999,999,990.00')||' to your tuition balance for your approved '||replace(v_request.type,'_',' ')||' request.'
+        else 'Your approved '||replace(v_request.type,'_',' ')||' request has been processed. No fee was payable.'
+      end
+    );
+  end if;
+
+  return 'processed';
+end;
+$function$;
+
+revoke all on function public.mclass_bursar_process_request_fee(uuid) from public;
+grant execute on function public.mclass_bursar_process_request_fee(uuid) to authenticated;
+
