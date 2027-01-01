@@ -7,7 +7,7 @@
 drop policy if exists finance_internal_auditor_read_students on public.users;
 create policy finance_internal_auditor_read_students
 on public.users for select to authenticated
-using (public.mc_role() in ('internal_auditor','auditor') and role = 'student');
+using ((public.mc_has_role('internal_auditor') or public.mc_has_role('auditor')) and role = 'student');
 
 create table if not exists public.finance_tuition_audit_log (
   id bigint generated always as identity primary key,
@@ -70,7 +70,7 @@ alter table public.finance_tuition_audit_log enable row level security;
 drop policy if exists finance_tuition_audit_read on public.finance_tuition_audit_log;
 create policy finance_tuition_audit_read on public.finance_tuition_audit_log
 for select to authenticated
-using (public.mc_role() in ('internal_auditor','auditor','vc','chancellor'));
+using (public.mc_has_role('internal_auditor') or public.mc_has_role('auditor') or public.mc_has_role('vc') or public.mc_has_role('chancellor'));
 grant select on public.finance_tuition_audit_log to authenticated;
 
 create table if not exists public.finance_audit_findings (
@@ -94,7 +94,7 @@ alter table public.finance_audit_findings enable row level security;
 drop policy if exists finance_audit_findings_read on public.finance_audit_findings;
 create policy finance_audit_findings_read on public.finance_audit_findings
 for select to authenticated
-using (public.mc_role() in ('internal_auditor','auditor','vc','chancellor'));
+using (public.mc_has_role('internal_auditor') or public.mc_has_role('auditor') or public.mc_has_role('vc') or public.mc_has_role('chancellor'));
 
 create or replace function public.finance_create_audit_finding(
   p_student_user_id uuid,
@@ -109,7 +109,7 @@ set search_path = public
 as $$
 declare v_id uuid;
 begin
-  if auth.uid() is null or public.mc_role() not in ('internal_auditor','auditor') then
+  if auth.uid() is null or not (public.mc_has_role('internal_auditor') or public.mc_has_role('auditor')) then
     raise exception 'Only the Internal Auditor can record audit findings';
   end if;
   if nullif(trim(p_title),'') is null or nullif(trim(p_finding),'') is null then
@@ -141,7 +141,7 @@ language plpgsql security definer
 set search_path = public
 as $$
 begin
-  if auth.uid() is null or public.mc_role() not in ('internal_auditor','auditor') then
+  if auth.uid() is null or not (public.mc_has_role('internal_auditor') or public.mc_has_role('auditor')) then
     raise exception 'Only the Internal Auditor can update audit findings';
   end if;
   if p_status not in ('open','under_review','resolved') then
