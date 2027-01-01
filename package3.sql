@@ -111,8 +111,7 @@ create policy request_history_read_own
 
 -- No direct insert/update/delete policy: history is written only by the trigger.
 
--- only the main admin can approve, reject or mark a fee as added
+-- No direct request updates or deletes for Main Admin or Bursar.
+-- Academic decisions are made through the Dean-only approval RPC.
 drop policy if exists rq_admin_update on public.requests;
-create policy rq_admin_update on public.requests for update to authenticated using (mc_has_role('admin')) with check (mc_has_role('admin'));
 drop policy if exists rq_admin_delete on public.requests;
-create policy rq_admin_delete on public.requests for delete to authenticated using (mc_has_role('admin'));
