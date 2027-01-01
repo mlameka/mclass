@@ -173,22 +173,56 @@ alter table public.mclass_departments enable row level security;
 alter table public.user_role_assignments enable row level security;
 alter table public.user_role_assignment_history enable row level security;
 
+-- Main Admin is active only through an active assignment. Legacy fallback is
+-- retained solely for accounts that have never had any role-assignment rows.
+create or replace function public.mclass_is_main_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $function$
+  select exists (
+    select 1
+    from public.users u
+    where u.auth_id = auth.uid()
+      and (
+        exists (
+          select 1 from public.user_role_assignments a
+          where a.user_id = u.id
+            and a.role_key = 'admin'
+            and a.status = 'active'
+        )
+        or (
+          u.role = 'admin'
+          and not exists (
+            select 1 from public.user_role_assignments any_assignment
+            where any_assignment.user_id = u.id
+          )
+        )
+      )
+  );
+$function$;
+
+revoke all on function public.mclass_is_main_admin() from public;
+grant execute on function public.mclass_is_main_admin() to authenticated;
+
 drop policy if exists mclass_roles_read_active on public.mclass_roles;
 create policy mclass_roles_read_active
   on public.mclass_roles for select to authenticated
-  using (is_active or exists (select 1 from public.users u where u.auth_id = auth.uid() and (u.role = 'admin' or exists (select 1 from public.user_role_assignments a where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active'))));
+  using (is_active or public.mclass_is_main_admin());
 
 drop policy if exists mclass_faculties_read_active on public.mclass_faculties;
 create policy mclass_faculties_read_active
   on public.mclass_faculties for select to authenticated
-  using (is_active or exists (select 1 from public.users u where u.auth_id = auth.uid() and (u.role = 'admin' or exists (select 1 from public.user_role_assignments a where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active'))));
+  using (is_active or public.mclass_is_main_admin());
 
 drop policy if exists mclass_departments_read_active on public.mclass_departments;
 create policy mclass_departments_read_active
   on public.mclass_departments for select to authenticated
   using (
     is_active
-    or exists (select 1 from public.users u where u.auth_id = auth.uid() and (u.role = 'admin' or exists (select 1 from public.user_role_assignments a where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active')))
+    or public.mclass_is_main_admin()
   );
 
 drop policy if exists user_role_assignments_read_scoped on public.user_role_assignments;
@@ -196,7 +230,7 @@ create policy user_role_assignments_read_scoped
   on public.user_role_assignments for select to authenticated
   using (
     user_id in (select u.id from public.users u where u.auth_id = auth.uid())
-    or exists (select 1 from public.users u where u.auth_id = auth.uid() and (u.role = 'admin' or exists (select 1 from public.user_role_assignments a where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active')))
+    or public.mclass_is_main_admin()
   );
 
 drop policy if exists user_role_assignment_history_read_scoped on public.user_role_assignment_history;
@@ -204,7 +238,7 @@ create policy user_role_assignment_history_read_scoped
   on public.user_role_assignment_history for select to authenticated
   using (
     user_id in (select u.id from public.users u where u.auth_id = auth.uid())
-    or exists (select 1 from public.users u where u.auth_id = auth.uid() and (u.role = 'admin' or exists (select 1 from public.user_role_assignments a where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active')))
+    or public.mclass_is_main_admin()
   );
 
 -- No direct insert/update/delete policy: lifecycle events are written only
@@ -214,24 +248,24 @@ create policy user_role_assignment_history_read_scoped
 drop policy if exists mclass_faculties_admin_insert on public.mclass_faculties;
 create policy mclass_faculties_admin_insert
   on public.mclass_faculties for insert to authenticated
-  with check (exists (select 1 from public.users u where u.auth_id = auth.uid() and (u.role = 'admin' or exists (select 1 from public.user_role_assignments a where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active'))));
+  with check (public.mclass_is_main_admin());
 
 drop policy if exists mclass_faculties_admin_update on public.mclass_faculties;
 create policy mclass_faculties_admin_update
   on public.mclass_faculties for update to authenticated
-  using (exists (select 1 from public.users u where u.auth_id = auth.uid() and (u.role = 'admin' or exists (select 1 from public.user_role_assignments a where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active'))))
-  with check (exists (select 1 from public.users u where u.auth_id = auth.uid() and (u.role = 'admin' or exists (select 1 from public.user_role_assignments a where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active'))));
+  using (public.mclass_is_main_admin())
+  with check (public.mclass_is_main_admin());
 
 drop policy if exists mclass_departments_admin_insert on public.mclass_departments;
 create policy mclass_departments_admin_insert
   on public.mclass_departments for insert to authenticated
-  with check (exists (select 1 from public.users u where u.auth_id = auth.uid() and (u.role = 'admin' or exists (select 1 from public.user_role_assignments a where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active'))));
+  with check (public.mclass_is_main_admin());
 
 drop policy if exists mclass_departments_admin_update on public.mclass_departments;
 create policy mclass_departments_admin_update
   on public.mclass_departments for update to authenticated
-  using (exists (select 1 from public.users u where u.auth_id = auth.uid() and (u.role = 'admin' or exists (select 1 from public.user_role_assignments a where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active'))))
-  with check (exists (select 1 from public.users u where u.auth_id = auth.uid() and (u.role = 'admin' or exists (select 1 from public.user_role_assignments a where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active'))));
+  using (public.mclass_is_main_admin())
+  with check (public.mclass_is_main_admin());
 
 -- Role assignments are read-only through the table API. All writes must pass
 -- through the validated, Main-Admin-only security-definer functions below.
@@ -346,10 +380,7 @@ begin
   select u.id into v_admin_id
   from public.users u
   where u.auth_id = auth.uid()
-    and (u.role = 'admin' or exists (
-      select 1 from public.user_role_assignments a
-      where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active'
-    ))
+    and public.mclass_is_main_admin()
   limit 1;
 
   if v_admin_id is null then
@@ -458,10 +489,7 @@ begin
   select u.id into v_admin_id
   from public.users u
   where u.auth_id = auth.uid()
-    and (u.role = 'admin' or exists (
-      select 1 from public.user_role_assignments a
-      where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active'
-    ))
+    and public.mclass_is_main_admin()
   limit 1;
 
   if v_admin_id is null then
@@ -513,10 +541,7 @@ begin
   select u.id into v_admin_id
   from public.users u
   where u.auth_id = auth.uid()
-    and (u.role = 'admin' or exists (
-      select 1 from public.user_role_assignments a
-      where a.user_id = u.id and a.role_key = 'admin' and a.status = 'active'
-    ))
+    and public.mclass_is_main_admin()
   limit 1;
 
   if v_admin_id is null then
