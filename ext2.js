@@ -7,6 +7,7 @@ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){r
 var KINDS={exam:{label:'EXAM',max:60},coursework:{label:'COURSEWORK',max:30},assignment:{label:'ASSIGNMENT',max:10}};
 var ST={pass_mark:50,academic_year:'2026/2027'},SCALE=[],PANE='exams',LAST={};
 function role(){return (typeof cur!=='undefined'&&cur)?cur.role:null}
+ function hasRole(key){if(typeof cur==='undefined'||!cur)return false;var k=String(key||'').trim().toLowerCase().replace(/\s+/g,'_');var a=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];return a.indexOf(k)>=0||String(cur.role||'').trim().toLowerCase().replace(/\s+/g,'_')===k}
 function fmtDT(v){if(!v)return '';var d=new Date(v);return isNaN(d)?String(v):d.toLocaleString([], {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
 
 async function loadSettings(){
@@ -25,7 +26,7 @@ function pane(html,id,cls){var d=document.createElement('div');d.id=id;d.classNa
 
 /* ---------- student: Academic tab ---------- */
 function buildAcademic(){
- if($('t-academic')||role()!=='student')return;
+ if($('t-academic')||!hasRole('student'))return;
  var c=document.querySelector('.content');if(!c)return;
  var d=document.createElement('div');d.id='t-academic';d.className='card';d.style.display='none';
  var labs={exams:'EXAMS',coursework:'COURSEWORK',assign:'ASSIGNMENTS',progress:'ACADEMIC PROGRESS'};
@@ -64,7 +65,7 @@ async function loadMarksBox(kind){
 
 /* ---------- time-limited items: assignments and coursework ---------- */
 async function applyAssignmentExpiry(){
- if(role()!=='student')return;
+ if(!hasRole('student'))return;
  var q=await sup.from('assignments').select('id,title,module,deadline,course_group');
  var mine=await sup.from('assignment_answers').select('assignment_id').eq('reg_no',cur.reg_no);
  var done={};(mine.data||[]).forEach(function(a){done[a.assignment_id]=1});
@@ -165,7 +166,7 @@ function exportPdf(){
 
 /* ---------- lecturer: coursework and marks ---------- */
 function buildLecturer(){
- if($('t-lmarks')||role()!=='lecturer')return;
+ if($('t-lmarks')||!hasRole('lecturer'))return;
  var c=document.querySelector('.content');if(!c)return;
  var d=pane('<h3>MARKS AND COURSEWORK</h3>'+
   '<h4>POST COURSEWORK</h4><input id="lcT" placeholder="Title"><input id="lcM" placeholder="Module"><input id="lcD" placeholder="Description"><label>Opens</label><input id="lcS" type="datetime-local"><label>Closes (students cannot upload after this time)</label><input id="lcE" type="datetime-local"><select id="lcG"><option value="">All groups</option></select><div class="file-box"><input type="file" id="lcF"></div><button class="btn btn-green" id="lcBtn">POST COURSEWORK</button>'+
@@ -226,7 +227,7 @@ async function postCoursework(){
 
 /* ---------- main admin: grades, pass mark, marks update ---------- */
 function buildAdminExam(){
- if($('adExam')||role()!=='admin')return;
+ if($('adExam')||!hasRole('admin'))return;
  var t=$('t-exams');if(!t)return;
  var d=pane('<h4>ACADEMIC YEAR AND PASS MARK</h4><input id="adYear" placeholder="Academic year e.g. 2026/2027"><input id="adPass" type="number" min="0" max="100" placeholder="Pass mark"><button class="btn btn-green" id="adSet">SAVE</button>'+
   '<h4 style="margin-top:20px">GRADES AND GRADE POINTS (YOU SET THE RANGES)</h4><div id="adScale"></div><button class="btn" id="adAdd">+ ADD GRADE</button> <button class="btn btn-green" id="adSaveScale">SAVE GRADES</button>'+
@@ -280,7 +281,7 @@ async function loadAdminMarks(){
 /* ---------- wiring ---------- */
 function hideForRole(){
  document.body.dataset.role=role()||'';
- if(role()==='admin'){
+ if(hasRole('admin')){
   qa('#t-students > div').forEach(function(d){if(d.querySelector('[onclick*="quickAddMarks"]'))d.style.display='none'});
  }
 }
@@ -288,8 +289,8 @@ function wrapTab2(){
  var t0=window.tab;if(typeof t0!=='function'||t0._m2)return;
  window.tab=function(n){
   if(n==='academic'||n==='lmarks'){
-   if(!cur||(n==='academic'&&cur.role!=='student')||(n==='lmarks'&&cur.role!=='lecturer'))return;
-   try{if(typeof softRefreshStudent==='function'&&cur.role==='student')softRefreshStudent()}catch(e){}
+   if(!cur||(n==='academic'&&!hasRole('student'))||(n==='lmarks'&&!hasRole('lecturer')))return;
+   try{if(typeof softRefreshStudent==='function'&&hasRole('student'))softRefreshStudent()}catch(e){}
    try{pauseMoris()}catch(e){}
    qa('.content > div').forEach(function(d){d.style.display='none'});
    $('t-'+n).style.display='block';
@@ -299,7 +300,7 @@ function wrapTab2(){
    return;
   }
   var r=t0.apply(this,arguments);
-  if(n==='exams'&&role()==='admin')openAdminExam();
+  if(n==='exams'&&hasRole('admin'))openAdminExam();
   return r;
  };
  window.tab._m2=1;
@@ -315,7 +316,7 @@ function wrapInit2(){
 }
 function wrapLoadAll(){
  var l0=window.loadAll;if(typeof l0!=='function'||l0._m2)return;
- window.loadAll=async function(){var r=await l0.apply(this,arguments);try{if(role()==='student'&&$('t-academic'))await applyAssignmentExpiry()}catch(e){}return r};
+ window.loadAll=async function(){var r=await l0.apply(this,arguments);try{if(hasRole('student')&&$('t-academic'))await applyAssignmentExpiry()}catch(e){}return r};
  window.loadAll._m2=1;
 }
 function start(){window.MCProgress=computeProgress;window.MCLoadSettings=loadSettings;window.MCSettings=function(){return ST};wrapTab2();wrapInit2();wrapLoadAll()}
