@@ -5,6 +5,7 @@ var $=function(i){return document.getElementById(i)};
 var qa=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function role(){return (typeof cur!=='undefined'&&cur)?cur.role:null}
+ function hasRole(key){if(typeof cur==='undefined'||!cur)return false;var k=String(key||'').trim().toLowerCase().replace(/\s+/g,'_');var a=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];return a.indexOf(k)>=0||String(cur.role||'').trim().toLowerCase().replace(/\s+/g,'_')===k}
 function money(n){return 'UGX '+Math.round(Number(n)||0).toLocaleString()}
 function fdt(v){if(!v)return '-';var d=new Date(v);return isNaN(d)?String(v):d.toLocaleString([], {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
 var SESSIONS=['Day','Evening','Weekend'];
@@ -37,7 +38,7 @@ function closeModal(){var m=$('rqModal');if(m)m.remove()}
 /* ---------- student: build tab ---------- */
 var CURT=null;
 function buildStudent(){
- if($('t-requests')||role()!=='student')return;
+ if($('t-requests')||!hasRole('student'))return;
  var c=document.querySelector('.content');if(!c)return;
  var d=document.createElement('div');d.id='t-requests';d.className='card';d.style.display='none';
  d.innerHTML='<h3>REQUESTS &amp; APPLICATIONS</h3><div id="rqHome" class="rq-grid">'+CARDS.map(function(x){return '<div class="rq-card" data-t="'+x[0]+'"><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div>'}).join('')+'</div><div id="rqPanel" style="display:none"></div>';
@@ -222,7 +223,7 @@ function wrapTab3(){
  var t0=window.tab;if(typeof t0!=='function'||t0._m3)return;
  window.tab=function(n){
   if(n==='requests'){
-   if(!cur||cur.role!=='student')return;
+   if(!cur||!hasRole('student'))return;
    try{if(typeof softRefreshStudent==='function')softRefreshStudent()}catch(e){}
    try{pauseMoris()}catch(e){}
    qa('.content > div').forEach(function(d){d.style.display='none'});$('t-requests').style.display='block';
