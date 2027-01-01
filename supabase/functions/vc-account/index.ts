@@ -16,14 +16,6 @@ Deno.serve(async(req:Request)=>{
   const password=String(b.password||"");
   if(password.length<8)return reply({ok:false,message:"Choose a password of at least 8 characters"});
   const admin=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  if(b.action==="reset_password"){
-   const {data:vc,error:lookupError}=await admin.from("users").select("auth_id").eq("reg_no_lower","vc").maybeSingle();
-   if(lookupError)return reply({ok:false,message:lookupError.message},400);
-   if(!vc?.auth_id)return reply({ok:false,message:"VC account was not found"},404);
-   const {error:resetError}=await admin.auth.admin.updateUserById(vc.auth_id,{password});
-   if(resetError)return reply({ok:false,message:resetError.message},400);
-   return reply({ok:true,login_id:"VC",message:"VC password reset successfully. Sign in with the new password."});
-  }
   if(b.action!=="bootstrap")return reply({ok:false,message:"Unsupported action"},400);
   const {data:existing}=await admin.from("users").select("id").eq("reg_no_lower","vc").limit(1);
   if(existing?.length)return reply({ok:false,message:"The VC account already exists. Use account recovery; do not create a second one."},409);
