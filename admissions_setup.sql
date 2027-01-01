@@ -158,7 +158,7 @@ alter table public.admissions_student_conversion_queue enable row level security
 drop policy if exists admissions_fee_read on public.admissions_fee_schedules;
 create policy admissions_fee_read on public.admissions_fee_schedules
  for select to anon,authenticated
- using(active=true or public.admissions_has_any_role(array['admin','bursar']));
+ using(active=true or public.admissions_has_any_role(array['bursar']));
 drop policy if exists admissions_fee_admin on public.admissions_fee_schedules;
 create policy admissions_fee_admin on public.admissions_fee_schedules
  for all to authenticated
@@ -168,7 +168,7 @@ create policy admissions_fee_admin on public.admissions_fee_schedules
 drop policy if exists admissions_criteria_read on public.admissions_programme_criteria;
 create policy admissions_criteria_read on public.admissions_programme_criteria
  for select to anon,authenticated
- using(active=true or public.admissions_has_any_role(array['admin','admissions','admissions_officer','academic_registrar']));
+ using(active=true or public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar']));
 drop policy if exists admissions_criteria_manage on public.admissions_programme_criteria;
 create policy admissions_criteria_manage on public.admissions_programme_criteria
  for all to authenticated
@@ -178,7 +178,7 @@ create policy admissions_criteria_manage on public.admissions_programme_criteria
 drop policy if exists admissions_application_read on public.admissions_applications;
 create policy admissions_application_read on public.admissions_applications
  for select to authenticated
- using(applicant_auth_id=auth.uid() or public.admissions_has_any_role(array['admin','admissions','admissions_officer','academic_registrar','bursar','faculty_registrar','dean','hod']));
+ using(applicant_auth_id=auth.uid() or public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar','bursar','faculty_registrar','dean','hod']));
 drop policy if exists admissions_application_insert on public.admissions_applications;
 create policy admissions_application_insert on public.admissions_applications
  for insert to authenticated
@@ -198,7 +198,7 @@ drop policy if exists admissions_offer_read on public.admissions_offers;
 create policy admissions_offer_read on public.admissions_offers
  for select to authenticated
  using(exists(select 1 from public.admissions_applications a where a.id=application_id and a.applicant_auth_id=auth.uid())
-   or public.admissions_has_any_role(array['admin','admissions','admissions_officer','academic_registrar','faculty_registrar','dean','hod']));
+   or public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar','faculty_registrar','dean','hod']));
 drop policy if exists admissions_offer_staff on public.admissions_offers;
 create policy admissions_offer_staff on public.admissions_offers
  for all to authenticated
@@ -209,7 +209,7 @@ drop policy if exists admissions_payment_read on public.admissions_fee_payments;
 create policy admissions_payment_read on public.admissions_fee_payments
  for select to authenticated
  using(exists(select 1 from public.admissions_applications a where a.id=application_id and a.applicant_auth_id=auth.uid())
-   or public.admissions_has_any_role(array['admin','bursar','admissions','admissions_officer','academic_registrar']));
+   or public.admissions_has_any_role(array['bursar','admissions','admissions_officer','academic_registrar']));
 drop policy if exists admissions_payment_claim on public.admissions_fee_payments;
 create policy admissions_payment_claim on public.admissions_fee_payments
  for update to authenticated
@@ -231,7 +231,7 @@ create policy admissions_notifications_update on public.admissions_notifications
 drop policy if exists admissions_conversion_read on public.admissions_student_conversion_queue;
 create policy admissions_conversion_read on public.admissions_student_conversion_queue
  for select to authenticated
- using(public.admissions_has_any_role(array['admin','academic_registrar','faculty_registrar','bursar']));
+ using(public.admissions_has_any_role(array['academic_registrar','faculty_registrar','bursar']));
 drop policy if exists admissions_conversion_staff on public.admissions_student_conversion_queue;
 create policy admissions_conversion_staff on public.admissions_student_conversion_queue
  for update to authenticated
