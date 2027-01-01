@@ -233,6 +233,10 @@
       (admissions.length ? '<span style="color:#166534;font-weight:700">ASSIGNED</span><br><small>' + admissions.map(person).join(', ') + '</small>' : '<span style="color:#b91c1c;font-weight:700">NOT ASSIGNED</span>') +
       '</td><td>' + centralCell('librarian') + '</td><td>' + centralCell('academic_registrar') +
       '</td></tr></tbody></table></div>' +
+      '<div style="padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:10px"><b>Institution-wide oversight offices</b><table><thead><tr><th>DVC Academic Affairs</th><th>DVC Finance Administration</th><th>Vice Chancellor</th><th>Chancellor</th></tr></thead><tbody><tr>' +
+      '<td>' + centralCell('dvc_academic') + '</td><td>' + centralCell('dvc_finance_admin') +
+      '</td><td>' + centralCell('vc') + '</td><td>' + centralCell('chancellor') +
+      '</td></tr></tbody></table><small>Assignment status only; this panel does not grant operational permissions or change approval routing.</small></div>' +
       (faculties.length ? '<table><thead><tr><th>Faculty</th><th>Head of Department</th><th>Dean</th><th>Faculty Registrar</th></tr></thead><tbody>' + rows + '</tbody></table>' :
         '<p>No active faculties are registered yet. Add faculties before assigning faculty-based officials.</p>') +
       '<p style="font-size:11px;color:#92400e;margin-top:8px">Note: HOD assignments are currently resolved at faculty level by the request workflow. If several active HODs are assigned within one faculty, the earliest active assignment is selected; confirm the intended routing before accepting requests.</p>';
