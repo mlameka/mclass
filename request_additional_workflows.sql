@@ -156,6 +156,9 @@ begin
   if p_decision not in ('approved','rejected') then
     raise exception 'Decision must be approved or rejected';
   end if;
+  if p_decision = 'rejected' and length(trim(coalesce(p_decision_note,''))) < 3 then
+    raise exception 'A rejection reason of at least 3 characters is required';
+  end if;
   select * into v_stage from public.request_stage_approvals
   where id = p_stage_approval_id for update;
   if not found or v_stage.assigned_auth_id is distinct from auth.uid() then
