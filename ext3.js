@@ -177,7 +177,7 @@ function cardHtml(x){
 var PENDING={};
 function buildAdmin(){
  var h=$('t-home');
- if((hasRole('dean')||hasRole('bursar'))&&h&&!$('rqOfficialNotifications')){var n=document.createElement('div');n.id='rqOfficialNotifications';n.style.margin='12px 0';var title=h.querySelector('h3');if(title)title.parentNode.insertBefore(n,title.nextSibling);else h.appendChild(n)}
+ if((hasRole('dean')||hasRole('bursar')||hasRole('academic_registrar')||hasRole('hod'))&&h&&!$('rqOfficialNotifications')){var n=document.createElement('div');n.id='rqOfficialNotifications';n.style.margin='12px 0';var title=h.querySelector('h3');if(title)title.parentNode.insertBefore(n,title.nextSibling);else h.appendChild(n)}
  if(hasRole('dean')&&h&&!$('rqDeanInbox')){
   var d=document.createElement('div');d.id='rqDeanInbox';
   var t=h.querySelector('h3');if(t)t.parentNode.insertBefore(d,t.nextSibling);else h.appendChild(d);
@@ -285,7 +285,7 @@ function wrapTab3(){
    if(CURT)openPanel(CURT);else showHome();setTimeout(function(){loadRequestNotifications('rqStudentNotifications')},100);return;
   }
   var r=t0.apply(this,arguments);
-  if((hasRole('dean')||hasRole('bursar'))&&n==='home')setTimeout(function(){loadRequestNotifications('rqOfficialNotifications')},150);if(hasRole('student')&&n==='requests')setTimeout(function(){loadRequestNotifications('rqStudentNotifications')},150);if(hasRole('dean')&&n==='home')setTimeout(loadDeanInbox,150);if(hasRole('bursar')&&n==='bursar'){setTimeout(loadFeeRows,150);setTimeout(loadBursarRequests,180)}
+  if((hasRole('dean')||hasRole('bursar')||hasRole('academic_registrar')||hasRole('hod'))&&n==='home')setTimeout(function(){loadRequestNotifications('rqOfficialNotifications')},150);if(hasRole('student')&&n==='requests')setTimeout(function(){loadRequestNotifications('rqStudentNotifications')},150);if(hasRole('dean')&&n==='home')setTimeout(loadDeanInbox,150);if(hasRole('bursar')&&n==='bursar'){setTimeout(loadFeeRows,150);setTimeout(loadBursarRequests,180)}
   return r;
  };
  window.tab._m3=1;
@@ -294,7 +294,7 @@ function wrapInit3(){
  var i0=window.init;if(typeof i0!=='function'||i0._m3)return;
  window.init=async function(){
   var r=await i0.apply(this,arguments);
-  try{buildStudent();buildAdmin();if(hasRole('student'))loadRequestNotifications('rqStudentNotifications');if(hasRole('dean')||hasRole('bursar'))loadRequestNotifications('rqOfficialNotifications');if(hasRole('dean')){loadDeanInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadDeanInbox()},45000)}if(hasRole('bursar')){loadFeeRows();loadBursarRequests();setInterval(function(){if($('t-bursar')&&$('t-bursar').style.display!=='none')loadBursarRequests()},60000)}}catch(e){console.error('ext3 init',e)}
+  try{buildStudent();buildAdmin();if(hasRole('student'))loadRequestNotifications('rqStudentNotifications');if(hasRole('dean')||hasRole('bursar')||hasRole('academic_registrar')||hasRole('hod'))loadRequestNotifications('rqOfficialNotifications');if(hasRole('dean')){loadDeanInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadDeanInbox()},45000)}if(hasRole('bursar')){loadFeeRows();loadBursarRequests();setInterval(function(){if($('t-bursar')&&$('t-bursar').style.display!=='none')loadBursarRequests()},60000)}}catch(e){console.error('ext3 init',e)}
   return r;
  };
  window.init._m3=1;
