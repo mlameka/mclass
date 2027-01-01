@@ -161,7 +161,7 @@ var PENDING={};
 function buildAdmin(){
  if(!hasRole('admin'))return;
  var h=$('t-home');if(h&&!$('rqInbox')){var d=document.createElement('div');d.id='rqInbox';var t=h.querySelector('h3');t.parentNode.insertBefore(d,t.nextSibling)}
- var b=$('t-bursar');if(b&&!$('rqFees')){var f=document.createElement('div');f.id='rqFees';f.innerHTML='<h4 style="margin-top:20px">AMOUNTS FOR REQUESTS</h4><div class="mc-cap" style="font-size:11px;margin-bottom:6px">WHEN YOU APPROVE A REQUEST, ITS AMOUNT IS ADDED TO THE STUDENT\'S TUITION BALANCE AUTOMATICALLY. YOU CAN CHANGE THE AMOUNT FOR ONE REQUEST AT APPROVAL TIME.</div><div id="rqFeeRows"></div><button class="btn btn-green" id="rqFeeSave">SAVE AMOUNTS</button>';b.appendChild(f);$('rqFeeSave').onclick=saveFees}
+ var b=$('t-bursar');if(hasRole('bursar')&&b&&!$('rqFees')){var f=document.createElement('div');f.id='rqFees';f.innerHTML='<h4 style="margin-top:20px">AMOUNTS FOR REQUESTS</h4><div class="mc-cap" style="font-size:11px;margin-bottom:6px">WHEN YOU APPROVE A REQUEST, ITS AMOUNT IS ADDED TO THE STUDENT\'S TUITION BALANCE AUTOMATICALLY. YOU CAN CHANGE THE AMOUNT FOR ONE REQUEST AT APPROVAL TIME.</div><div id="rqFeeRows"></div><button class="btn btn-green" id="rqFeeSave">SAVE AMOUNTS</button>';b.appendChild(f);$('rqFeeSave').onclick=saveFees}
 }
 async function loadFeeRows(){
  await loadFees();var box=$('rqFeeRows');if(!box)return;
@@ -231,7 +231,7 @@ function wrapTab3(){
    if(CURT)openPanel(CURT);else showHome();return;
   }
   var r=t0.apply(this,arguments);
-  if(hasRole('admin')){if(n==='home')setTimeout(loadInbox,150);if(n==='bursar')setTimeout(loadFeeRows,150)}
+  if(hasRole('admin')&&n==='home')setTimeout(loadInbox,150);if(hasRole('bursar')&&n==='bursar')setTimeout(loadFeeRows,150);
   return r;
  };
  window.tab._m3=1;
@@ -240,7 +240,7 @@ function wrapInit3(){
  var i0=window.init;if(typeof i0!=='function'||i0._m3)return;
  window.init=async function(){
   var r=await i0.apply(this,arguments);
-  try{buildStudent();buildAdmin();if(hasRole('admin')){loadInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadInbox()},45000);var ht=$('ht');if(ht)new MutationObserver(highlightRows).observe(ht,{childList:true})}}catch(e){console.error('ext3 init',e)}
+  try{buildStudent();buildAdmin();if(hasRole('admin')){loadInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadInbox()},45000);var ht=$('ht');if(ht)new MutationObserver(highlightRows).observe(ht,{childList:true})}if(hasRole('bursar'))loadFeeRows();}catch(e){console.error('ext3 init',e)}
   return r;
  };
  window.init._m3=1;
