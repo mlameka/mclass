@@ -256,7 +256,7 @@ declare
   v_student_auth uuid;
   v_remaining integer;
 begin
-  if p_decision not in ('approved','rejected') then
+  if p_decision is null or p_decision not in ('approved','rejected') then
     raise exception 'Decision must be approved or rejected';
   end if;
   if p_decision = 'rejected' and length(trim(coalesce(p_decision_note,''))) < 3 then
