@@ -153,7 +153,7 @@ function cardHtml(x){
   (x.reason?'<div class="rq-line">YOUR REASON: '+esc(x.reason)+'</div>':'')+
   (x.status==='rejected'?'<div class="rq-line rq-rej">REJECT REASON: '+esc(x.reject_reason||'-')+'</div>':'')+
   (x.status==='approved'?'<div class="rq-line">APPROVED AT: '+esc(fdt(x.decided_at))+'</div>':'')+
-  (fee>0&&x.status!=='rejected'?'<div class="rq-line wnc">'+(x.status==='approved'?(x.charged?money(fee)+' HAS BEEN ADDED TO YOUR TUITION BALANCE':'APPROVED. '+money(fee)+' WILL BE ADDED TO YOUR TUITION BALANCE'):'AMOUNT: '+money(fee)+' (ADDED TO YOUR BALANCE WHEN APPROVED)')+'</div><button class="btn rq-pay" data-s="'+esc(x.status)+'">MAKE PAYMENT</button>':'')+'</div>';
+  (fee>0&&x.status!=='rejected'?'<div class="rq-line wnc">'+(x.status==='approved'?(x.charged?money(fee)+' HAS BEEN ADDED TO YOUR TUITION BALANCE':'APPROVED. '+money(fee)+' WILL BE ADDED TO YOUR TUITION BALANCE'):'AMOUNT: '+money(fee)+' (ADDED TO YOUR TUITION BALANCE AFTER APPROVAL)')+'</div><button class="btn rq-pay" data-s="'+esc(x.status)+'">MAKE PAYMENT</button>':'')+'</div>';
 }
 
 /* ---------- admin: inbox on Home, highlighted rows, request amounts ---------- */
