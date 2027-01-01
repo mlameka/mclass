@@ -66,12 +66,12 @@ alter table public.marks enable row level security;
 drop policy if exists acs_read on public.academic_settings;
 create policy acs_read on public.academic_settings for select to authenticated using (true);
 drop policy if exists acs_admin on public.academic_settings;
-create policy acs_admin on public.academic_settings for update to authenticated using (mc_role()='admin') with check (mc_role()='admin');
+create policy acs_academic_registrar on public.academic_settings for update to authenticated using (public.mc_has_role('academic_registrar')) with check (public.mc_has_role('academic_registrar'));
 
 drop policy if exists gs_read on public.grade_scale;
 create policy gs_read on public.grade_scale for select to authenticated using (true);
 drop policy if exists gs_admin on public.grade_scale;
-create policy gs_admin on public.grade_scale for all to authenticated using (mc_role()='admin') with check (mc_role()='admin');
+create policy gs_academic_registrar on public.grade_scale for all to authenticated using (public.mc_has_role('academic_registrar')) with check (public.mc_has_role('academic_registrar'));
 
 drop policy if exists cw_read on public.coursework;
 create policy cw_read on public.coursework for select to authenticated using (true);
@@ -96,3 +96,5 @@ create policy mk_lecturer_insert on public.marks for insert to authenticated wit
 -- only the main admin can change marks
 drop policy if exists mk_admin_update on public.marks;
 drop policy if exists mk_admin_delete on public.marks;
+drop policy if exists mk_academic_registrar_update on public.marks;
+create policy mk_academic_registrar_update on public.marks for update to authenticated using (public.mc_has_role('academic_registrar')) with check (public.mc_has_role('academic_registrar'));
