@@ -70,7 +70,7 @@ alter table public.finance_tuition_audit_log enable row level security;
 drop policy if exists finance_tuition_audit_read on public.finance_tuition_audit_log;
 create policy finance_tuition_audit_read on public.finance_tuition_audit_log
 for select to authenticated
-using (public.mc_role() in ('internal_auditor','auditor','admin','vc','chancellor'));
+using (public.mc_role() in ('internal_auditor','auditor','vc','chancellor'));
 grant select on public.finance_tuition_audit_log to authenticated;
 
 create table if not exists public.finance_audit_findings (
@@ -94,7 +94,7 @@ alter table public.finance_audit_findings enable row level security;
 drop policy if exists finance_audit_findings_read on public.finance_audit_findings;
 create policy finance_audit_findings_read on public.finance_audit_findings
 for select to authenticated
-using (public.mc_role() in ('internal_auditor','auditor','admin','vc','chancellor'));
+using (public.mc_role() in ('internal_auditor','auditor','vc','chancellor'));
 
 create or replace function public.finance_create_audit_finding(
   p_student_user_id uuid,
