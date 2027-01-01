@@ -98,7 +98,44 @@ Deno.serve(async (req: Request) => {
         await admin.auth.admin.deleteUser(created.data.user.id);
         return reply({ ok: false, message: inserted.error.message }, 400);
       }
-      return reply({ ok: true, login_id: regNo, message: "Chancellor account created and linked to Supabase Auth." });
+
+      const chancellorUserId = inserted.data?.[0]?.id;
+      if (!chancellorUserId) {
+        await admin.from("users").delete().eq("auth_id", created.data.user.id);
+        await admin.auth.admin.deleteUser(created.data.user.id);
+        return reply({ ok: false, message: "Chancellor user record could not be confirmed; account creation was rolled back." }, 500);
+      }
+
+      const assignment = await admin.from("user_role_assignments").insert([{
+        user_id: chancellorUserId,
+        role_key: "chancellor",
+        faculty_id: null,
+        department_id: null,
+        is_primary: true,
+        status: "active",
+      }]).select("id").single();
+      if (assignment.error || !assignment.data?.id) {
+        await admin.from("users").delete().eq("id", chancellorUserId);
+        await admin.auth.admin.deleteUser(created.data.user.id);
+        return reply({ ok: false, message: "Chancellor role assignment failed; the new account was rolled back. " + (assignment.error?.message || "") }, 500);
+      }
+
+      const history = await admin.from("user_role_assignment_history").insert([{
+        assignment_id: assignment.data.id,
+        user_id: chancellorUserId,
+        role_key: "chancellor",
+        event_type: "assigned",
+        previous_status: null,
+        new_status: "active",
+      }]);
+      if (history.error) {
+        await admin.from("user_role_assignments").delete().eq("id", assignment.data.id);
+        await admin.from("users").delete().eq("id", chancellorUserId);
+        await admin.auth.admin.deleteUser(created.data.user.id);
+        return reply({ ok: false, message: "Chancellor role history could not be saved; the new account was rolled back. " + history.error.message }, 500);
+      }
+
+      return reply({ ok: true, login_id: regNo, message: "Chancellor account created, linked to Supabase Auth, and assigned the Chancellor role." });
     }
 
     const { data: existingVc, error: vcLookupError } = await admin
@@ -138,6 +175,52 @@ Deno.serve(async (req: Request) => {
       await admin.auth.admin.deleteUser(created.data.user.id);
       await admin.auth.admin.updateUserById(oldId, { email: oldEmail, email_confirm: true, ban_duration: "none" });
       return reply({ ok: false, message: "Could not link the replacement VC account. The previous VC login has been restored. " + updated.error.message }, 400);
+    }
+
+    // The MCLASS user row is preserved during replacement, so an existing
+    // active VC assignment remains attached. If this account predates the
+    // multi-role foundation, create the missing explicit assignment now.
+    const activeVcRole = await admin.from("user_role_assignments")
+      .select("id").eq("user_id", existingVc.id)
+      .eq("role_key", "vc").eq("status", "active").maybeSingle();
+    if (activeVcRole.error) {
+      await admin.from("users").update({ auth_id: oldId, name: existingVc.name ?? name }).eq("id", existingVc.id);
+      await admin.auth.admin.deleteUser(created.data.user.id);
+      await admin.auth.admin.updateUserById(oldId, { email: oldEmail, email_confirm: true, ban_duration: "none" });
+      return reply({ ok: false, message: "Could not verify the VC role assignment. The previous VC login has been restored. " + activeVcRole.error.message }, 500);
+    }
+
+    if (!activeVcRole.data) {
+      const assignment = await admin.from("user_role_assignments").insert([{
+        user_id: existingVc.id,
+        role_key: "vc",
+        faculty_id: null,
+        department_id: null,
+        is_primary: true,
+        status: "active",
+      }]).select("id").single();
+      if (assignment.error || !assignment.data?.id) {
+        await admin.from("users").update({ auth_id: oldId, name: existingVc.name ?? name }).eq("id", existingVc.id);
+        await admin.auth.admin.deleteUser(created.data.user.id);
+        await admin.auth.admin.updateUserById(oldId, { email: oldEmail, email_confirm: true, ban_duration: "none" });
+        return reply({ ok: false, message: "Could not create the VC role assignment. The previous VC login has been restored. " + (assignment.error?.message || "") }, 500);
+      }
+
+      const history = await admin.from("user_role_assignment_history").insert([{
+        assignment_id: assignment.data.id,
+        user_id: existingVc.id,
+        role_key: "vc",
+        event_type: "assigned",
+        previous_status: null,
+        new_status: "active",
+      }]);
+      if (history.error) {
+        await admin.from("user_role_assignments").delete().eq("id", assignment.data.id);
+        await admin.from("users").update({ auth_id: oldId, name: existingVc.name ?? name }).eq("id", existingVc.id);
+        await admin.auth.admin.deleteUser(created.data.user.id);
+        await admin.auth.admin.updateUserById(oldId, { email: oldEmail, email_confirm: true, ban_duration: "none" });
+        return reply({ ok: false, message: "Could not save the VC role history. The previous VC login has been restored. " + history.error.message }, 500);
+      }
     }
 
     return reply({
