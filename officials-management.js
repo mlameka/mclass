@@ -12,7 +12,7 @@
   }[c]));
 
   function isMainAdmin() {
-    return !!window.cur && String(window.cur.role || '').trim().toLowerCase() === 'admin';
+    return !!cur && String(cur.role || '').trim().toLowerCase() === 'admin';
   }
 
   function statusMessage(message, error) {
@@ -84,11 +84,11 @@
     statusMessage('Loading officials and assignments…');
     try {
       const [usersRes, rolesRes, facultyRes, deptRes, assignmentsRes] = await Promise.all([
-        window.sup.from('users').select('id,reg_no,name,role,course_group').order('name'),
-        window.sup.from('mclass_roles').select('role_key,display_name,role_category').eq('is_active', true).order('display_name'),
-        window.sup.from('mclass_faculties').select('id,name').eq('is_active', true).order('name'),
-        window.sup.from('mclass_departments').select('id,name,faculty_id').eq('is_active', true).order('name'),
-        window.sup.from('user_role_assignments').select('id,user_id,role_key,faculty_id,department_id,is_primary,status,assigned_at,ended_at')
+        sup.from('users').select('id,reg_no,name,role,course_group').order('name'),
+        sup.from('mclass_roles').select('role_key,display_name,role_category').eq('is_active', true).order('display_name'),
+        sup.from('mclass_faculties').select('id,name').eq('is_active', true).order('name'),
+        sup.from('mclass_departments').select('id,name,faculty_id').eq('is_active', true).order('name'),
+        sup.from('user_role_assignments').select('id,user_id,role_key,faculty_id,department_id,is_primary,status,assigned_at,ended_at')
           .order('assigned_at', { ascending: false })
       ]);
       for (const result of [usersRes, rolesRes, facultyRes, deptRes, assignmentsRes]) if (result.error) throw result.error;
@@ -155,10 +155,10 @@
     const payload = {
       user_id: userId, role_key: roleKey, faculty_id: facultyId, department_id: departmentId,
       is_primary: $('mclassOfficialPrimary').checked || !activePrimary,
-      assigned_by: window.cur.id, status: 'active'
+      assigned_by: cur.id, status: 'active'
     };
     statusMessage('Saving role assignment…');
-    const result = await window.sup.from('user_role_assignments').insert([payload]);
+    const result = await sup.from('user_role_assignments').insert([payload]);
     if (result.error) return statusMessage(result.error.message, true);
     $('mclassOfficialPrimary').checked = false;
     statusMessage('Role assigned. The official now has this explicitly assigned role.');
@@ -169,7 +169,7 @@
     if (!isMainAdmin()) return;
     const name = $('mclassFacultyName').value.trim(), code = $('mclassFacultyCode').value.trim() || null;
     if (!name) return alert('Enter a faculty name.');
-    const result = await window.sup.from('mclass_faculties').insert([{ name, code }]);
+    const result = await sup.from('mclass_faculties').insert([{ name, code }]);
     if (result.error) return statusMessage(result.error.message, true);
     $('mclassFacultyName').value = ''; $('mclassFacultyCode').value = '';
     await loadOfficialsManagement();
@@ -180,7 +180,7 @@
     const faculty_id = $('mclassDepartmentFaculty').value;
     const name = $('mclassDepartmentName').value.trim(), code = $('mclassDepartmentCode').value.trim() || null;
     if (!faculty_id || !name) return alert('Choose a faculty and enter the department name.');
-    const result = await window.sup.from('mclass_departments').insert([{ faculty_id, name, code }]);
+    const result = await sup.from('mclass_departments').insert([{ faculty_id, name, code }]);
     if (result.error) return statusMessage(result.error.message, true);
     $('mclassDepartmentName').value = ''; $('mclassDepartmentCode').value = '';
     await loadOfficialsManagement();
@@ -190,8 +190,8 @@
     if (!isMainAdmin()) return;
     const label = status === 'retired' ? 'retire' : 'deactivate';
     if (!confirm('Are you sure you want to ' + label + ' this role assignment? Its history will be preserved.')) return;
-    const result = await window.sup.from('user_role_assignments').update({
-      status, ended_at: new Date().toISOString(), ended_by: window.cur.id, is_primary: false
+    const result = await sup.from('user_role_assignments').update({
+      status, ended_at: new Date().toISOString(), ended_by: cur.id, is_primary: false
     }).eq('id', id).eq('status', 'active');
     if (result.error) return statusMessage(result.error.message, true);
     await loadOfficialsManagement();
@@ -200,7 +200,7 @@
   async function reactivateAssignment(id) {
     if (!isMainAdmin()) return;
     if (!confirm('Reactivate this role assignment?')) return;
-    const result = await window.sup.from('user_role_assignments').update({
+    const result = await sup.from('user_role_assignments').update({
       status: 'active', ended_at: null, ended_by: null
     }).eq('id', id);
     if (result.error) return statusMessage(result.error.message, true);
