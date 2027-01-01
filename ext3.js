@@ -173,11 +173,55 @@ function cardHtml(x){
   (fee>0&&x.status!=='rejected'?'<div class="rq-line wnc">'+(x.status==='approved'?(x.charged?money(fee)+' HAS BEEN ADDED TO YOUR TUITION BALANCE':'APPROVED. '+money(fee)+' WILL BE ADDED TO YOUR TUITION BALANCE'):'AMOUNT: '+money(fee)+' (ADDED TO YOUR TUITION BALANCE AFTER APPROVAL)')+'</div><button class="btn rq-pay" data-s="'+esc(x.status)+'">MAKE PAYMENT</button>':'')+'</div>';
 }
 
-/* ---------- admin: inbox on Home, highlighted rows, request amounts ---------- */
+/* ---------- Dean approvals and Bursar fee configuration ---------- */
 var PENDING={};
 function buildAdmin(){
- var h=$('t-home');if(hasRole('admin')&&h&&!$('rqInbox')){var d=document.createElement('div');d.id='rqInbox';var t=h.querySelector('h3');t.parentNode.insertBefore(d,t.nextSibling)}
- var b=$('t-bursar');if(hasRole('bursar')&&b&&!$('rqFees')){var f=document.createElement('div');f.id='rqFees';f.innerHTML='<h4 style="margin-top:20px">AMOUNTS FOR REQUESTS</h4><div class="mc-cap" style="font-size:11px;margin-bottom:6px">WHEN YOU APPROVE A REQUEST, ITS AMOUNT IS ADDED TO THE STUDENT\'S TUITION BALANCE AUTOMATICALLY. YOU CAN CHANGE THE AMOUNT FOR ONE REQUEST AT APPROVAL TIME.</div><div id="rqFeeRows"></div><button class="btn btn-green" id="rqFeeSave">SAVE AMOUNTS</button>';b.appendChild(f);$('rqFeeSave').onclick=saveFees}
+ var h=$('t-home');
+ if(hasRole('dean')&&h&&!$('rqDeanInbox')){
+  var d=document.createElement('div');d.id='rqDeanInbox';
+  var t=h.querySelector('h3');if(t)t.parentNode.insertBefore(d,t.nextSibling);else h.appendChild(d);
+ }
+ var b=$('t-bursar');
+ if(hasRole('bursar')&&b&&!$('rqFees')){
+  var f=document.createElement('div');f.id='rqFees';
+  f.innerHTML='<h4 style="margin-top:20px">REQUEST FEE AMOUNTS</h4><div class="mc-cap" style="font-size:11px;margin-bottom:6px">The Bursar manages the fee schedule. Academic approval is handled separately by the responsible Dean(s).</div><div id="rqFeeRows"></div><button class="btn btn-green" id="rqFeeSave">SAVE AMOUNTS</button>';
+  b.appendChild(f);$('rqFeeSave').onclick=saveFees;
+ }
+}
+async function loadDeanInbox(){
+ var box=$('rqDeanInbox');if(!box||!hasRole('dean'))return;
+ box.innerHTML='<div class="rq-inbox-title">FACULTY REQUEST APPROVALS</div><div class="mc-cap">Loading assigned requests...</div>';
+ var auth=await sup.auth.getUser();
+ if(auth.error||!auth.data||!auth.data.user){box.innerHTML='<div class="mc-cap">Could not identify your signed-in account. Please sign in again.</div>';return}
+ var a=await sup.from('request_approvals').select('id,request_id,stage_key,faculty_id,status,created_at').eq('assigned_auth_id',auth.data.user.id).eq('status','pending').order('created_at',{ascending:true});
+ if(a.error){box.innerHTML='<div class="mc-cap">Could not load Dean approvals: '+esc(a.error.message)+'</div>';return}
+ var approvals=a.data||[];
+ if(!approvals.length){box.innerHTML='<div class="rq-inbox-title">FACULTY REQUEST APPROVALS <button class="btn" id="rqDeanRefresh" style="margin-left:10px">REFRESH</button></div><div class="mc-cap">NO PENDING REQUESTS ASSIGNED TO YOU</div>';$('rqDeanRefresh').onclick=loadDeanInbox;return}
+ var ids=approvals.map(function(x){return x.request_id});
+ var rr=await sup.from('requests').select('*').in('id',ids);
+ if(rr.error){box.innerHTML='<div class="mc-cap">Could not load request details: '+esc(rr.error.message)+'</div>';return}
+ var requests={};(rr.data||[]).forEach(function(x){requests[x.id]=x});
+ box.innerHTML='<div class="rq-inbox-title">FACULTY REQUEST APPROVALS <span class="rq-count">'+approvals.length+'</span><button class="btn" id="rqDeanRefresh" style="margin-left:10px">REFRESH</button></div>'+
+ approvals.map(function(a){
+  var x=requests[a.request_id];if(!x)return '';
+  var stage=a.stage_key==='current_dean'?'CURRENT FACULTY DEAN':a.stage_key==='destination_dean'?'DESTINATION FACULTY DEAN':'FACULTY DEAN';
+  return '<div class="rq-item rq-pending"><div class="rq-head"><b>'+esc(x.reg_no)+' - '+esc(x.name||'')+' <span class="group-pill">'+esc(x.course_group||'No programme')+'</span></b><span class="rq-st">'+esc(LABEL[x.type]||x.type)+'</span></div><div class="rq-line"><b>YOUR RESPONSIBILITY:</b> '+stage+'</div><div class="rq-line">SUBMITTED: '+esc(fdt(x.created_at))+'</div>'+
+   detailLines(x).map(function(l){return '<div class="rq-line">'+esc(l)+'</div>'}).join('')+
+   (x.reason?'<div class="rq-line">REASON: '+esc(x.reason)+'</div>':'')+(x.attachment?'<div class="rq-line"><a href="'+esc(x.attachment)+'" target="_blank" rel="noopener">SUPPORTING DOCUMENT</a></div>':'')+
+   '<div class="rq-act"><input class="rq-dean-note" data-id="'+esc(a.id)+'" placeholder="Decision note (required when rejecting)"><button class="btn btn-green rq-dean-approve" data-id="'+esc(a.id)+'">APPROVE</button><button class="btn rq-dean-reject" data-id="'+esc(a.id)+'" style="color:#b91c1c!important">REJECT</button></div></div>';
+ }).join('');
+ $('rqDeanRefresh').onclick=loadDeanInbox;
+ qa('.rq-dean-approve',box).forEach(function(bt){bt.onclick=async function(){await decideDean(bt.dataset.id,'approved',box);}});
+ qa('.rq-dean-reject',box).forEach(function(bt){bt.onclick=async function(){await decideDean(bt.dataset.id,'rejected',box);}});
+}
+async function decideDean(id,decision,box){
+ var note=box.querySelector('.rq-dean-note[data-id="'+id+'"]').value.trim();
+ if(decision==='rejected'&&note.length<3)return alert('Please explain why the request is being rejected.');
+ var buttons=qa('.rq-dean-approve,.rq-dean-reject',box);buttons.forEach(function(b){b.disabled=true});
+ var r=await sup.rpc('mclass_decide_request_approval',{p_approval_id:id,p_decision:decision,p_decision_note:note||null});
+ if(r.error){buttons.forEach(function(b){b.disabled=false});return alert(r.error.message)}
+ alert(decision==='approved'?(r.data==='awaiting_other_dean'?'Your approval was recorded. The request is waiting for the other Dean.':'The academic request has received all required Dean approvals.'):'The request was rejected and the student has been notified.');
+ await loadDeanInbox();
 }
 async function loadFeeRows(){
  await loadFees();var box=$('rqFeeRows');if(!box)return;
@@ -188,43 +232,6 @@ async function saveFees(){
  for(var i=0;i<rows.length;i++){var v=parseFloat(rows[i].value);if(isNaN(v)||v<0)return alert('Amounts must be zero or more');rec.push({type:rows[i].dataset.t,label:LABEL[rows[i].dataset.t],amount:v})}
  for(var k=0;k<rec.length;k++){var u=await sup.from('request_fees').update({amount:rec[k].amount}).eq('type',rec[k].type);if(u.error)return alert(u.error.message)}
  FEES={};rec.forEach(function(x){FEES[x.type]=x.amount});alert('Amounts saved');
-}
-async function loadInbox(){
- var box=$('rqInbox');if(!box||!hasRole('admin'))return;
- await loadFees();
- var a=await sup.from('requests').select('*').eq('status','pending').order('created_at',{ascending:true});
- var b=await sup.from('requests').select('*').eq('status','approved').eq('charged',false);
- var pend=a.data||[],unch=(b.data||[]).filter(function(x){return Number(x.fee)>0});
- PENDING={};pend.forEach(function(x){PENDING[x.reg_no]=1});
- box.innerHTML='<div class="rq-inbox-title">STUDENT REQUESTS <span class="rq-count">'+pend.length+'</span><button class="btn" id="rqRefresh" style="margin-left:10px">REFRESH</button></div>'+
-  (pend.length?pend.map(adminCard).join(''):'<div class="mc-cap" style="font-size:12px;padding:6px 0">NO PENDING REQUESTS</div>')+
-  (unch.length?'<div class="rq-inbox-title" style="margin-top:12px">APPROVED - FEE NOT ADDED YET</div>'+unch.map(function(x){return '<div class="rq-item rq-pending"><div class="rq-head"><b>'+esc(x.reg_no)+' '+esc(x.name||'')+'</b><span class="rq-st">'+esc(LABEL[x.type])+'</span></div><div class="rq-line">'+money(x.fee)+'</div><button class="btn btn-green rq-retry" data-id="'+esc(x.id)+'" data-reg="'+esc(x.reg_no)+'" data-fee="'+esc(x.fee)+'">ADD FEE TO BALANCE</button></div>'}).join(''):'');
- $('rqRefresh').onclick=loadInbox;
- qa('.rq-ap',box).forEach(function(bt){bt.onclick=async function(){var id=bt.dataset.id,row=pend.filter(function(x){return String(x.id)===id})[0];var amt=parseFloat(box.querySelector('.rq-amt[data-id="'+id+'"]').value)||0;if(amt<0)return alert('Amount must be zero or more');bt.disabled=true;await approve(row,amt);loadInbox()}});
- qa('.rq-rj',box).forEach(function(bt){bt.onclick=async function(){var id=bt.dataset.id,why=box.querySelector('.rq-why[data-id="'+id+'"]').value.trim();if(why.length<3)return alert('Write the reason for rejecting');var u=await sup.from('requests').update({status:'rejected',reject_reason:why,decided_by:cur.reg_no,decided_at:new Date().toISOString()}).eq('id',id);if(u.error)return alert(u.error.message);loadInbox()}});
- qa('.rq-retry',box).forEach(function(bt){bt.onclick=async function(){await charge(bt.dataset.id,bt.dataset.reg,Number(bt.dataset.fee));loadInbox()}});
- highlightRows();
-}
-function adminCard(x){
- var fee=FEES[x.type]||0;
- return '<div class="rq-item rq-pending"><div class="rq-head"><b>'+esc(x.reg_no)+' - '+esc(x.name||'')+' <span class="group-pill">'+esc(x.course_group||'No group')+'</span></b><span class="rq-st">'+esc(LABEL[x.type]||x.type)+'</span></div>'+
-  '<div class="rq-line">REQUEST DATE: '+esc(fdt(x.created_at))+'</div>'+detailLines(x).map(function(l){return '<div class="rq-line">'+esc(l)+'</div>'}).join('')+
-  (x.reason?'<div class="rq-line">REASON: '+esc(x.reason)+'</div>':'')+(x.attachment?'<div class="rq-line"><a href="'+esc(x.attachment)+'" target="_blank">ATTACHED FILE</a></div>':'')+
-  '<div class="rq-act"><label>AMOUNT TO ADD TO BALANCE (UGX)</label><input class="rq-amt" data-id="'+esc(x.id)+'" type="number" min="0" value="'+fee+'"><button class="btn btn-green rq-ap" data-id="'+esc(x.id)+'">APPROVE</button><input class="rq-why" data-id="'+esc(x.id)+'" placeholder="Reason for rejecting"><button class="btn rq-rj" data-id="'+esc(x.id)+'" style="color:#b91c1c!important">REJECT</button></div></div>';
-}
-async function approve(row,amount){
- var u=await sup.from('requests').update({status:'approved',fee:amount,decided_by:cur.reg_no,decided_at:new Date().toISOString()}).eq('id',row.id);
- if(u.error)return alert(u.error.message);
- await charge(row.id,row.reg_no,amount);
-}
-async function charge(id,reg,amount){
- var now=new Date().toISOString();
- if(!(amount>0)){await sup.from('requests').update({charged:true,charged_at:now}).eq('id',id);return true}
- var us=await sup.from('users').select('tuition_amount,amount_paid').eq('reg_no',reg).limit(1),u=(us.data||[])[0];
- if(!u){alert('Student not found');return false}
- var r=await sup.rpc('set_tuition_fees',{p_reg:reg,p_paid:Number(u.amount_paid)||0,p_fee:(Number(u.tuition_amount)||0)+amount,p_prev:null});
- if(r.error){alert('Approved, but the amount could not be added to the balance: '+r.error.message+'. Press ADD FEE TO BALANCE to try again.');return false}
- await sup.from('requests').update({charged:true,charged_at:now}).eq('id',id);return true;
 }
 var hl=false;
 function highlightRows(){
@@ -247,7 +254,7 @@ function wrapTab3(){
    if(CURT)openPanel(CURT);else showHome();return;
   }
   var r=t0.apply(this,arguments);
-  if(hasRole('admin')&&n==='home')setTimeout(loadInbox,150);if(hasRole('bursar')&&n==='bursar')setTimeout(loadFeeRows,150);
+  if(hasRole('dean')&&n==='home')setTimeout(loadDeanInbox,150);if(hasRole('bursar')&&n==='bursar')setTimeout(loadFeeRows,150);
   return r;
  };
  window.tab._m3=1;
@@ -256,7 +263,7 @@ function wrapInit3(){
  var i0=window.init;if(typeof i0!=='function'||i0._m3)return;
  window.init=async function(){
   var r=await i0.apply(this,arguments);
-  try{buildStudent();buildAdmin();if(hasRole('admin')){loadInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadInbox()},45000);var ht=$('ht');if(ht)new MutationObserver(highlightRows).observe(ht,{childList:true})}if(hasRole('bursar'))loadFeeRows();}catch(e){console.error('ext3 init',e)}
+  try{buildStudent();buildAdmin();if(hasRole('dean')){loadDeanInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadDeanInbox()},45000)}if(hasRole('bursar'))loadFeeRows();}catch(e){console.error('ext3 init',e)}
   return r;
  };
  window.init._m3=1;
