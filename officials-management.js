@@ -36,6 +36,21 @@
         Assigning a role does not give Main Admin that official's operational duties.
       </p>
       <div style="background:#fff;border:1px solid #bfdbfe;padding:12px;border-radius:10px;margin-bottom:12px">
+        <h4>Register a new official</h4>
+        <p style="font-size:12px;color:#475569">Creates one login account and assigns the selected official role. VC and Chancellor remain in their dedicated controlled account process.</p>
+        <input id="mclassNewOfficialName" placeholder="Full name" style="width:100%;padding:9px;margin:5px 0">
+        <input id="mclassNewOfficialReg" placeholder="Staff ID / Registration number" style="width:100%;padding:9px;margin:5px 0">
+        <input id="mclassNewOfficialEmail" type="email" placeholder="Official email" style="width:100%;padding:9px;margin:5px 0">
+        <input id="mclassNewOfficialPassword" type="password" placeholder="Temporary password (minimum 4 characters)" style="width:100%;padding:9px;margin:5px 0">
+        <label for="mclassNewOfficialRole">Official position</label>
+        <select id="mclassNewOfficialRole" style="width:100%;padding:9px;margin:5px 0"></select>
+        <label for="mclassNewOfficialFaculty">Faculty</label>
+        <select id="mclassNewOfficialFaculty" style="width:100%;padding:9px;margin:5px 0"><option value="">Institution-wide / not assigned</option></select>
+        <label for="mclassNewOfficialDepartment">Department</label>
+        <select id="mclassNewOfficialDepartment" style="width:100%;padding:9px;margin:5px 0"><option value="">Not assigned</option></select>
+        <button type="button" class="btn btn-green" id="mclassCreateOfficial">Create official account</button>
+      </div>
+      <div style="background:#fff;border:1px solid #bfdbfe;padding:12px;border-radius:10px;margin-bottom:12px">
         <h4>Assign another role to an existing account</h4>
         <label for="mclassOfficialUser">Official account</label>
         <select id="mclassOfficialUser" style="width:100%;padding:10px;margin:5px 0 9px"></select>
@@ -70,6 +85,9 @@
       <div id="mclassOfficialsAssignments" style="overflow-x:auto"></div>
     `;
     host.insertBefore(card, host.firstChild);
+    $('mclassCreateOfficial').addEventListener('click', createOfficial);
+    $('mclassNewOfficialRole').addEventListener('change', applyNewOfficialScopeRules);
+    $('mclassNewOfficialFaculty').addEventListener('change', refreshNewOfficialDepartments);
     $('mclassAssignRole').addEventListener('click', assignRole);
     $('mclassAddFaculty').addEventListener('click', addFaculty);
     $('mclassAddDepartment').addEventListener('click', addDepartment);
@@ -102,10 +120,17 @@
       $('mclassOfficialRole').innerHTML = '<option value="">Choose a role</option>' +
         roles.filter(r => !['student','admin'].includes(r.role_key)).map(r =>
           '<option value="' + esc(r.role_key) + '">' + esc(r.display_name) + '</option>').join('');
+      $('mclassNewOfficialRole').innerHTML = '<option value="">Choose an official position</option>' +
+        roles.filter(r => !['student','admin','vc','chancellor'].includes(r.role_key)).map(r =>
+          '<option value="' + esc(r.role_key) + '">' + esc(r.display_name) + '</option>').join('');
       $('mclassOfficialFaculty').innerHTML = '<option value="">Institution-wide / not assigned</option>' +
         faculties.map(f => '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>').join('');
       $('mclassDepartmentFaculty').innerHTML = '<option value="">Choose faculty</option>' +
         faculties.map(f => '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>').join('');
+      $('mclassNewOfficialFaculty').innerHTML = '<option value="">Institution-wide / not assigned</option>' +
+        faculties.map(f => '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>').join('');
+      refreshNewOfficialDepartments();
+      applyNewOfficialScopeRules();
       refreshDepartmentChoices();
       applyRoleScopeRules();
       $('mclassOfficialsAssignments').innerHTML = assignments.length ? '<table style="width:100%;border-collapse:collapse"><thead><tr>' +
@@ -131,6 +156,74 @@
       statusMessage('Loaded ' + users.filter(u => u.role !== 'student').length + ' official accounts and ' + assignments.length + ' role records.');
     } catch (error) {
       statusMessage('Could not load Officials Management. Apply the officials-management SQL migration first. ' + (error.message || error), true);
+    }
+  }
+
+  function refreshNewOfficialDepartments() {
+    const cache = window.mclassOfficialsCache || { departments: [] };
+    const facultyId = $('mclassNewOfficialFaculty') && $('mclassNewOfficialFaculty').value;
+    const choices = (cache.departments || []).filter(d => d.faculty_id === facultyId);
+    if ($('mclassNewOfficialDepartment')) $('mclassNewOfficialDepartment').innerHTML =
+      '<option value="">Not assigned</option>' + choices.map(d =>
+        '<option value="' + esc(d.id) + '">' + esc(d.name) + '</option>').join('');
+  }
+
+  function applyNewOfficialScopeRules() {
+    const roleKey = $('mclassNewOfficialRole') && $('mclassNewOfficialRole').value;
+    const faculty = $('mclassNewOfficialFaculty'), department = $('mclassNewOfficialDepartment');
+    if (!faculty || !department) return;
+    const institutionWide = ['academic_registrar','librarian'].includes(roleKey);
+    const facultyOnly = ['dean','faculty_registrar'].includes(roleKey);
+    const departmentRequired = roleKey === 'hod';
+    faculty.disabled = institutionWide;
+    department.disabled = institutionWide || facultyOnly;
+    faculty.required = facultyOnly || departmentRequired;
+    department.required = departmentRequired;
+    if (institutionWide) { faculty.value = ''; department.value = ''; }
+    if (facultyOnly) department.value = '';
+    refreshNewOfficialDepartments();
+  }
+
+  async function createOfficial() {
+    if (!isMainAdmin()) return alert('Only Main Admin can register officials.');
+    const name = $('mclassNewOfficialName').value.trim();
+    const reg = $('mclassNewOfficialReg').value.trim();
+    const email = $('mclassNewOfficialEmail').value.trim();
+    const password = $('mclassNewOfficialPassword').value;
+    const role = $('mclassNewOfficialRole').value;
+    const facultyId = $('mclassNewOfficialFaculty').value || null;
+    const departmentId = $('mclassNewOfficialDepartment').value || null;
+    if (!name || !reg || !email || !password || !role) return alert('Complete the official name, Staff ID, email, password and position.');
+    if (password.length < 4) return alert('The temporary password must contain at least 4 characters.');
+    if (departmentId && !facultyId) return alert('Choose a faculty before choosing a department.');
+    if (['dean','faculty_registrar'].includes(role) && (!facultyId || departmentId)) return alert('This position must be assigned to a faculty only.');
+    if (role === 'hod' && (!facultyId || !departmentId)) return alert('A Head of Department requires a faculty and department.');
+    if (['academic_registrar','librarian'].includes(role) && (facultyId || departmentId)) return alert('This position is institution-wide.');
+    const btn = $('mclassCreateOfficial');
+    btn.disabled = true;
+    statusMessage('Creating official account…');
+    try {
+      const result = await callFn('admin-users', {
+        action: 'create',
+        user: { reg_no: reg, name, email, password, role, course_group: 'Staff',
+          faculty_id: facultyId, department_id: departmentId }
+      });
+      if (!result || !result.ok) throw new Error(result && result.message || 'Account creation failed');
+      $('mclassNewOfficialName').value = '';
+      $('mclassNewOfficialReg').value = '';
+      $('mclassNewOfficialEmail').value = '';
+      $('mclassNewOfficialPassword').value = '';
+      $('mclassNewOfficialRole').value = '';
+      $('mclassNewOfficialFaculty').value = '';
+      refreshNewOfficialDepartments();
+      statusMessage(result.message || 'Official account created.');
+      await loadOfficialsManagement();
+      alert('Official account created successfully. The staff login ID is ' + reg + '.');
+    } catch (error) {
+      statusMessage('Could not create official account: ' + (error.message || error), true);
+      alert('Could not create official account: ' + (error.message || error));
+    } finally {
+      btn.disabled = false;
     }
   }
 
