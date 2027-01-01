@@ -298,6 +298,18 @@ begin
   if p_department_id is not null and p_faculty_id is null then
     raise exception 'A department assignment requires a faculty';
   end if;
+  if v_role in ('dean','faculty_registrar')
+     and (p_faculty_id is null or p_department_id is not null) then
+    raise exception 'This role must be assigned to one faculty, not a department';
+  end if;
+  if v_role = 'hod'
+     and (p_faculty_id is null or p_department_id is null) then
+    raise exception 'A Head of Department must be assigned to a faculty and department';
+  end if;
+  if v_role in ('academic_registrar','librarian')
+     and (p_faculty_id is not null or p_department_id is not null) then
+    raise exception 'This role is institution-wide and must not have faculty or department scope';
+  end if;
 
   -- Keep Main Admin's system role primary. Additional official roles may
   -- be assigned to that account without removing its admin identity.
