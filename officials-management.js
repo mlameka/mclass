@@ -152,13 +152,15 @@
     const departmentId = $('mclassOfficialDepartment').value || null;
     if (departmentId && !facultyId) return alert('Choose the faculty before assigning a department.');
     const activePrimary = cache.assignments.some(a => a.user_id === userId && a.status === 'active' && a.is_primary);
-    const payload = {
-      user_id: userId, role_key: roleKey, faculty_id: facultyId, department_id: departmentId,
-      is_primary: $('mclassOfficialPrimary').checked || !activePrimary,
-      assigned_by: cur.id, status: 'active'
-    };
+    const makePrimary = $('mclassOfficialPrimary').checked || !activePrimary;
     statusMessage('Saving role assignment…');
-    const result = await sup.from('user_role_assignments').insert([payload]);
+    const result = await sup.rpc('mclass_assign_official_role', {
+      p_user_id: userId,
+      p_role_key: roleKey,
+      p_faculty_id: facultyId,
+      p_department_id: departmentId,
+      p_is_primary: makePrimary
+    });
     if (result.error) return statusMessage(result.error.message, true);
     $('mclassOfficialPrimary').checked = false;
     statusMessage('Role assigned. The official now has this explicitly assigned role.');
