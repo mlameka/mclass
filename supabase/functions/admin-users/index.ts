@@ -109,7 +109,7 @@ Deno.serve(async (req) => {
         const assignment = await db.from('user_role_assignments').insert([{
           user_id: inserted.id, role_key: role, faculty_id: facultyId,
           department_id: role === 'hod' ? null : departmentId, is_primary: true, status: 'active', assigned_by: me.id,
-        }])
+        }]).select('id').single()
         // Existing legacy registration can continue before the additive migration
         // is applied. New institutional roles require the migration to be present.
         if (assignment.error && !legacyRoles.includes(role)) {
@@ -119,6 +119,18 @@ Deno.serve(async (req) => {
         }
         if (assignment.error && legacyRoles.includes(role)) {
           // Legacy staff registration remains compatible during migration rollout.
+        } else {
+          const history = await db.from('user_role_assignment_history').insert([{
+            assignment_id: assignment.data.id, user_id: inserted.id, role_key: role,
+            event_type: 'assigned', previous_status: null, new_status: 'active',
+            faculty_id: facultyId, department_id: role === 'hod' ? null : departmentId, changed_by: me.id,
+          }])
+          if (history.error) {
+            await db.from('user_role_assignments').delete().eq('id', assignment.data.id)
+            await db.from('users').delete().eq('id', inserted.id)
+            await db.auth.admin.deleteUser(cr.user.id)
+            return reply({ ok: false, message: 'Role assignment history could not be saved. Account creation was rolled back. ' + history.error.message }, 500)
+          }
         }
       }
       return reply({ ok: true, user_id: inserted.id, message: role === 'internal_auditor' ? 'Internal Auditor registered successfully' : 'User registered successfully' })
