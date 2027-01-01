@@ -4,20 +4,17 @@
 -- It reports public-table row counts, foreign-key dependencies, storage objects,
 -- and accounts carrying the three roles intended to survive the reset.
 
--- 1) Candidate keeper accounts and their assigned roles.
--- Expected role keys: admin (Main Admin), vc, chancellor.
+-- 1) Candidate keeper accounts using the legacy role column only.
+-- This avoids assuming a multi-role assignment table exists. Confirm the
+-- actual role-management tables from sections 8 and the table inventory.
 SELECT
   u.id AS user_id,
   u.auth_id,
   u.reg_no,
   u.name,
-  array_agg(DISTINCT ura.role_key ORDER BY ura.role_key)
-    FILTER (WHERE ura.status = 'active') AS active_roles
+  u.role AS legacy_role
 FROM public.users AS u
-JOIN public.user_role_assignments AS ura ON ura.user_id = u.id
-WHERE ura.status = 'active'
-  AND ura.role_key IN ('admin', 'vc', 'chancellor')
-GROUP BY u.id, u.auth_id, u.reg_no, u.name
+WHERE lower(trim(COALESCE(u.role, ''))) IN ('admin', 'vc', 'chancellor')
 ORDER BY u.name, u.reg_no;
 
 -- 2) All public base tables and approximate row counts.
@@ -78,27 +75,24 @@ LEFT JOIN storage.objects o ON o.bucket_id = b.id
 GROUP BY b.id, b.name
 ORDER BY b.name;
 
--- 5) Existing role assignments for the three keeper role types.
+-- 5) Discover role-related tables without assuming their names.
 SELECT
-  ura.user_id,
-  u.name,
-  u.reg_no,
-  ura.role_key,
-  ura.status,
-  ura.faculty_id,
-  ura.department_id,
-  ura.is_primary,
-  ura.assigned_at
-FROM public.user_role_assignments ura
-JOIN public.users u ON u.id = ura.user_id
-WHERE ura.role_key IN ('admin', 'vc', 'chancellor')
-ORDER BY ura.role_key, ura.status, u.name;
+  table_schema,
+  table_name
+FROM information_schema.tables
+WHERE table_type = 'BASE TABLE'
+  AND table_schema IN ('public', 'auth')
+  AND (
+    table_name ILIKE '%role%'
+    OR table_name ILIKE '%permission%'
+    OR table_name ILIKE '%official%'
+  )
+ORDER BY table_schema, table_name;
 
 
--- 6) Full MCLASS account inventory, including legacy users.role values.
--- This is the keeper-account cross-check: an account is a keeper if either
--- its legacy role OR an active multi-role assignment identifies it as one
--- of the three protected offices. Review names and login IDs before reset.
+-- 6) Full MCLASS account inventory using legacy users.role.
+-- Role assignments, if stored separately, are discovered in section 5 and
+-- must be cross-checked before approving any reset.
 SELECT
   u.id AS user_id,
   u.auth_id,
@@ -106,23 +100,11 @@ SELECT
   u.reg_no,
   u.name,
   u.role AS legacy_role,
-  COALESCE(
-    array_agg(DISTINCT ura.role_key ORDER BY ura.role_key)
-      FILTER (WHERE ura.status = 'active'),
-    ARRAY[]::text[]
-  ) AS active_assigned_roles,
-  (
-    lower(trim(COALESCE(u.role, ''))) IN ('admin', 'vc', 'chancellor')
-    OR bool_or(
-      ura.status = 'active'
-      AND ura.role_key IN ('admin', 'vc', 'chancellor')
-    )
-  ) AS is_protected_account
+  lower(trim(COALESCE(u.role, ''))) IN ('admin', 'vc', 'chancellor')
+    AS is_protected_by_legacy_role
 FROM public.users u
 LEFT JOIN auth.users au ON au.id = u.auth_id
-LEFT JOIN public.user_role_assignments ura ON ura.user_id = u.id
-GROUP BY u.id, u.auth_id, au.email, u.reg_no, u.name, u.role
-ORDER BY is_protected_account DESC, u.name, u.reg_no;
+ORDER BY is_protected_by_legacy_role DESC, u.name, u.reg_no;
 
 -- 7) Auth identities with no linked MCLASS users row.
 -- These may be abandoned sign-ins or service/bootstrap identities; do not
