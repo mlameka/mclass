@@ -21,12 +21,21 @@ Deno.serve(async (req: Request) => {
     const jwt = (req.headers.get("Authorization") || "").replace("Bearer ", "");
     const { data: u } = await admin.auth.getUser(jwt);
     if (!u?.user) return reply({ ok: false, message: "Not signed in" }, 401);
-    const { data: me } = await admin.from("users").select("*").eq("auth_id", u.user.id).single();
-    if (!me) return reply({ ok: false, message: "User not found" }, 403);
+    const { data: me, error: meError } = await admin.from("users").select("*").eq("auth_id", u.user.id).single();
+    if (meError || !me) return reply({ ok: false, message: "User not found" }, 403);
+    const { data: myAssignments, error: assignmentLookupError } = await admin.from("user_role_assignments")
+      .select("role_key,status").eq("user_id", me.id);
+    if (assignmentLookupError) return reply({ ok: false, message: "Could not verify your official role" }, 500);
+    const hasAssignments = (myAssignments || []).length > 0;
+    const activeRoles = hasAssignments
+      ? (myAssignments || []).filter((a: { status: string }) => a.status === "active").map((a: { role_key: string }) => a.role_key)
+      : [String(me.role || "")];
+    const isMainAdmin = activeRoles.includes("admin");
+    const isProgrammeAdmin = activeRoles.includes("padmin");
     const b = await req.json().catch(() => ({}));
 
     if (b.action === "create_padmin") {
-      if (me.role !== "admin") return reply({ ok: false, message: "Only the main admin can register a programme admin" }, 403);
+      if (!isMainAdmin) return reply({ ok: false, message: "Only an assigned Main Admin can register a programme admin" }, 403);
       const reg = String(b.reg_no || "").trim(), name = String(b.name || "").trim(), grp = String(b.course_group || "").trim();
       if (!reg || !name || !grp || String(b.password || "").length < 4) return reply({ ok: false, message: "Missing details" });
       const { data: dup } = await admin.from("users").select("id").eq("reg_no_lower", reg.toLowerCase()).limit(1);
@@ -40,17 +49,44 @@ Deno.serve(async (req: Request) => {
       let ins = await admin.from("users").insert([row]);
       if (ins.error && /password/i.test(ins.error.message)) ins = await admin.from("users").insert([{ ...row, password: "" }]);
       if (ins.error) { await admin.auth.admin.deleteUser(created.data.user!.id); return reply({ ok: false, message: ins.error.message }); }
+      const { data: padminRow, error: padminLookupError } = await admin.from("users")
+        .select("id").eq("auth_id", created.data.user!.id).single();
+      if (padminLookupError || !padminRow?.id) {
+        await admin.from("users").delete().eq("auth_id", created.data.user!.id);
+        await admin.auth.admin.deleteUser(created.data.user!.id);
+        return reply({ ok: false, message: "Programme Admin user record could not be verified; account creation was rolled back." }, 500);
+      }
+      const { data: roleAssignment, error: roleError } = await admin.from("user_role_assignments").insert([{
+        user_id: padminRow.id, role_key: "padmin", faculty_id: null, department_id: null,
+        is_primary: true, status: "active"
+      }]).select("id").single();
+      if (roleError || !roleAssignment?.id) {
+        await admin.from("users").delete().eq("id", padminRow.id);
+        await admin.auth.admin.deleteUser(created.data.user!.id);
+        return reply({ ok: false, message: "Programme Admin role assignment failed. The incomplete account was rolled back. " + (roleError?.message || "") }, 409);
+      }
+      const { error: historyError } = await admin.from("user_role_assignment_history").insert([{
+        assignment_id: roleAssignment.id, user_id: padminRow.id, role_key: "padmin",
+        event_type: "assigned", previous_status: null, new_status: "active",
+        faculty_id: null, department_id: null
+      }]);
+      if (historyError) {
+        await admin.from("user_role_assignments").delete().eq("id", roleAssignment.id);
+        await admin.from("users").delete().eq("id", padminRow.id);
+        await admin.auth.admin.deleteUser(created.data.user!.id);
+        return reply({ ok: false, message: "Programme Admin role history failed. The incomplete account was rolled back. " + historyError.message }, 500);
+      }
       return reply({ ok: true });
     }
 
     if (b.action === "reset_student_password") {
-      if (me.role !== "padmin") return reply({ ok: false, message: "Only a programme admin can change a student's password" }, 403);
+      if (!isProgrammeAdmin) return reply({ ok: false, message: "Only an assigned Programme Admin can change a student's password" }, 403);
       const reg = String(b.reg_no || "").trim();
       if (String(b.new_password || "").length < 4) return reply({ ok: false, message: "Password is too short" });
       const { data: st } = await admin.from("users").select("*").eq("reg_no_lower", reg.toLowerCase()).eq("role", "student").limit(1);
       const s = st && st[0];
       if (!s) return reply({ ok: false, message: "Student not found" });
-      if ((s.course_group || "") !== "" && s.course_group !== me.course_group) return reply({ ok: false, message: "This student belongs to another group" });
+      if (!me.course_group || ((s.course_group || "") !== "" && s.course_group !== me.course_group)) return reply({ ok: false, message: "This student belongs to another group" }, 403);
       const upd = await admin.auth.admin.updateUserById(s.auth_id, { password: authPw(b.new_password) });
       if (upd.error) return reply({ ok: false, message: upd.error.message });
       return reply({ ok: true });
