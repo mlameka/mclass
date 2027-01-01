@@ -107,7 +107,7 @@ drop policy if exists finance_transactions_read on public.finance_payment_transa
 create policy finance_transactions_read on public.finance_payment_transactions
 for select to authenticated using (
   student_user_id = public.finance_current_user_id()
-  or (public.mc_has_role('vc') or public.mc_has_role('dvc_finance_admin') or public.mc_has_role('bursar') or public.mc_has_role('auditor') or public.mc_has_role('internal_auditor') or public.mc_has_role('chancellor'))
+  or (public.mc_has_role('vc') or public.mc_has_role('dvc_finance_admin') or public.mc_has_role('bursar') or public.mc_has_role('internal_auditor') or public.mc_has_role('chancellor'))
 );
 
 grant select on public.finance_payment_transactions, public.finance_bank_accounts, public.finance_bank_change_requests, public.finance_audit_events to authenticated;
@@ -119,21 +119,21 @@ drop policy if exists finance_bank_accounts_read on public.finance_bank_accounts
 create policy finance_bank_accounts_read on public.finance_bank_accounts
 for select to authenticated using (
   is_active = true
-  or (public.mc_has_role('vc') or public.mc_has_role('dvc_finance_admin') or public.mc_has_role('bursar') or public.mc_has_role('auditor') or public.mc_has_role('internal_auditor') or public.mc_has_role('chancellor'))
+  or (public.mc_has_role('vc') or public.mc_has_role('dvc_finance_admin') or public.mc_has_role('bursar') or public.mc_has_role('internal_auditor') or public.mc_has_role('chancellor'))
 );
 
 -- Bank account changes are made only by the approval RPC below.
 drop policy if exists finance_bank_requests_read on public.finance_bank_change_requests;
 create policy finance_bank_requests_read on public.finance_bank_change_requests
 for select to authenticated using (
-  (public.mc_has_role('vc') or public.mc_has_role('dvc_finance_admin') or public.mc_has_role('bursar') or public.mc_has_role('auditor') or public.mc_has_role('internal_auditor') or public.mc_has_role('chancellor'))
+  (public.mc_has_role('vc') or public.mc_has_role('dvc_finance_admin') or public.mc_has_role('bursar') or public.mc_has_role('internal_auditor') or public.mc_has_role('chancellor'))
 );
 
 -- Audit evidence is read-only to authorised oversight roles. No client insert/update/delete policies.
 drop policy if exists finance_audit_events_read on public.finance_audit_events;
 create policy finance_audit_events_read on public.finance_audit_events
 for select to authenticated using (
-  (public.mc_has_role('vc') or public.mc_has_role('auditor') or public.mc_has_role('internal_auditor') or public.mc_has_role('chancellor'))
+  (public.mc_has_role('vc') or public.mc_has_role('internal_auditor') or public.mc_has_role('chancellor'))
 );
 
 create or replace function public.finance_add_audit_event(
