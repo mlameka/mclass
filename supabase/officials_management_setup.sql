@@ -411,7 +411,7 @@ begin
      and (p_faculty_id is null or p_department_id is not null) then
     raise exception 'A Head of Department must be assigned to one faculty only. HOD routing currently supports one HOD per faculty.';
   end if;
-  if v_role in ('academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor')
+  if v_role in ('academic_registrar','librarian','dvc_academic','dvc_finance_admin','vc','chancellor','university_secretary','hr_director','procurement_officer','legal_counsel')
      and (p_faculty_id is not null or p_department_id is not null) then
     raise exception 'This role is institution-wide and must not have faculty or department scope';
   end if;
