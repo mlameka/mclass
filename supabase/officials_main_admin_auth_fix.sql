@@ -38,6 +38,32 @@ create policy user_role_assignment_history_read_scoped
     or public.mclass_is_main_admin()
   );
 
+-- No direct insert/update/delete policy: lifecycle events are written only
+-- by the protected role-management RPCs.
+
+-- Main Admin may add institutional structure, but cannot delete it.
+drop policy if exists mclass_faculties_admin_insert on public.mclass_faculties;
+create policy mclass_faculties_admin_insert
+  on public.mclass_faculties for insert to authenticated
+  with check (public.mclass_is_main_admin());
+
+drop policy if exists mclass_faculties_admin_update on public.mclass_faculties;
+create policy mclass_faculties_admin_update
+  on public.mclass_faculties for update to authenticated
+  using (public.mclass_is_main_admin())
+  with check (public.mclass_is_main_admin());
+
+drop policy if exists mclass_departments_admin_insert on public.mclass_departments;
+create policy mclass_departments_admin_insert
+  on public.mclass_departments for insert to authenticated
+  with check (public.mclass_is_main_admin());
+
+drop policy if exists mclass_departments_admin_update on public.mclass_departments;
+create policy mclass_departments_admin_update
+  on public.mclass_departments for update to authenticated
+  using (public.mclass_is_main_admin())
+  with check (public.mclass_is_main_admin());
+
 
 create or replace function public.mclass_assign_official_role(
   p_user_id uuid,
