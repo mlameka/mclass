@@ -56,9 +56,9 @@ begin
       notification_title := 'Bank change awaits final approval';
       notification_message := 'The Vice Chancellor has recommended the proposed bank account change. Please give final approval or reject it.';
     elsif new.status = 'approved' then
-      target_role := 'admin';
+      target_role := 'bursar';
       notification_title := 'Bank change approved for implementation';
-      notification_message := 'The Chancellor has given final approval. The Main Admin can now implement the bank account change.';
+      notification_message := 'The Chancellor has given final approval. The Bursar can now implement the approved bank account change.';
     elsif new.status in ('auditor_rejected','vc_rejected','chancellor_rejected') then
       notification_title := 'Bank account change rejected';
       notification_message := 'The proposed bank account change was rejected at the ' ||
@@ -67,9 +67,16 @@ begin
           when 'vc_rejected' then 'Vice Chancellor'
           else 'Chancellor'
         end || ' stage. Please review the decision and notes.';
+      -- Only the Bursar receives implementation/rejection notices. Main Admin
+      -- manages accounts and role assignments; it is not a finance operator.
       for target_user_id in
-        select u.id from public.users u
-        where u.role in ('bursar','admin')
+        select distinct u.id
+        from public.users u
+        where u.role = 'bursar'
+           or exists (
+             select 1 from public.user_role_assignments a
+             where a.user_id = u.id and a.role_key = 'bursar' and a.status = 'active'
+           )
       loop
         insert into public.finance_notifications(recipient_user_id,request_id,title,message)
         values (target_user_id,new.id,notification_title,notification_message);
@@ -83,7 +90,13 @@ begin
   end if;
 
   for target_user_id in
-    select u.id from public.users u where u.role = target_role
+    select distinct u.id
+    from public.users u
+    where u.role = target_role
+       or exists (
+         select 1 from public.user_role_assignments a
+         where a.user_id = u.id and a.role_key = target_role and a.status = 'active'
+       )
   loop
     insert into public.finance_notifications(recipient_user_id,request_id,title,message)
     values (target_user_id,new.id,notification_title,notification_message);
