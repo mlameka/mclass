@@ -38,8 +38,10 @@ Deno.serve(async (req: Request) => {
       if (!isMainAdmin) return reply({ ok: false, message: "Only an assigned Main Admin can register a programme admin" }, 403);
       const reg = String(b.reg_no || "").trim(), name = String(b.name || "").trim(), grp = String(b.course_group || "").trim();
       if (!reg || !name || !grp || String(b.password || "").length < 4) return reply({ ok: false, message: "Missing details" });
-      const { data: dup } = await admin.from("users").select("id").eq("reg_no_lower", reg.toLowerCase()).limit(1);
-      if (dup && dup.length) return reply({ ok: false, message: "That staff ID is already registered" });
+      const { data: dup, error: duplicateLookupError } = await admin.from("users")
+        .select("id").eq("reg_no_lower", reg.toLowerCase()).limit(1);
+      if (duplicateLookupError) return reply({ ok: false, message: "Could not verify whether this staff ID is already registered. Account creation was blocked. " + duplicateLookupError.message }, 500);
+      if (dup && dup.length) return reply({ ok: false, message: "That staff ID is already registered" }, 409);
       const created = await admin.auth.admin.createUser({ email: regEmail(reg), password: authPw(b.password), email_confirm: true });
       if (created.error) return reply({ ok: false, message: created.error.message });
       const row: Record<string, unknown> = {
@@ -83,10 +85,15 @@ Deno.serve(async (req: Request) => {
       if (!isProgrammeAdmin) return reply({ ok: false, message: "Only an assigned Programme Admin can change a student's password" }, 403);
       const reg = String(b.reg_no || "").trim();
       if (String(b.new_password || "").length < 4) return reply({ ok: false, message: "Password is too short" });
-      const { data: st } = await admin.from("users").select("*").eq("reg_no_lower", reg.toLowerCase()).eq("role", "student").limit(1);
+      if (!me.course_group) return reply({ ok: false, message: "Your Programme Admin account has no assigned group. Password reset is blocked." }, 403);
+      const { data: st, error: studentLookupError } = await admin.from("users").select("id,auth_id,course_group")
+        .eq("reg_no_lower", reg.toLowerCase()).eq("role", "student").limit(1);
+      if (studentLookupError) return reply({ ok: false, message: "Could not verify the student account. Password reset was blocked. " + studentLookupError.message }, 500);
       const s = st && st[0];
-      if (!s) return reply({ ok: false, message: "Student not found" });
-      if (!me.course_group || ((s.course_group || "") !== "" && s.course_group !== me.course_group)) return reply({ ok: false, message: "This student belongs to another group" }, 403);
+      if (!s) return reply({ ok: false, message: "Student not found" }, 404);
+      if (!s.course_group || s.course_group !== me.course_group)
+        return reply({ ok: false, message: "This student is not assigned to your programme group. Password reset was blocked." }, 403);
+      if (!s.auth_id) return reply({ ok: false, message: "This student has no linked login account." }, 409);
       const upd = await admin.auth.admin.updateUserById(s.auth_id, { password: authPw(b.new_password) });
       if (upd.error) return reply({ ok: false, message: upd.error.message });
       return reply({ ok: true });
