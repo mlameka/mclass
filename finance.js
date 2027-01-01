@@ -230,9 +230,14 @@ function restrictFinancialNavigation(){
 }
 function setup(){
  if(typeof cur==='undefined'||!cur||!cur.id)return;
- var currentRole=String(cur.role||'').trim().toLowerCase().replace(/\s+/g,'_');
+ var legacyRole=String(cur.role||'').trim().toLowerCase().replace(/\s+/g,'_');
+ var assigned=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[legacyRole];
+ // Finance access is granted only by an explicit finance-role assignment.
+ // A Main Admin account alone does not become a Bursar or Auditor.
+ var financeOrder=['bursar','internal_auditor','auditor','dvc_finance_admin','vc','chancellor'];
+ var currentRole=financeOrder.find(function(r){return assigned.includes(r)})||legacyRole;
  if(roles.indexOf(currentRole)<0)return;
- activeUser=Object.assign({},cur,{role:currentRole});
+ activeUser=Object.assign({},cur,{role:currentRole,assigned_roles:assigned});
  notificationCenter();
  if(currentRole==='student'){studentPanel();ready=true;return}
  staffPanel();
