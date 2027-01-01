@@ -259,6 +259,9 @@ begin
   if p_decision not in ('approved','rejected') then
     raise exception 'Decision must be approved or rejected';
   end if;
+  if p_decision = 'rejected' and length(trim(coalesce(p_decision_note,''))) < 3 then
+    raise exception 'A rejection reason of at least 3 characters is required';
+  end if;
 
   select * into v_approval
   from public.request_approvals
