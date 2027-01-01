@@ -93,13 +93,22 @@ drop policy if exists election_messages_admin on public.election_messages;
 create policy election_messages_admin on public.election_messages for all to authenticated
   using (public.mc_is_election_manager()) with check (public.mc_is_election_manager());
 
--- Only election managers can inspect or administer raw ballots.
-drop policy if exists election_votes_admin_read on public.election_votes;
+-- Only election managers can inspect raw ballots. Remove every older
+-- policy so no permissive policy can reopen direct ballot writes.
+do $
+declare p record;
+begin
+  for p in
+    select policyname from pg_policies
+    where schemaname = 'public' and tablename = 'election_votes'
+  loop
+    execute format('drop policy %I on public.election_votes', p.policyname);
+  end loop;
+end $;
 create policy election_votes_admin_read on public.election_votes for select to authenticated
   using (public.mc_is_election_manager());
-drop policy if exists election_votes_admin_manage on public.election_votes;
--- Ballot writes are permitted only through cast_election_vote(); managers may
--- inspect ballots but cannot insert, alter or delete votes through table access.
+-- No direct insert/update/delete policy: ballot writes go through
+-- cast_election_vote() only.
 
 create or replace function public.cast_election_vote(
   p_election_id uuid,
