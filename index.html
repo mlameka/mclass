@@ -149,28 +149,39 @@ async function loadSystemSettings(){try{let {data}=await sup.from('system_settin
 async function saveAdminSettings(){if(!cur||cur.role!=='admin')return alert('Only admin');let payload={admin_email:document.getElementById('adminEmailSet').value,bursar_email:document.getElementById('bursarEmailSet').value,bank_name:document.getElementById('bankNameSet').value,bank_account:document.getElementById('bankAccountSet').value,bank_branch:document.getElementById('bankBranchSet').value,bank_acc_name:document.getElementById('bankAccountNameSet').value,mtn_number:document.getElementById('mtnNumberSet').value,airtel_number:document.getElementById('airtelNumberSet').value,updated_at:new Date().toISOString()};try{let {data:ex}=await sup.from('system_settings').select('id').limit(1);let rs;if(ex&&ex.length)rs=await sup.from('system_settings').update(payload).eq('id',ex[0].id);else rs=await sup.from('system_settings').insert([payload]);if(rs.error)throw rs.error;systemSettings=payload;document.getElementById('adminSetStatus').innerText='✅ Saved!';updateSettingsDisplay();alert('✅ Saved!')}catch(e){document.getElementById('adminSetStatus').innerText='❌ '+e.message}}
 function updateSettingsDisplay(){let bn=systemSettings.bank_name||'Centenary Bank';let ba=systemSettings.bank_account||'3100XXXXXX';let bb=systemSettings.bank_branch||'Gulu Branch';let ban=systemSettings.bank_acc_name||'GULU UNIVERSITY MCLASS';let mtn=systemSettings.mtn_number||'0772 123456';let air=systemSettings.airtel_number||'0752 123456';let ids={setBankNameDisplay:bn,setBankAccDisplay:'Account: '+ba,setBankBranchDisplay:'Branch: '+bb,setBankAccNameDisplay:'Name: '+ban,setMtnDisplay:mtn,setAirtelDisplay:air,bursarBankDisplay:ba+' - '+bn};for(let k in ids){let el=document.getElementById(k);if(el)el.innerText=ids[k]}}
 async function doLogin(){
+ const loginButton=document.querySelector('#login .box button[onclick="doLogin()"]');
+ const wait=(promise,label,ms=18000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timed out. Check your internet connection and try again.')),ms))]);
  try{
-  let r=lr.value.trim(),p=lp.value.trim();
+  let r=lr.value.trim(),p=lp.value;
   if(!r||!p){err.innerText="Enter Reg No + Password";return}
-  err.innerText='';
+  if(loginButton){loginButton.disabled=true;loginButton.innerText='SIGNING IN...'}
+  err.innerText='Connecting to MCLASS...';
   let email=regEmail(r);
-  let {data:si,error:se}=await sup.auth.signInWithPassword({email:email,password:authPw(p)});
+  let result=await wait(sup.auth.signInWithPassword({email:email,password:authPw(p)}),'Login request');
+  let si=result.data,se=result.error;
   if(se){
-   // first login after the security update: move the old account to the new login
-   let res=await callFn('legacy-login',{reg_no:r,password:p});
-   if(res.ok){let again=await sup.auth.signInWithPassword({email:email,password:authPw(p)});si=again.data;se=again.error}
+   err.innerText='Checking account migration...';
+   let res=await wait(callFn('legacy-login',{reg_no:r,password:p}),'Account verification');
+   if(res&&res.ok){
+    err.innerText='Finishing sign in...';
+    let again=await wait(sup.auth.signInWithPassword({email:email,password:authPw(p)}),'Final login request');
+    si=again.data;se=again.error;
+   }
   }
-  if(se||!si||!si.user){err.innerText='Wrong Reg No or password';return}
-  let {data:me,error:me_e}=await sup.from('users').select('*').eq('auth_id',si.user.id).limit(1);
-  if(me_e||!me||!me.length){await sup.auth.signOut();err.innerText='Account not set up. Contact admin.';return}
+  if(se||!si||!si.user){err.innerText=(se&&se.message)||'Login was not accepted. Check the account ID and password.';return}
+  err.innerText='Loading your account...';
+  let {data:me,error:me_e}=await wait(sup.from('users').select('*').eq('auth_id',si.user.id).limit(1),'Account loading');
+  if(me_e||!me||!me.length){await sup.auth.signOut();err.innerText='Account not set up correctly. Contact the administrator.';return}
   let f=me[0];
-  let {data:b}=await sup.from('banned').select('reason').eq('reg_no',f.reg_no).limit(1);
-  if(b&&b.length){await sup.auth.signOut();err.innerText='Banned: '+(b[0].reason||'');return}
+  let {data:b,error:be}=await wait(sup.from('banned').select('reason').eq('reg_no',f.reg_no).limit(1),'Account status check');
+  if(be)throw be;
+  if(b&&b.length){await sup.auth.signOut();err.innerText='Account disabled: '+(b[0].reason||'Contact the administrator.');return}
   let tk=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
-  let {error:ue}=await sup.from('users').update({session_token:tk}).eq('id',f.id);
+  let {error:ue}=await wait(sup.from('users').update({session_token:tk}).eq('id',f.id),'Session setup');
   if(ue){await sup.auth.signOut();err.innerText='Login setup failed: '+ue.message;return}
   sessionStorage.setItem('dev_tk',tk);beat();f.session_token=tk;cur=f;init();
- }catch(e){err.innerText=e.message}
+ }catch(e){err.innerText='Login could not complete: '+(e&&e.message?e.message:String(e))}
+ finally{if(loginButton){loginButton.disabled=false;loginButton.innerText='LOGIN'}}
 }
 function getMyGroups(){if(!cur||!cur.course_group)return[];return cur.course_group.split(',').map(s=>s.trim()).filter(Boolean)}
 function isProgrammeAdmin(){return !!cur&&['padmin','programme_admin','programme admin','program_admin','program admin'].includes(String(cur.role||'').trim().toLowerCase())}
