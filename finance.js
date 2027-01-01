@@ -5,7 +5,7 @@ var $=function(id){return document.getElementById(id)};
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var money=function(v){return 'UGX '+Math.round(Number(v)||0).toLocaleString()};
 var date=function(v){if(!v)return '—';var d=new Date(v);return isNaN(d)?'—':d.toLocaleString()};
-var roles=['admin','vc','bursar','auditor','internal_auditor','chancellor'];
+var roles=['vc','dvc_finance_admin','bursar','auditor','internal_auditor','chancellor'];
 var activeUser=null,ready=false;
 function el(tag,attrs,html){var n=document.createElement(tag);Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,attrs[k])});n.innerHTML=html||'';return n}
 function section(title,id,body){return '<section class="card" style="margin:12px 0;border:1px solid #dbeafe"><h3>'+title+'</h3><div id="'+id+'">'+body+'</div></section>'}
@@ -30,7 +30,7 @@ function staffPanel(){
   var html='<div id="t-finance" class="card" style="display:none"><h3>💼 Finance & Audit</h3><p style="color:#475569;font-size:13px">Controlled financial records. Payment transactions are read-only in this workspace; only trusted payment integrations can record or confirm collections.</p>'+
   section('Active university bank account','financeBank','Loading bank details…')+
   section('Payment ledger','financeLedger','Loading transactions…')+
-  (['auditor','internal_auditor','vc','admin','chancellor'].indexOf(activeUser.role)>=0?section('Audit trail','financeAudit','Loading audit events…'):'')+
+  (['auditor','internal_auditor','vc','chancellor'].indexOf(activeUser.role)>=0?section('Audit trail','financeAudit','Loading audit events…'):'')+
   section('Bank account change approvals','financeBankRequests','Loading requests…')+
   '</div>';
   content.insertAdjacentHTML('beforeend',html);
@@ -65,8 +65,8 @@ function approvalControls(x){
  if(['auditor','internal_auditor'].indexOf(role)>=0&&x.status==='submitted')html='<button class="btn btn-green" onclick="financeDecision(\''+x.id+'\',\'auditor\',true)">Approve review</button> <button class="btn btn-red" onclick="financeDecision(\''+x.id+'\',\'auditor\',false)">Reject</button>';
  if(role==='vc'&&x.status==='auditor_approved')html='<button class="btn btn-green" onclick="financeDecision(\''+x.id+'\',\'vc\',true)">Recommend</button> <button class="btn btn-red" onclick="financeDecision(\''+x.id+'\',\'vc\',false)">Reject</button>';
  if(role==='chancellor'&&x.status==='vc_recommended')html='<button class="btn btn-green" onclick="financeDecision(\''+x.id+'\',\'chancellor\',true)">Give final approval</button> <button class="btn btn-red" onclick="financeDecision(\''+x.id+'\',\'chancellor\',false)">Reject</button>';
- if(role==='admin'&&x.status==='approved'&&/TEST|NOT REAL|NON-OPERATING/i.test([x.bank_name,x.account_name,x.account_number,x.branch].join(' ')))html='<p style="color:#b45309;font-weight:600">TEST request: implementation is disabled. Fictional details cannot become an active bank account.</p><button class="btn btn-red" onclick="financeArchiveTestRequest(\''+x.id+'\')">Close and archive test request</button>';
- if(role==='admin'&&x.status==='approved'&&!/TEST|NOT REAL|NON-OPERATING/i.test([x.bank_name,x.account_name,x.account_number,x.branch].join(' ')))html='<button class="btn btn-green" onclick="financeImplement(\''+x.id+'\')">Implement approved change</button>';
+ if(role==='bursar'&&x.status==='approved'&&/TEST|NOT REAL|NON-OPERATING/i.test([x.bank_name,x.account_name,x.account_number,x.branch].join(' ')))html='<p style="color:#b45309;font-weight:600">TEST request: implementation is disabled. Fictional details cannot become an active bank account.</p><button class="btn btn-red" onclick="financeArchiveTestRequest(\''+x.id+'\')">Close and archive test request</button>';
+ if(role==='bursar'&&x.status==='approved'&&!/TEST|NOT REAL|NON-OPERATING/i.test([x.bank_name,x.account_name,x.account_number,x.branch].join(' ')))html='<button class="btn btn-green" onclick="financeImplement(\''+x.id+'\')">Implement approved change</button>';
  return html;
 }
 async function loadRequests(){
