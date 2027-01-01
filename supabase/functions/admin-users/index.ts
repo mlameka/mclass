@@ -112,13 +112,22 @@ Deno.serve(async (req) => {
         }]).select('id').single()
         // Existing legacy registration can continue before the additive migration
         // is applied. New institutional roles require the migration to be present.
-        if (assignment.error && !legacyRoles.includes(role)) {
-          await db.from('users').delete().eq('id', inserted.id)
-          await db.auth.admin.deleteUser(cr.user.id)
-          return reply({ ok: false, message: 'Apply the Officials Management database migration before registering this role. ' + assignment.error.message }, 409)
-        }
-        if (assignment.error && legacyRoles.includes(role)) {
-          // Legacy staff registration remains compatible during migration rollout.
+        if (assignment.error) {
+          const assignmentTableMissing = assignment.error.code === '42P01' ||
+            assignment.error.code === 'PGRST205' ||
+            /user_role_assignments.*(does not exist|not found)|relation .* does not exist/i.test(assignment.error.message || '')
+          if (!legacyRoles.includes(role) || !assignmentTableMissing) {
+            await db.from('users').delete().eq('id', inserted.id)
+            await db.auth.admin.deleteUser(cr.user.id)
+            return reply({
+              ok: false,
+              message: (assignmentTableMissing
+                ? 'Apply the Officials Management database migration before registering this role. '
+                : 'The role assignment could not be saved. Account creation was rolled back. ') + assignment.error.message,
+            }, assignmentTableMissing ? 409 : 500)
+          }
+          // Only a genuinely missing assignment table is tolerated for legacy
+          // roles during migration rollout. Other database errors fail closed.
         } else {
           const history = await db.from('user_role_assignment_history').insert([{
             assignment_id: assignment.data.id, user_id: inserted.id, role_key: role,
