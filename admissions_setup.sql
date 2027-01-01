@@ -7,9 +7,9 @@ create extension if not exists pgcrypto;
 
 -- Role-aware admissions checks support multiple active assignments.
 create or replace function public.admissions_has_any_role(p_roles text[])
-returns boolean language sql stable security definer set search_path=public as $
+returns boolean language sql stable security definer set search_path=public as $mclass$
  select exists(select 1 from unnest(coalesce(p_roles,'{}'::text[])) r where public.mc_has_role(r));
-$;
+$mclass$;
 grant execute on function public.admissions_has_any_role(text[]) to authenticated;
 
 create table if not exists public.admissions_fee_schedules (
