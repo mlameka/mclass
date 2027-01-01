@@ -2,10 +2,15 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const role=()=>String(window.cur&&cur.role||'').toLowerCase();
+const role=()=>{
+ if(!window.cur)return '';
+ const assigned=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];
+ const operational=['admissions_officer','admissions','academic_registrar','faculty_registrar','dean','hod','bursar'];
+ return operational.find(r=>assigned.includes(r))||String(cur.role||'').trim().toLowerCase().replace(/\\s+/g,'_');
+};
 const money=n=>'UGX '+Number(n||0).toLocaleString();
-const staff=()=>['admin','admissions','admissions_officer','academic_registrar','faculty_registrar','dean','hod'].includes(role());
-const bursar=()=>['admin','bursar'].includes(role());
+const staff=()=>['admissions','admissions_officer','academic_registrar','faculty_registrar','dean','hod'].includes(role());
+const bursar=()=>role()==='bursar';
 function addNav(){
  const allowed=staff()||bursar()||role()==='applicant';
  if(!allowed||$('t-admissions'))return;
@@ -65,10 +70,10 @@ async function render(){
  let html='<h2>Admissions & Student Registration</h2><div id="admNotifications"></div>';
  if(staff())html+=box('Admissions Office','<div id="admApplications">Loading applications…</div>');
  if(bursar())html+=box('Bursar · Admissions payments','<div id="admPayments">Loading payment claims…</div>');
- if(role()==='admin'||role()==='bursar')html+=box('Admissions fee configuration','<div id="admFees">Loading fee schedules…</div>');
+ if(role()==='bursar')html+=box('Admissions fee configuration','<div id="admFees">Loading fee schedules…</div>');
  if(role()==='applicant')html+=box('Applicant portal','<div id="admApplicant">Loading your applications…</div>');
  r.innerHTML=html;
- if(staff())await applicationDesk();if(bursar())await paymentDesk();if(role()==='admin'||role()==='bursar')await feeSettings();if(role()==='applicant')await applicantDesk();await notificationInbox();
+ if(staff())await applicationDesk();if(bursar())await paymentDesk();if(role()==='bursar')await feeSettings();if(role()==='applicant')await applicantDesk();await notificationInbox();
 }
 function wrap(){
  addNav();const old=window.tab;if(typeof old==='function'&&!old._admissions){window.tab=function(n){if(n==='admissions'){addNav();document.querySelectorAll('.content > div').forEach(d=>d.style.display='none');$('t-admissions').style.display='block';document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));$('tAdmissionsNav')?.classList.add('active');render();return;}return old.apply(this,arguments)};window.tab._admissions=true;}
