@@ -41,7 +41,11 @@ Deno.serve(async (req) => {
 
     const { data: me, error: meError } = await db.from('users').select('id,role')
       .eq('auth_id', au.user.id).maybeSingle()
-    if (meError || me?.role !== 'admin') return reply({ ok: false, message: 'Admin only' }, 403)
+    if (meError || !me) return reply({ ok: false, message: 'Admin only' }, 403)
+    const { data: adminAssignments, error: adminAssignmentsError } = await db.from('user_role_assignments')
+      .select('id').eq('user_id', me.id).eq('role_key', 'admin').eq('status', 'active').limit(1)
+    const isMainAdmin = adminAssignmentsError ? me.role === 'admin' : (me.role === 'admin' || !!adminAssignments?.length)
+    if (!isMainAdmin) return reply({ ok: false, message: 'Admin only' }, 403)
 
     const b = await req.json()
 
