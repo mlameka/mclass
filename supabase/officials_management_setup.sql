@@ -93,6 +93,28 @@ create table if not exists public.user_role_assignments (
     on delete restrict
 );
 
+-- Append-only lifecycle log: reactivation never erases a previous end date.
+create table if not exists public.user_role_assignment_history (
+  id uuid primary key default gen_random_uuid(),
+  assignment_id uuid not null references public.user_role_assignments(id) on delete restrict,
+  user_id uuid not null references public.users(id) on delete restrict,
+  role_key text not null references public.mclass_roles(role_key) on delete restrict,
+  event_type text not null check (event_type in ('assigned','deactivated','retired','reactivated')),
+  previous_status text,
+  new_status text not null,
+  faculty_id uuid references public.mclass_faculties(id) on delete restrict,
+  department_id uuid,
+  changed_at timestamptz not null default now(),
+  changed_by uuid references public.users(id) on delete set null,
+  constraint user_role_history_department_scope_check
+    check (department_id is null or faculty_id is not null)
+);
+
+create index if not exists user_role_assignment_history_user_idx
+  on public.user_role_assignment_history(user_id, changed_at desc);
+create index if not exists user_role_assignment_history_assignment_idx
+  on public.user_role_assignment_history(assignment_id, changed_at desc);
+
 create index if not exists user_role_assignments_user_status_idx
   on public.user_role_assignments(user_id, status);
 create index if not exists user_role_assignments_role_scope_idx
@@ -136,6 +158,7 @@ alter table public.mclass_roles enable row level security;
 alter table public.mclass_faculties enable row level security;
 alter table public.mclass_departments enable row level security;
 alter table public.user_role_assignments enable row level security;
+alter table public.user_role_assignment_history enable row level security;
 
 drop policy if exists mclass_roles_read_active on public.mclass_roles;
 create policy mclass_roles_read_active
@@ -162,6 +185,17 @@ create policy user_role_assignments_read_scoped
     user_id in (select u.id from public.users u where u.auth_id = auth.uid())
     or public.mc_role() = 'admin'
   );
+
+drop policy if exists user_role_assignment_history_read_scoped on public.user_role_assignment_history;
+create policy user_role_assignment_history_read_scoped
+  on public.user_role_assignment_history for select to authenticated
+  using (
+    user_id in (select u.id from public.users u where u.auth_id = auth.uid())
+    or public.mc_role() = 'admin'
+  );
+
+-- No direct insert/update/delete policy: lifecycle events are written only
+-- by the protected role-management RPCs.
 
 -- Main Admin may add institutional structure, but cannot delete it.
 drop policy if exists mclass_faculties_admin_insert on public.mclass_faculties;
@@ -312,8 +346,10 @@ begin
     raise exception 'Choose an active official role';
   end if;
 
-  if not exists (select 1 from public.users where id = p_user_id) then
-    raise exception 'Official account not found';
+  if not exists (
+    select 1 from public.users where id = p_user_id and role <> 'student'
+  ) then
+    raise exception 'Choose an existing official or staff account, not a student account';
   end if;
 
   if p_department_id is not null and p_faculty_id is null then
@@ -370,6 +406,13 @@ begin
     (p_user_id, v_role, p_faculty_id, p_department_id, p_is_primary, 'active', v_admin_id)
   returning id into v_assignment_id;
 
+  insert into public.user_role_assignment_history
+    (assignment_id, user_id, role_key, event_type, previous_status, new_status,
+     faculty_id, department_id, changed_by)
+  values
+    (v_assignment_id, p_user_id, v_role, 'assigned', null, 'active',
+     p_faculty_id, p_department_id, v_admin_id);
+
   return v_assignment_id;
 end;
 $function$;
@@ -389,6 +432,7 @@ set search_path = public
 as $function$
 declare
   v_admin_id uuid;
+  v_assignment public.user_role_assignments%rowtype;
 begin
   if p_status not in ('inactive','retired') then
     raise exception 'Status must be inactive or retired';
@@ -403,16 +447,29 @@ begin
     raise exception 'Only Main Admin can end official role assignments';
   end if;
 
+  select * into v_assignment
+  from public.user_role_assignments
+  where id = p_assignment_id and status = 'active'
+  for update;
+
+  if not found then
+    raise exception 'Active role assignment not found';
+  end if;
+
   update public.user_role_assignments
   set status = p_status,
       ended_at = now(),
       ended_by = v_admin_id,
       is_primary = false
-  where id = p_assignment_id and status = 'active';
+  where id = p_assignment_id;
 
-  if not found then
-    raise exception 'Active role assignment not found';
-  end if;
+  insert into public.user_role_assignment_history
+    (assignment_id, user_id, role_key, event_type, previous_status, new_status,
+     faculty_id, department_id, changed_by)
+  values
+    (v_assignment.id, v_assignment.user_id, v_assignment.role_key,
+     case when p_status = 'retired' then 'retired' else 'deactivated' end,
+     'active', p_status, v_assignment.faculty_id, v_assignment.department_id, v_admin_id);
 end;
 $function$;
 
@@ -430,6 +487,7 @@ set search_path = public
 as $function$
 declare
   v_admin_id uuid;
+  v_assignment public.user_role_assignments%rowtype;
 begin
   select id into v_admin_id
   from public.users
@@ -440,16 +498,29 @@ begin
     raise exception 'Only Main Admin can reactivate official role assignments';
   end if;
 
+  select * into v_assignment
+  from public.user_role_assignments
+  where id = p_assignment_id and status in ('inactive','retired')
+  for update;
+
+  if not found then
+    raise exception 'Inactive or retired role assignment not found';
+  end if;
+
   update public.user_role_assignments
   set status = 'active',
       ended_at = null,
       ended_by = null,
       is_primary = false
-  where id = p_assignment_id and status in ('inactive','retired');
+  where id = p_assignment_id;
 
-  if not found then
-    raise exception 'Inactive or retired role assignment not found';
-  end if;
+  insert into public.user_role_assignment_history
+    (assignment_id, user_id, role_key, event_type, previous_status, new_status,
+     faculty_id, department_id, changed_by)
+  values
+    (v_assignment.id, v_assignment.user_id, v_assignment.role_key,
+     'reactivated', v_assignment.status, 'active',
+     v_assignment.faculty_id, v_assignment.department_id, v_admin_id);
 end;
 $function$;
 
