@@ -11,7 +11,7 @@ create table if not exists public.request_stage_approvals (
   sequence_no integer not null check (sequence_no > 0),
   faculty_id uuid references public.mclass_faculties(id) on delete restrict,
   assigned_auth_id uuid references auth.users(id) on delete set null,
-  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  status text not null default 'pending' check (status in ('pending','queued','approved','rejected')),
   decision_note text,
   decided_at timestamptz,
   created_at timestamptz not null default now(),
@@ -107,9 +107,9 @@ begin
       raise exception 'No active % is assigned for this request route. Contact the Main Admin to complete official assignments.',v_labels[v_i];
     end if;
     insert into public.request_stage_approvals
-      (request_id,stage_key,role_key,sequence_no,faculty_id,assigned_auth_id)
+      (request_id,stage_key,role_key,sequence_no,faculty_id,assigned_auth_id,status)
     values
-      (new.id,v_stages[v_i],v_roles[v_i],v_i,v_faculty,v_assignee);
+      (new.id,v_stages[v_i],v_roles[v_i],v_i,v_faculty,v_assignee,case when v_i=1 then 'pending' else 'queued' end);
     if v_i = 1 and v_student_auth is not null then
       insert into public.request_notifications(request_id,recipient_auth_id,title,message)
       values(new.id,v_student_auth,'Request submitted',
@@ -206,12 +206,13 @@ begin
   end if;
 
   select * into v_next from public.request_stage_approvals
-  where request_id=v_stage.request_id and sequence_no>v_stage.sequence_no
+  where request_id=v_stage.request_id and sequence_no>v_stage.sequence_no and status='queued'
   order by sequence_no limit 1;
   if found then
     if v_next.assigned_auth_id is null then
       raise exception 'The next approval stage has no active assigned official';
     end if;
+    update public.request_stage_approvals set status='pending' where id=v_next.id;
     if v_student_auth is not null then
       insert into public.request_notifications(request_id,recipient_auth_id,title,message)
       values(v_request.id,v_student_auth,'Approval stage completed',
