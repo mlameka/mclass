@@ -50,6 +50,16 @@ create index if not exists request_approvals_assignee_idx
 
 alter table public.request_approvals enable row level security;
 
+-- Assigned Deans may read the student request details needed for their decisions.
+drop policy if exists rq_read_assigned_dean on public.requests;
+create policy rq_read_assigned_dean
+  on public.requests for select to authenticated
+  using (exists (
+    select 1 from public.request_approvals a
+    where a.request_id = requests.id
+      and a.assigned_auth_id = auth.uid()
+  ));
+
 drop policy if exists request_approvals_read_assigned on public.request_approvals;
 create policy request_approvals_read_assigned
   on public.request_approvals for select to authenticated
