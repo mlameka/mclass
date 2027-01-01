@@ -63,7 +63,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path=public
-as $
+as $function$
 declare
   v_event text;
 begin
@@ -93,7 +93,7 @@ begin
      old.charged,new.charged,auth.uid());
   return new;
 end;
-$;
+$function$;
 
 drop trigger if exists requests_audit_change on public.requests;
 create trigger requests_audit_change
