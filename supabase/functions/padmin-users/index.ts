@@ -90,11 +90,13 @@ Deno.serve(async (req: Request) => {
     if (b.action === "reset_student_password") {
       if (!isProgrammeAdmin) return reply({ ok: false, message: "Only an assigned Programme Admin can change a student's password" }, 403);
       const reg = String(b.reg_no || "").trim();
+      if (!reg) return reply({ ok: false, message: "Enter the student's registration number." }, 400);
       if (String(b.new_password || "").length < 4) return reply({ ok: false, message: "Password must contain at least 4 characters." }, 400);
       if (!me.course_group) return reply({ ok: false, message: "Your Programme Admin account has no assigned group. Password reset is blocked." }, 403);
       const { data: st, error: studentLookupError } = await admin.from("users").select("id,auth_id,course_group")
-        .eq("reg_no_lower", reg.toLowerCase()).eq("role", "student").limit(1);
+        .eq("reg_no_lower", reg.toLowerCase()).eq("role", "student").limit(2);
       if (studentLookupError) return reply({ ok: false, message: "Could not verify the student account. Password reset was blocked. " + studentLookupError.message }, 500);
+      if ((st || []).length > 1) return reply({ ok: false, message: "More than one student account matches this registration number. Password reset was blocked until the duplicate records are resolved." }, 409);
       const s = st && st[0];
       if (!s) return reply({ ok: false, message: "Student not found" }, 404);
       if (!s.course_group || s.course_group !== me.course_group)
