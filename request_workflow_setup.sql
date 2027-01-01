@@ -87,6 +87,8 @@ create policy request_notifications_mark_own
   on public.request_notifications for update to authenticated
   using (recipient_auth_id = auth.uid())
   with check (recipient_auth_id = auth.uid());
+revoke update on public.request_notifications from authenticated;
+grant update (read_at) on public.request_notifications to authenticated;
 
 -- Resolve one active Dean assigned to a faculty. If none exists, keep the
 -- approval unassigned rather than sending it to an unrelated official.
@@ -150,6 +152,9 @@ begin
 
     v_current_dean := public.mclass_request_dean_for_faculty(v_current_faculty);
     v_destination_dean := public.mclass_request_dean_for_faculty(v_destination_faculty);
+    if v_current_dean is null or v_destination_dean is null then
+      raise exception 'Both the current and destination faculties must have an active assigned Dean before this request can be submitted.';
+    end if;
 
     insert into public.request_approvals
       (request_id,stage_key,faculty_id,assigned_auth_id)
@@ -180,6 +185,9 @@ begin
     end if;
 
     v_current_dean := public.mclass_request_dean_for_faculty(v_current_faculty);
+    if v_current_dean is null then
+      raise exception 'An active Dean must be assigned to the student faculty before an exemption request can be submitted.';
+    end if;
     insert into public.request_approvals
       (request_id,stage_key,faculty_id,assigned_auth_id)
     values (new.id,'faculty_dean',v_current_faculty,v_current_dean);
