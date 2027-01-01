@@ -189,7 +189,11 @@ Deno.serve(async (req) => {
       if (!b.id) return reply({ ok: false, message: 'Missing details' }, 400)
       const { data: t, error: te } = await db.from('users').select('id,auth_id,role').eq('id', b.id).maybeSingle()
       if (te || !t) return reply({ ok: false, message: 'User not found' }, 404)
-      if (t.role !== 'student') return reply({ ok: false, message: 'Official and staff records cannot be deleted. Deactivate or retire the official and preserve their history.' }, 403)
+      const { data: assignedRoles, error: assignedRolesError } = await db.from('user_role_assignments')
+        .select('id').eq('user_id', t.id).limit(1)
+      if (assignedRolesError) return reply({ ok: false, message: 'Could not verify this account\'s role assignments. Deletion was blocked. ' + assignedRolesError.message }, 500)
+      if (t.role !== 'student' || (assignedRoles && assignedRoles.length > 0))
+        return reply({ ok: false, message: 'Official, staff and role-assigned records cannot be deleted. Deactivate or retire the official and preserve their history.' }, 403)
       if (t.auth_id) {
         const { error: authError } = await db.auth.admin.deleteUser(t.auth_id)
         if (authError) return reply({ ok: false, message: authError.message }, 400)
