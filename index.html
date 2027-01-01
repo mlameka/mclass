@@ -173,6 +173,15 @@ async function doLogin(){
   let {data:me,error:me_e}=await wait(sup.from('users').select('*').eq('auth_id',si.user.id).limit(1),'Account loading');
   if(me_e||!me||!me.length){await sup.auth.signOut();err.innerText='Account not set up correctly. Contact the administrator.';return}
   let f=me[0];
+  // Load every explicitly assigned active role. If the additive migration has
+  // not yet been applied, retain legacy single-role login behaviour.
+  let assignedRoles=[];
+  try{
+   let ar=await wait(sup.from('user_role_assignments').select('role_key').eq('user_id',f.id).eq('status','active'),'Role assignments');
+   assignedRoles=[...new Set((ar.data||[]).map(x=>String(x.role_key||'').trim().toLowerCase()).filter(Boolean))];
+  }catch(roleLoadError){console.warn('MCLASS multi-role assignments unavailable; using legacy role:',roleLoadError)}
+  if(!assignedRoles.length&&f.role)assignedRoles=[String(f.role).trim().toLowerCase().replace(/\\s+/g,'_')];
+  f.assigned_roles=assignedRoles;
   let {data:b,error:be}=await wait(sup.from('banned').select('reason').eq('reg_no',f.reg_no).limit(1),'Account status check');
   if(be)throw be;
   if(b&&b.length){await sup.auth.signOut();err.innerText='Account disabled: '+(b[0].reason||'Contact the administrator.');return}
@@ -182,6 +191,12 @@ async function doLogin(){
   sessionStorage.setItem('dev_tk',tk);beat();f.session_token=tk;cur=f;init();
  }catch(e){err.innerText='Login could not complete: '+(e&&e.message?e.message:String(e))}
  finally{if(loginButton){loginButton.disabled=false;loginButton.innerText='LOGIN'}}
+}
+function mclassHasRole(roleKey){
+ if(!cur)return false;
+ var key=String(roleKey||'').trim().toLowerCase().replace(/\\s+/g,'_');
+ var assigned=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];
+ return assigned.includes(key)||String(cur.role||'').trim().toLowerCase().replace(/\\s+/g,'_')===key;
 }
 function getMyGroups(){if(!cur||!cur.course_group)return[];return cur.course_group.split(',').map(s=>s.trim()).filter(Boolean)}
 function isProgrammeAdmin(){return !!cur&&['padmin','programme_admin','programme admin','program_admin','program admin'].includes(String(cur.role||'').trim().toLowerCase())}
@@ -211,7 +226,13 @@ async function refreshCurrentUser(){
  // Keep the current browser's session token while accepting changed profile,
  // tuition, group and role fields from the database.
  const oldToken=cur.session_token;
- cur=Object.assign({},cur,data,{session_token:oldToken});
+ var assignedRoles=[];
+ try{
+  const ar=await sup.from('user_role_assignments').select('role_key').eq('user_id',data.id).eq('status','active');
+  if(!ar.error)assignedRoles=[...new Set((ar.data||[]).map(x=>String(x.role_key||'').trim().toLowerCase()).filter(Boolean))];
+ }catch(e){console.warn('Could not refresh assigned roles',e)}
+ if(!assignedRoles.length&&data.role)assignedRoles=[String(data.role).trim().toLowerCase().replace(/\\s+/g,'_')];
+ cur=Object.assign({},cur,data,{assigned_roles:assignedRoles,session_token:oldToken});
  ui.innerText=cur.reg_no;
  ri.innerText=(cur.role||'').toUpperCase();
  const pct=Number(cur.tuition_pct||0);
