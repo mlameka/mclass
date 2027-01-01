@@ -64,7 +64,7 @@ create policy pinfo_padmin on public.programme_info for all to authenticated
   using (mc_has_role('padmin') and course_group = mc_group()) with check (mc_has_role('padmin') and course_group = mc_group());
 
 drop policy if exists sm_read on public.student_modules;
-create policy sm_read on public.student_modules for select to authenticated using (reg_no = mc_reg() or (mc_has_role('padmin') or mc_has_role('admin') or mc_has_role('lecturer')));
+create policy sm_read on public.student_modules for select to authenticated using (reg_no = mc_reg() or mc_has_role('padmin') or mc_has_role('lecturer'));
 drop policy if exists sm_insert on public.student_modules;
 create policy sm_insert on public.student_modules for insert to authenticated with check (mc_role()='student' and reg_no = mc_reg());
 drop policy if exists sm_delete on public.student_modules;
