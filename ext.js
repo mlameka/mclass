@@ -174,10 +174,16 @@ function watchUserList(){
 
 /* ---------- 5. Main admin layout changes ---------- */
 function adminLayout(){
- if(typeof cur==='undefined'||!cur||cur.role!=='admin')return;
- // attendance tab and mark-all button belong to programme admins now
- qa('.sidebar button').forEach(function(b){if(/tab\('attendance'\)/.test(b.getAttribute('onclick')||''))b.style.display='none'});
- qa('button').forEach(function(b){if(/markAllToday/.test(b.getAttribute('onclick')||''))b.style.display='none'});
+ if(typeof cur==='undefined'||!cur)return;
+ var assigned=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];
+ var mainAdmin=assigned.length?assigned.indexOf('admin')>=0:String(cur.role||'').trim().toLowerCase()==='admin';
+ if(!mainAdmin)return;
+ var hasLecturer=assigned.length?assigned.indexOf('lecturer')>=0:String(cur.role||'').trim().toLowerCase()==='lecturer';
+ // Main Admin alone does not receive lecturer attendance controls; an explicitly assigned Lecturer retains them.
+ if(!hasLecturer){
+  qa('.sidebar button').forEach(function(b){if(/tab\('attendance'\)/.test(b.getAttribute('onclick')||''))b.style.display='none'});
+  qa('button').forEach(function(b){if(/markAllToday/.test(b.getAttribute('onclick')||''))b.style.display='none'});
+ }
  // semester dates and "set all tuition to zero" move to the Settings tab
  var sem=$('semesterBox'),set=$('adminSettingsOnly');
  if(sem&&set&&sem.parentNode!==set){
@@ -188,7 +194,7 @@ function adminLayout(){
 function wrapTab(){
  var t0=window.tab;if(typeof t0!=='function'||t0._mc)return;
  window.tab=function(n){
-  if(n==='attendance'&&typeof cur!=='undefined'&&cur&&cur.role==='admin')n='home';
+  if(n==='attendance'&&typeof cur!=='undefined'&&cur){var assigned=Array.isArray(cur.assigned_roles)?cur.assigned_roles:[];var mainAdmin=assigned.length?assigned.indexOf('admin')>=0:String(cur.role||'').trim().toLowerCase()==='admin';var hasLecturer=assigned.length?assigned.indexOf('lecturer')>=0:String(cur.role||'').trim().toLowerCase()==='lecturer';if(mainAdmin&&!hasLecturer)n='home';}
   var r=t0.apply(this,arguments);
   setTimeout(function(){scanTables();scanLists();drawTuCircle()},250);
   return r;
