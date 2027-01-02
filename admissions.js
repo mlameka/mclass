@@ -65,6 +65,49 @@ async function applicantDesk(){
  root.querySelectorAll('[data-appfee]').forEach(b=>b.onclick=async()=>{const method=prompt('Payment method: bank, mtn, airtel, card or other','mtn');if(!method)return;const providerRef=prompt('Enter bank/mobile-money transaction reference if available, or leave blank:','')||'';const {error}=await sup.rpc('admissions_submit_payment_claim',{p_application_id:b.dataset.appfee,p_fee_type:'application',p_method:method.toLowerCase(),p_evidence_url:null,p_provider_reference:providerRef});if(error)return alert(error.message);const {data:pay}=await sup.from('admissions_fee_payments').select('payment_reference,amount').eq('application_id',b.dataset.appfee).eq('fee_type','application').order('created_at',{ascending:false}).limit(1);alert('Payment reference: '+(pay&&pay[0]?pay[0].payment_reference:'created')+'\\nAmount: '+(pay&&pay[0]?money(pay[0].amount):'see invoice')+'\\nPay using the university instructions. Bursar verification is still required.');applicantDesk();});
  root.querySelectorAll('[data-submitapp]').forEach(b=>b.onclick=async()=>{const {error}=await sup.rpc('admissions_submit_application',{p_application_id:b.dataset.submitapp});if(error)return alert(error.message);alert('Application submitted to Admissions.');applicantDesk();});for(const a of (apps||[])){const host=$('admOffer_'+a.id);if(!host)continue;const {data:payments}=await sup.from('admissions_fee_payments').select('fee_type,payment_reference,amount,status,payment_method,created_at,bursar_note').eq('application_id',a.id).order('created_at',{ascending:false});if(payments&&payments.length){const ph=document.createElement('div');ph.className='adm-box';ph.innerHTML='<b>Payment history</b>'+payments.map(p=>'<p>'+esc(p.fee_type)+' · '+esc(p.payment_reference)+' · '+money(p.amount)+' · <span class="adm-pill">'+esc(p.status)+'</span><br><span class="adm-muted">'+new Date(p.created_at).toLocaleString()+' · '+esc(p.payment_method||'')+(p.bursar_note?' · '+esc(p.bursar_note):'')+'</span></p>').join('');host.appendChild(ph);}const {data:offers}=await sup.from('admissions_offers').select('*').eq('application_id',a.id).order('issued_at',{ascending:false});(offers||[]).forEach(o=>{const card=document.createElement('div');card.className='adm-box';card.innerHTML='<b>Admission offer: '+esc(o.programme)+'</b><p>Faculty: '+esc(o.faculty||'-')+' · Department: '+esc(o.department||'-')+'</p><p>Reference: '+esc(o.offer_reference)+' · Status: '+esc(o.offer_status)+'</p>'+(o.offer_status==='issued'?'<button class="btn btn-green" data-accept="'+o.id+'">Accept offer</button> <button class="btn" data-decline="'+o.id+'">Decline offer</button>':(o.offer_status==='accepted'?'<button class="btn btn-green" data-regfee="'+a.id+'">Create registration-fee payment claim</button>':''));host.appendChild(card);});}root.querySelectorAll('[data-accept],[data-decline]').forEach(b=>b.onclick=async()=>{const {error}=await sup.rpc('admissions_respond_offer',{p_offer_id:b.dataset.accept||b.dataset.decline,p_accept:!!b.dataset.accept});if(error)return alert(error.message);alert('Admission offer response saved.');applicantDesk();});root.querySelectorAll('[data-regfee]').forEach(b=>b.onclick=async()=>{const method=prompt('Payment method: bank, mtn, airtel, card or other','mtn');if(!method)return;const providerRef=prompt('Enter bank/mobile-money transaction reference if available, or leave blank:','')||'';const {error}=await sup.rpc('admissions_submit_payment_claim',{p_application_id:b.dataset.regfee,p_fee_type:'registration',p_method:method.toLowerCase(),p_evidence_url:null,p_provider_reference:providerRef});if(error)return alert(error.message);const {data:pay}=await sup.from('admissions_fee_payments').select('payment_reference,amount').eq('application_id',b.dataset.regfee).eq('fee_type','registration').order('created_at',{ascending:false}).limit(1);alert('Registration payment reference: '+(pay&&pay[0]?pay[0].payment_reference:'created')+'\\nAmount: '+(pay&&pay[0]?money(pay[0].amount):'see invoice')+'\\nBursar verification is required.');applicantDesk();});
 }
+async function registrationDesk(){
+ const host=$('admRegistrationQueue');if(!host)return;
+ const {data,error}=await sup.from('admissions_student_conversion_queue').select('*,admissions_applications(application_no,full_name,email,phone)').order('created_at',{ascending:false}).limit(100);
+ if(error){host.innerHTML='<p>Could not load registration queue: '+esc(error.message)+'</p>';return;}
+ const rows=data||[];
+ host.innerHTML=rows.length?rows.map(q=>{
+  const app=q.admissions_applications||{};
+  let action='';
+  if(hasRole('faculty_registrar')&&q.status==='awaiting_faculty_verification'){
+   action='<label>Assigned student registration number</label><input id="reg_'+q.id+'" placeholder="Enter approved student ID"><button class="btn btn-green" data-facverify="'+q.id+'">Complete faculty verification</button>';
+  }else if(hasRole('academic_registrar')&&q.status==='awaiting_academic_registrar'){
+   action='<button class="btn btn-green" data-academicapprove="'+q.id+'">Approve final registration</button>';
+  }else if(hasRole('academic_registrar')&&q.status==='ready_for_account'){
+   action='<button class="btn btn-green" data-completereg="'+q.id+'">Create student account and complete registration</button>';
+  }
+  return '<div class="adm-box"><div class="adm-row"><b>'+esc(app.application_no||'Application')+'</b><span class="adm-pill">'+esc(q.status.replace(/_/g,' ').toUpperCase())+'</span></div>'+
+   '<p>'+esc(app.full_name||'Applicant')+' · '+esc(app.email||'')+'</p><p>'+esc(q.programme||'')+' · '+esc(q.faculty||'Faculty pending')+' · '+esc(q.department||'Department pending')+'</p>'+
+   '<p>Student ID: '+esc(q.assigned_reg_no||'Not yet assigned')+'</p>'+action+'</div>';
+ }).join(''):'<p class="adm-muted">No student registrations are waiting in your authorized queue.</p>';
+ host.querySelectorAll('[data-facverify]').forEach(b=>b.onclick=async()=>{
+  const reg=$('reg_'+b.dataset.facverify).value.trim();
+  if(!reg)return alert('Enter the approved student registration number.');
+  b.disabled=true;
+  const {error}=await sup.rpc('admissions_faculty_verify_registration',{p_queue_id:b.dataset.facverify,p_assigned_reg_no:reg});
+  if(error){b.disabled=false;return alert(error.message);}
+  alert('Faculty verification completed. The Academic Registrar has been notified.');
+  registrationDesk();
+ });
+ host.querySelectorAll('[data-academicapprove]').forEach(b=>b.onclick=async()=>{
+  b.disabled=true;
+  const {error}=await sup.rpc('admissions_academic_approve_registration',{p_queue_id:b.dataset.academicapprove});
+  if(error){b.disabled=false;return alert(error.message);}
+  alert('Final registration approved. The student account is ready to be created.');
+  registrationDesk();
+ });
+ host.querySelectorAll('[data-completereg]').forEach(b=>b.onclick=async()=>{
+  b.disabled=true;
+  const {data,error}=await sup.functions.invoke('admissions-registration',{body:{queue_id:b.dataset.completereg}});
+  if(error||!data||!data.ok){b.disabled=false;return alert((data&&data.message)||(error&&error.message)||'Student registration could not be completed.');}
+  alert('Student registration completed. Student ID: '+data.reg_no);
+  registrationDesk();
+ });
+}
 async function notificationInbox(){
  const host=$('admNotifications');if(!host)return;
  const {data,error}=await sup.from('admissions_notifications').select('*').order('created_at',{ascending:false}).limit(40);
@@ -75,11 +118,12 @@ async function render(){
  if(!$('admRoot'))return;styles();const r=$('admRoot');
  let html='<h2>Admissions & Student Registration</h2><div id="admNotifications"></div>';
  if(staff())html+=box('Admissions Office','<div id="admApplications">Loading applications…</div>');
+ if(hasRole('academic_registrar')||hasRole('faculty_registrar'))html+=box('Student Registration Queue','<div id="admRegistrationQueue">Loading registration queue…</div>');
  if(bursar())html+=box('Bursar · Admissions payments','<div id="admPayments">Loading payment claims…</div>');
  if(bursar())html+=box('Admissions fee configuration','<div id="admFees">Loading fee schedules…</div>');
  if(applicant())html+=box('Applicant portal','<div id="admApplicant">Loading your applications…</div>');
  r.innerHTML=html;
- if(staff())await applicationDesk();if(bursar()){await paymentDesk();await feeSettings();}if(applicant())await applicantDesk();await notificationInbox();
+ if(staff())await applicationDesk();if(hasRole('academic_registrar')||hasRole('faculty_registrar'))await registrationDesk();if(bursar()){await paymentDesk();await feeSettings();}if(applicant())await applicantDesk();await notificationInbox();
 }
 function wrap(){
  addNav();const old=window.tab;if(typeof old==='function'&&!old._admissions){window.tab=function(n){if(n==='admissions'){addNav();document.querySelectorAll('.content > div').forEach(d=>d.style.display='none');$('t-admissions').style.display='block';document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));$('tAdmissionsNav')?.classList.add('active');render();return;}return old.apply(this,arguments)};window.tab._admissions=true;}
