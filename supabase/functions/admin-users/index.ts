@@ -151,9 +151,10 @@ Deno.serve(async (req) => {
       const pw = String(b.password || '')
       if (!b.id || !pw) return reply({ ok: false, message: 'Missing details' }, 400)
       if (pw.length < 4) return reply({ ok: false, message: 'Password must contain at least 4 characters' }, 400)
-      const { data: t, error: te } = await db.from('users').select('id,auth_id').eq('id', b.id).maybeSingle()
+      const { data: t, error: te } = await db.from('users').select('id,auth_id,role').eq('id', b.id).maybeSingle()
       if (te) return reply({ ok: false, message: 'Could not verify the target account. Password reset was blocked. ' + te.message }, 500)
       if (!t) return reply({ ok: false, message: 'User not found' }, 404)
+      if (['vc','chancellor'].includes(String(t.role || '').toLowerCase())) return reply({ ok: false, message: 'Built-in Chancellor and Vice Chancellor accounts are outside Main Admin account management.' }, 403)
       if (!t.auth_id) {
         return reply({ ok: false, message: 'This account has no linked Supabase login. Password reset was blocked; no password was stored in the users table.' }, 409)
       }
@@ -168,6 +169,7 @@ Deno.serve(async (req) => {
       const { data: target, error } = await db.from('users').select('id,auth_id,role').eq('id', b.id).maybeSingle()
       if (error) return reply({ ok: false, message: 'Could not verify the target account. Account status change was blocked. ' + error.message }, 500)
       if (!target) return reply({ ok: false, message: 'User not found' }, 404)
+      if (['vc','chancellor'].includes(String(target.role || '').toLowerCase())) return reply({ ok: false, message: 'Built-in Chancellor and Vice Chancellor accounts are outside Main Admin account management.' }, 403)
       const { data: targetAnyAssignment, error: targetAssignmentLookupError } = await db.from('user_role_assignments')
         .select('id').eq('user_id', target.id).limit(1).maybeSingle()
       if (targetAssignmentLookupError) return reply({ ok: false, message: targetAssignmentLookupError.message }, 500)
