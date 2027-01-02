@@ -94,7 +94,7 @@ async function applyAssignmentExpiry(){
 }
 async function loadCoursework(){
  var q=await sup.from('coursework').select('*').order('deadline',{ascending:true});
- var all=(q.data||[]).filter(function(x){try{return examBelongsToStudentGroup(x,cur)}catch(e){return true}});
+ var all=(q.data||[]).filter(function(x){try{return examBelongsToStudentGroup(x,cur)}catch(e){return false}});
  var mine=await sup.from('coursework_answers').select('coursework_id').eq('reg_no',cur.reg_no);
  var done={};(mine.data||[]).forEach(function(a){done[a.coursework_id]=1});
  var now=new Date(),act=[],notices=[];
