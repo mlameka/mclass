@@ -48,7 +48,9 @@ begin
   if coalesce(array_length(v_recipients,1),0)=0 then raise exception 'Select at least one recipient'; end if;
   if p_mail_type='individual' and array_length(v_recipients,1)<>1 then raise exception 'Individual mail must have exactly one recipient'; end if;
   if p_mail_type='group' then
-   if v_is_student then raise exception 'Students cannot send group mail'; end if;
+   if v_is_student and not public.mclass_is_active_student_leader() then
+    raise exception 'Only active elected Student Leaders may send group mail';
+   end if;
    if (select count(*) from public.users u where u.id=any(v_recipients)) <> array_length(v_recipients,1) then
     raise exception 'One or more group recipients could not be verified';
    end if;
