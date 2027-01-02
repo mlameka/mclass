@@ -40,7 +40,7 @@ window.loadMclassMail=async function(){
    const group=$('omGroup').value.trim(),year=$('omYear').value.trim(),semester=$('omSemester').value.trim();
    if(!group||!year||!semester){status.textContent='Type the course group, year of study and semester.';return}
    if(!/^[1-9][0-9]*$/.test(year)||!/^[1-9][0-9]*$/.test(semester)){status.textContent='Year and semester must be positive whole numbers.';return}
-   if(isStudent){status.textContent='Students cannot send group mail; use an individual message to an authorised official.';return}
+   if(isStudent&&!isStudentLeader){status.textContent='Only active elected Student Leaders may send group mail.';return}
    ids=all.filter(u=>role(u)==='student'&&groups(u).some(g=>g.toLowerCase()===group.toLowerCase())&&String(Number(u.year_of_study)||0)===year&&String(Number(u.semester)||0)===semester).map(u=>u.id);
    if(!ids.length){status.textContent='No registered students are currently assigned to that exact group, year and semester.';return}
   }
