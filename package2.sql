@@ -33,12 +33,12 @@ where not exists (select 1 from public.grade_scale);
 create table if not exists public.coursework(
   id uuid primary key default gen_random_uuid(),
   title text not null, module text, description text, file_link text, course_group text,
-  start_at timestamptz, deadline timestamptz not null, university text default 'Gulu',
+  start_at timestamptz, deadline timestamptz not null, university text default 'PEARLBRIDGE UNIVERSITY',
   created_at timestamptz default now());
 create table if not exists public.coursework_answers(
   id uuid primary key default gen_random_uuid(),
   coursework_id uuid references public.coursework(id) on delete cascade,
-  reg_no text not null, name text, course_group text, answer_link text, university text default 'Gulu',
+  reg_no text not null, name text, course_group text, answer_link text, university text default 'PEARLBRIDGE UNIVERSITY',
   created_at timestamptz default now());
 
 -- marks: one row per student, kind, module and academic year
