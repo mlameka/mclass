@@ -15,7 +15,9 @@ window.loadMclassMail=async function(){
   sup.from('users').select('id,reg_no,name,role,course_group,year_of_study,semester').limit(3000)
  ]);
  if(ie||se||de){host.innerHTML='<p class="warn">Official Mail could not load: '+esc((ie||se||de).message)+'</p>';return}
- const all=directory||[],myGroups=groups(me);\n const {data:leaderFlag,error:leaderCheckError}=await sup.rpc('mclass_is_active_student_leader');\n const isStudentLeader=!leaderCheckError&&leaderFlag===true;
+ const all=directory||[],myGroups=groups(me);
+ const {data:leaderFlag,error:leaderCheckError}=await sup.rpc('mclass_is_active_student_leader');
+ const isStudentLeader=!leaderCheckError&&leaderFlag===true;
  const staff=['admin','vc','chancellor','lecturer','bursar','academic_registrar','faculty_registrar','admissions_officer','dean','dean_of_students','hod','librarian','internal_auditor','padmin','programme_admin','program_admin'];
  const candidates=all.filter(u=>{
   if(String(u.id)===String(me.id))return false;
