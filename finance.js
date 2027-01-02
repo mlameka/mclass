@@ -30,7 +30,8 @@ function staffPanel(){
  if(!$('t-finance')){
   var html='<div id="t-finance" class="card" style="display:none"><h3>💼 Finance & Audit</h3><p style="color:#475569;font-size:13px">Controlled financial records. Payment transactions are read-only in this workspace; only trusted payment integrations can record or confirm collections.</p>'+
   section('Active university bank account','financeBank','Loading bank details…')+
-  section('Payment ledger','financeLedger','Loading transactions…')+
+  (hasFinanceRole('bursar')?section('Record verified student payment','financeRecordPayment','<p>Enter a receipt only after checking the official bank statement or trusted payment-provider record.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px"><input id="verifiedPayReg" placeholder="Student registration number"><input id="verifiedPayRef" placeholder="Unique payment reference"><select id="verifiedPayProvider"><option value="bank">Bank</option><option value="mtn">MTN Mobile Money</option><option value="airtel">Airtel Money</option><option value="flutterwave">Flutterwave</option><option value="pawapay">PawaPay</option><option value="pesapal">Pesapal</option><option value="other">Other</option></select><input id="verifiedPayAmount" type="number" min="1" step="1" placeholder="Gross amount (UGX)"><input id="verifiedPayFee" type="number" min="0" step="1" value="0" placeholder="Provider fee (UGX)"><input id="verifiedPayProviderRef" placeholder="Provider transaction ID (optional)"></div><button class="btn btn-blue" style="margin-top:8px" onclick="financeRecordVerifiedPayment()">Record verified payment</button><p id="verifiedPayMessage" role="status"></p>'):'')+
+   section('Payment ledger','financeLedger','Loading transactions…')+
   (['internal_auditor','vc','chancellor'].some(hasFinanceRole)?section('Audit trail','financeAudit','Loading audit events…'):'')+
   section('Bank account change approvals','financeBankRequests','Loading requests…')+
   '</div>';
@@ -100,7 +101,25 @@ window.financeImplement=async function(id){
  if(!confirm('Implement this Chancellor-approved bank account change in MCLASS?'))return;
  var r=await sup.rpc('finance_implement_bank_change',{p_request_id:id});if(r.error){alert('Implementation failed: '+r.error.message);return}await loadRequests();await loadBank();await loadAudit();alert('Approved bank account change implemented in MCLASS.');
 };
-async function openFinance(){
+window.financeRecordVerifiedPayment=async function(){
+  if(!hasFinanceRole('bursar')){alert('Only the university Bursar can record verified receipts.');return}
+  var msg=$('verifiedPayMessage');
+  var reg=$('verifiedPayReg').value.trim(),ref=$('verifiedPayRef').value.trim();
+  var provider=$('verifiedPayProvider').value,amount=Number($('verifiedPayAmount').value);
+  var fee=Number($('verifiedPayFee').value||0),providerRef=$('verifiedPayProviderRef').value.trim();
+  if(!reg||!ref||!Number.isFinite(amount)||amount<=0||!Number.isFinite(fee)||fee<0||fee>amount){msg.textContent='Enter a student ID, unique receipt reference and valid amount/fee.';return}
+  if(!confirm('Confirm that you checked this receipt against the official bank or payment-provider record?'))return;
+  msg.textContent='Recording verified payment…';
+  var r=await sup.rpc('finance_record_verified_payment',{p_reg_no:reg,p_payment_reference:ref,p_provider:provider,p_gross_amount:amount,p_provider_fee:fee,p_provider_transaction_id:providerRef||null});
+  if(r.error){msg.textContent='Payment not recorded: '+r.error.message;return}
+  var d=r.data||{};
+  msg.textContent='Payment recorded. Previous balance applied: '+money(d.applied_to_previous_balance)+'. Current semester applied: '+money(d.applied_to_current_semester)+'.';
+  ['verifiedPayReg','verifiedPayRef','verifiedPayAmount','verifiedPayProviderRef'].forEach(function(id){$(id).value=''});
+  $('verifiedPayFee').value='0';
+  await Promise.all([loadTransactions(false),loadAudit()]);
+  await loadFinancialHome();
+ };
+ async function openFinance(){
  await Promise.all([loadBank(),loadTransactions(false),loadAudit(),loadRequests()]);
 }
 
