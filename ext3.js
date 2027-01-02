@@ -175,7 +175,43 @@ function cardHtml(x){
 
 /* ---------- Dean approvals and Bursar fee configuration ---------- */
 var PENDING={};
+
+/* ---------- institutional academic structure configuration ---------- */
+async function loadStructureConfiguration(){
+ var isAdmin=hasRole('admin'),isAR=hasRole('academic_registrar');
+ var root=isAdmin?$('mclassStructureAdmin'): $('mclassProgrammeMap');
+ if(!root||(!isAdmin&&!isAR))return;
+ var f=await sup.from('mclass_faculties').select('id,name,code').eq('is_active',true).order('name');
+ var d=await sup.from('mclass_departments').select('id,faculty_id,name,code').eq('is_active',true).order('name');
+ var groups=await sup.from('course_groups').select('name').order('name');
+ if(f.error||d.error||groups.error){root.innerHTML='<div class="mc-cap">Could not load institutional structure: '+esc((f.error||d.error||groups.error).message)+'</div>';return}
+ var faculties=f.data||[],departments=d.data||[],programmes=(groups.data||[]).filter(function(x){return String(x.name).toLowerCase()!=='all'});
+ if(isAdmin){
+  root.innerHTML='<h4>FACULTIES &amp; DEPARTMENTS</h4><p class="mc-cap">Main Admin establishes the official structure. The Academic Registrar links programmes to their faculty and department.</p>'+
+   '<div class="rq-item"><b>ADD FACULTY</b><input id="mcsFacultyName" placeholder="Faculty name"><input id="mcsFacultyCode" placeholder="Faculty code (optional)"><button class="btn btn-green" id="mcsSaveFaculty">SAVE FACULTY</button></div>'+
+   '<div class="rq-item"><b>ADD DEPARTMENT</b><select id="mcsDepartmentFaculty"><option value="">Select faculty</option>'+faculties.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join('')+'</select><input id="mcsDepartmentName" placeholder="Department name"><input id="mcsDepartmentCode" placeholder="Department code (optional)"><button class="btn btn-green" id="mcsSaveDepartment">SAVE DEPARTMENT</button></div>'+
+   '<div class="rq-item"><b>REGISTERED FACULTIES</b>'+(faculties.length?faculties.map(function(x){return '<div class="rq-line">'+esc(x.name)+(x.code?' ('+esc(x.code)+')':'')+'</div>'}).join(''):'<div class="mc-cap">No faculties configured yet.</div>')+'</div>'+
+   '<div class="rq-item"><b>REGISTERED DEPARTMENTS</b>'+(departments.length?departments.map(function(x){var fac=faculties.filter(function(y){return y.id===x.faculty_id})[0];return '<div class="rq-line">'+esc(x.name)+' — '+esc(fac?fac.name:'Faculty unavailable')+'</div>'}).join(''):'<div class="mc-cap">No departments configured yet.</div>')+'</div>';
+  $('mcsSaveFaculty').onclick=async function(){var name=$('mcsFacultyName').value.trim(),code=$('mcsFacultyCode').value.trim();if(name.length<3)return alert('Enter the full faculty name.');this.disabled=true;var z=await sup.rpc('mclass_admin_save_faculty',{p_name:name,p_code:code||null,p_faculty_id:null});this.disabled=false;if(z.error)return alert(z.error.message);alert('Faculty saved.');loadStructureConfiguration()};
+  $('mcsSaveDepartment').onclick=async function(){var faculty=$('mcsDepartmentFaculty').value,name=$('mcsDepartmentName').value.trim(),code=$('mcsDepartmentCode').value.trim();if(!faculty||name.length<2)return alert('Select a faculty and enter a department name.');this.disabled=true;var z=await sup.rpc('mclass_admin_save_department',{p_faculty_id:faculty,p_name:name,p_code:code||null,p_department_id:null});this.disabled=false;if(z.error)return alert(z.error.message);alert('Department saved.');loadStructureConfiguration()};
+ }else{
+  var mappings=await sup.from('mclass_programme_faculties').select('programme_name,faculty_id,department_id').eq('is_active',true).order('programme_name');
+  if(mappings.error){root.innerHTML='<div class="mc-cap">Could not load programme mappings: '+esc(mappings.error.message)+'</div>';return}
+  root.innerHTML='<h4>PROGRAMME → FACULTY → DEPARTMENT MAPPING</h4><p class="mc-cap">Map each official programme group to its owning faculty and department. HOD request routing depends on this mapping and an active HOD assignment for that exact department.</p>'+
+   '<div class="rq-item"><label>Programme</label><select id="mcpProgramme"><option value="">Select programme</option>'+programmes.map(function(x){return '<option value="'+esc(x.name)+'">'+esc(x.name)+'</option>'}).join('')+'</select><label>Faculty</label><select id="mcpFaculty"><option value="">Select faculty</option>'+faculties.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join('')+'</select><label>Department</label><select id="mcpDepartment"><option value="">Select department</option></select><button class="btn btn-green" id="mcpSave">SAVE PROGRAMME MAPPING</button></div>'+
+   '<div class="rq-item"><b>ACTIVE PROGRAMME MAPPINGS</b>'+(mappings.data.length?mappings.data.map(function(x){var fac=faculties.filter(function(y){return y.id===x.faculty_id})[0],dep=departments.filter(function(y){return y.id===x.department_id})[0];return '<div class="rq-line">'+esc(x.programme_name)+' → '+esc(fac?fac.name:'Faculty missing')+' / '+esc(dep?dep.name:'Department missing')+'</div>'}).join(''):'<div class="mc-cap">No programme mappings configured yet.</div>')+'</div>';
+  function refreshDepartments(){var fid=$('mcpFaculty').value,opts=departments.filter(function(x){return x.faculty_id===fid});$('mcpDepartment').innerHTML='<option value="">Select department</option>'+opts.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join('')}
+  $('mcpFaculty').onchange=refreshDepartments;
+  $('mcpSave').onclick=async function(){var programme=$('mcpProgramme').value,faculty=$('mcpFaculty').value,department=$('mcpDepartment').value;if(!programme||!faculty||!department)return alert('Select a programme, faculty and department.');this.disabled=true;var z=await sup.rpc('mclass_academic_registrar_map_programme',{p_programme_name:programme,p_faculty_id:faculty,p_department_id:department});this.disabled=false;if(z.error)return alert(z.error.message);alert('Programme mapping saved.');loadStructureConfiguration()};
+ }
+}
+function buildStructureConfiguration(){
+ if(hasRole('admin')){var s=$('t-settings');if(s&&!$('mclassStructureAdmin')){var p=document.createElement('div');p.id='mclassStructureAdmin';p.className='rq-item';p.style.marginTop='18px';s.appendChild(p);loadStructureConfiguration()}}
+ if(hasRole('academic_registrar')){var h=$('t-home');if(h&&!$('mclassProgrammeMap')){var p=document.createElement('div');p.id='mclassProgrammeMap';p.className='rq-item';p.style.marginTop='18px';var t=h.querySelector('h3');if(t&&t.parentNode)t.parentNode.insertBefore(p,t.nextSibling);else h.appendChild(p);loadStructureConfiguration()}}
+}
+
 function buildAdmin(){
+ buildStructureConfiguration();
  var h=$('t-home');
  if((hasRole('dean')||hasRole('bursar')||hasRole('academic_registrar')||hasRole('hod')||hasRole('admissions_officer')||hasRole('faculty_registrar')||hasRole('librarian'))&&h&&!$('rqOfficialNotifications')){var n=document.createElement('div');n.id='rqOfficialNotifications';n.style.margin='12px 0';var title=h.querySelector('h3');if(title)title.parentNode.insertBefore(n,title.nextSibling);else h.appendChild(n)}
  if(['hod','dean','admissions_officer','faculty_registrar','librarian','academic_registrar'].some(function(r){return hasRole(r)})&&h&&!$('rqStageInbox')){var si=document.createElement('div');si.id='rqStageInbox';si.style.margin='12px 0';var nt=$('rqOfficialNotifications');if(nt&&nt.parentNode)nt.parentNode.insertBefore(si,nt.nextSibling);else h.appendChild(si)}
