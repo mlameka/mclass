@@ -208,6 +208,7 @@ function restrictFinancialNavigation(){
   if(!isFinanceOnly())return;
   var allowed={th:true,tfinance:true,tset:true,tmail:true,telections:true,ta:false};
   if(hasFinanceRole('bursar'))allowed.tbu=true;
+  if(hasFinanceRole('vc')||hasFinanceRole('chancellor')){allowed.tnews=true;allowed.thistory=true;}
   var sidebar=$('sb');if(!sidebar)return;
   sidebar.querySelectorAll('button').forEach(function(b){
    if(/doLogout/.test(b.getAttribute('onclick')||'')){b.style.removeProperty('display');return}
@@ -224,6 +225,7 @@ function restrictFinancialNavigation(){
   window.tab=function(n){
    var permitted=['home','finance','settings','mail','elections'];
    if(hasFinanceRole('bursar'))permitted.push('bursar');
+   if(hasFinanceRole('vc')||hasFinanceRole('chancellor'))permitted.push('news','history');
    if(isFinanceOnly()&&permitted.indexOf(n)<0)return;
    return originalTab.apply(this,arguments);
   };
