@@ -12,7 +12,8 @@ BEGIN
       AND p.proname IN (
         'generate_daily_timetable_lectures',
         'mclass_create_daily_lectures',
-        'mark_all_present_today'
+        'mark_all_present_today',
+        'mclass_write_attendance'
       )
   LOOP
     v_def := pg_get_functiondef(r.oid);
@@ -37,7 +38,8 @@ BEGIN
 END
 $$;
 
--- These are cron-maintenance functions, not end-user RPCs.
+-- These are cron-maintenance or unused legacy RPCs, not end-user RPCs.
 REVOKE EXECUTE ON FUNCTION public.generate_daily_timetable_lectures() FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.mclass_create_daily_lectures() FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.mc_finalize_due_elections() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.mclass_write_attendance(text,text,uuid,text) FROM PUBLIC, anon, authenticated;
