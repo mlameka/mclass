@@ -1,67 +1,60 @@
 (function(){
 'use strict';
-var $=id=>document.getElementById(id);
-var esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-var groupsOf=u=>String(u&&u.course_group||'').split(',').map(x=>x.trim()).filter(Boolean);
-var roleOf=u=>String(u&&u.role||'').trim().toLowerCase();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const role=u=>String(u&&u.role||'').toLowerCase();
+const groups=u=>String(u&&u.course_group||'').split(',').map(x=>x.trim()).filter(Boolean);
 window.loadMclassMail=async function(){
- var host=$('mailContent');if(!host)return;if(typeof cur==='undefined'||!cur){host.innerHTML='<div class="warn">Please sign in to MCLASS before opening Official Mail.</div>';return;}
- host.innerHTML='<p>Loading official messages and recipient directory…</p>';
- var me=cur,myRole=roleOf(me),myGroups=groupsOf(me);
- var {data:inbox,error}=await sup.from('mail_recipients').select('id,read_at,message_id,recipient_type,mail_messages(id,sender_name,sender_role,subject,body,document_type,created_at)').eq('recipient_user_id',me.id).order('id',{ascending:false}).limit(100);
- if(error){host.innerHTML='<div class="warn">Mail setup is not ready or access was denied: '+esc(error.message)+'. Run the updated vc_mail_setup.sql in Supabase.</div>';return}
- var {data:sent,error:se}=await sup.from('mail_messages').select('id,sender_name,sender_role,subject,body,document_type,created_at').eq('sender_user_id',me.id).order('created_at',{ascending:false}).limit(100);
- if(se){host.innerHTML='<div class="warn">Could not load sent messages: '+esc(se.message)+'</div>';return}
- var {data:directory,error:de}=await sup.from('users').select('id,reg_no,reg_no_lower,name,role,course_group').limit(2000);
- if(de){host.innerHTML='<div class="warn">Could not load the MCLASS recipient directory: '+esc(de.message)+'</div>';return}
- var {data:winnerRows,error:we}=await sup.from('election_winners').select('winner_candidate_id').eq('result_status','winner').eq('leader_active',true);
- if(we){host.innerHTML='<div class="warn">Could not verify elected student leaders: '+esc(we.message)+'</div>';return}
- var winnerCandidateIds=(winnerRows||[]).map(w=>w.winner_candidate_id).filter(Boolean),leaderIds=new Set();
- if(winnerCandidateIds.length){var {data:leaderCandidates,error:le}=await sup.from('election_candidates').select('id,candidate_user_id').in('id',winnerCandidateIds);if(le){host.innerHTML='<div class="warn">Could not load elected leader accounts: '+esc(le.message)+'</div>';return}(leaderCandidates||[]).forEach(c=>{if(c.candidate_user_id)leaderIds.add(String(c.candidate_user_id))})}
- var all=directory||[],isStudent=myRole==='student',isLeader=leaderIds.has(String(me.id)),staffRoles=['admin','vc','lecturer','padmin','programme_admin','programme admin','program_admin','program admin','bursar'];
- var permitted=all.filter(u=>{
-   var r=roleOf(u),ug=groupsOf(u),elected=leaderIds.has(String(u.id));
-   if(isStudent){if(r==='student')return elected;if(r==='admin'||r==='vc')return true;return staffRoles.includes(r)&&ug.some(g=>myGroups.includes(g))}
-   return r!=='student'||elected;
+ const host=$('mailContent');if(!host)return;
+ if(!cur){host.innerHTML='<p>Please sign in to use Official Mail.</p>';return}
+ host.innerHTML='<p>Loading secure mail…</p>';
+ const me=cur,isStudent=role(me)==='student';
+ const [{data:inbox,error:ie},{data:sent,error:se},{data:directory,error:de}]=await Promise.all([
+  sup.from('mail_recipients').select('id,read_at,message_id,recipient_type,mail_messages(id,sender_user_id,sender_name,sender_role,sender_reg_no,subject,body,document_type,created_at,mail_type,thread_id)').eq('recipient_user_id',me.id).order('id',{ascending:false}).limit(100),
+  sup.from('mail_messages').select('id,sender_user_id,sender_name,sender_role,sender_reg_no,subject,body,document_type,created_at,mail_type,thread_id').eq('sender_user_id',me.id).order('created_at',{ascending:false}).limit(100),
+  sup.from('users').select('id,reg_no,name,role,course_group').limit(3000)
+ ]);
+ if(ie||se||de){host.innerHTML='<p class="warn">Official Mail could not load: '+esc((ie||se||de).message)+'</p>';return}
+ const all=directory||[],myGroups=groups(me);
+ const staff=['admin','vc','chancellor','lecturer','bursar','academic_registrar','faculty_registrar','admissions_officer','dean','dean_of_students','hod','librarian','internal_auditor','padmin','programme_admin','program_admin'];
+ const candidates=all.filter(u=>{
+  if(String(u.id)===String(me.id))return false;
+  if(!isStudent)return true;
+  if(role(u)==='student')return false;
+  return ['admin','vc','chancellor'].includes(role(u))||staff.includes(role(u))&&groups(u).some(g=>myGroups.includes(g));
  });
- var groupCodes=[...new Set(all.flatMap(groupsOf))].sort((a,b)=>a.localeCompare(b));
- var options=permitted.map(u=>({id:String(u.reg_no||'').trim(),name:String(u.name||''),role:roleOf(u),elected:leaderIds.has(String(u.id))})).filter(x=>x.id);
- var directoryHtml=options.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(x.role.toUpperCase())+(x.elected?' · ELECTED LEADER':'')+'</option>').join('');
- var groupHtml=(isStudent&&!isLeader)?'':groupCodes.map(g=>'<option value="'+esc(g)+'">Student group · '+esc(g)+'</option>').join('');
- host.innerHTML='<div class="card"><h4>Compose communication</h4><p style="font-size:12px;color:#475569;margin:5px 0 10px">Choose recipient IDs from the MCLASS Directory. Elected student leaders are listed for everyone. Only elected leaders and staff can send to student groups; ordinary students can contact leaders, VC, Main Admin and staff assigned to their group.</p><datalist id="mailDirectory">'+directoryHtml+groupHtml+'</datalist><label>Document type</label><select id="mailType" style="width:100%;padding:10px;margin:5px 0"><option value="email">Email</option><option value="memorandum">Memorandum</option></select><label>To</label><input id="mailTo" list="mailDirectory" placeholder="Enter recipient ID; separate multiple IDs with commas" style="width:100%;padding:10px;margin:5px 0"><label>CC</label><input id="mailCc" list="mailDirectory" placeholder="Optional copied recipient IDs" style="width:100%;padding:10px;margin:5px 0"><label>BCC</label><input id="mailBcc" list="mailDirectory" placeholder="Optional blind-copied recipient IDs" style="width:100%;padding:10px;margin:5px 0"><div style="font-size:11px;color:#64748b;margin:2px 0 8px">'+(isStudent?(isLeader?'As an elected student leader, you can send to any student group.':'Your directory includes elected student leaders, central administration and staff responsible for your group.'):'Elected leaders and staff can address student group IDs; each group message is delivered to its registered students.')+'</div><label>Subject</label><input id="mailSubject" placeholder="Enter subject" style="width:100%;padding:10px;margin:5px 0"><div id="memoMeta" style="display:none;font-size:13px;margin:8px 0">MEMORANDUM<br>From: '+esc(me.name||me.reg_no)+'<br>Date: '+esc(new Date().toLocaleDateString())+'</div><label>Message</label><textarea id="mailBody" placeholder="Write your email…" style="width:100%;min-height:170px;padding:10px;margin:5px 0"></textarea><button class="btn btn-blue" id="mailSend">Send</button><p id="mailStatus"></p></div>'+
- '<div class="card"><h4>Inbox</h4>'+((inbox||[]).length?(inbox||[]).map(x=>{var m=x.mail_messages||{};return '<div class="module-item"><b>'+esc(m.document_type==='memorandum'?'MEMORANDUM: ':'')+esc(m.subject||'(No subject)')+'</b> '+(x.read_at?'':'<span class="group-pill">NEW</span>')+'<div style="font-size:12px;margin:5px 0">From: '+esc(m.sender_name)+' ('+esc(m.sender_role)+') · '+esc(m.created_at||'')+'</div><p style="font-size:12px">Recipient type: '+esc((x.recipient_type||'to').toUpperCase())+'</p><p style="white-space:pre-wrap">'+esc(m.body)+'</p>'+(x.read_at?'':'<button class="btn btn-blue" data-read="'+esc(x.id)+'">Mark as read</button>')+'</div>'}).join(''):'<p>No messages addressed to this account.</p>')+'</div>'+
- '<div class="card"><h4>Sent mail</h4>'+((sent||[]).length?(sent||[]).map(m=>'<div class="module-item"><b>'+esc(m.document_type==='memorandum'?'MEMORANDUM: ':'')+esc(m.subject)+'</b><div style="font-size:12px">'+esc(m.created_at)+'</div><p style="white-space:pre-wrap">'+esc(m.body)+'</p></div>').join(''):'<p>No sent messages.</p>')+'</div>';
- $('mailType').onchange=()=>{$('memoMeta').style.display=$('mailType').value==='memorandum'?'block':'none';$('mailBody').placeholder=$('mailType').value==='memorandum'?'Write the memorandum…':'Write your email…'};
- host.querySelectorAll('[data-read]').forEach(b=>b.onclick=async()=>{var {error}=await sup.from('mail_recipients').update({read_at:new Date().toISOString()}).eq('id',b.dataset.read);if(error)alert('Could not update: '+error.message);else window.loadMclassMail()});
- $('mailSend').onclick=async()=>{
-  var send=$('mailSend'),type=$('mailType').value,subject=$('mailSubject').value.trim(),body=$('mailBody').value.trim(),status=$('mailStatus');
-  var entries=[['to',$('mailTo').value],['cc',$('mailCc').value],['bcc',$('mailBcc').value]].flatMap(([kind,v])=>v.split(',').map(x=>x.trim()).filter(Boolean).map(login=>({login,kind})));
-  if(!entries.some(x=>x.kind==='to')||!subject||!body){alert('Enter at least one To recipient, a subject and a message.');return}
-  send.disabled=true;status.textContent='Sending…';
-  try{
-   var expanded=[];
-   entries.forEach(e=>{
-     var key=e.login.toLowerCase(),group=groupCodes.find(g=>g.toLowerCase()===key);
-     if(group){
-       if(isStudent&&!isLeader)throw new Error('Only officially elected student leaders can send messages to student groups.');
-       all.filter(u=>roleOf(u)==='student'&&groupsOf(u).some(g=>g.toLowerCase()===key)).forEach(u=>expanded.push({user:u,kind:e.kind}));
-     }else{
-       var u=permitted.find(x=>String(x.reg_no_lower||x.reg_no||'').toLowerCase()===key);
-       if(!u)throw new Error('Recipient is not available in your MCLASS directory: '+e.login);
-       if(isStudent&&roleOf(u)==='student'&&!leaderIds.has(String(u.id)))throw new Error('Students can message only officially elected student leaders, not other students.');
-       expanded.push({user:u,kind:e.kind});
-     }
-   });
-   var unique=new Map();
-   expanded.forEach(x=>{var k=x.user.id,old=unique.get(k);if(!old||x.kind==='to')unique.set(k,x)});
-   var recipients=[...unique.values()];
-   if(!recipients.length)throw new Error('The selected group has no registered student recipients.');
-   var {data:msg,error:meErr}=await sup.from('mail_messages').insert([{sender_user_id:me.id,sender_name:me.name||me.reg_no,sender_role:String(me.role).toUpperCase(),subject,body,document_type:type}]).select('id').single();
-   if(meErr)throw meErr;
-   var rows=recipients.map(x=>({message_id:msg.id,recipient_user_id:x.user.id,recipient_type:x.kind}));
-   var {error:re}=await sup.from('mail_recipients').insert(rows);if(re){await sup.from('mail_messages').delete().eq('id',msg.id);throw re}
-   alert((type==='memorandum'?'Memorandum':'Email')+' sent to '+recipients.length+' recipient(s).');window.loadMclassMail();
-  }catch(e){status.textContent='Not sent: '+e.message;send.disabled=false}
+ const groupsList=[...new Set(all.flatMap(groups))].sort();
+ const groupOptions=groupsList.map(g=>'<option value="'+esc(g)+'">Group: '+esc(g)+'</option>').join('');
+ const directoryOptions=candidates.map(u=>'<option value="'+esc(u.reg_no||'')+'">'+esc(u.name)+' — '+esc(u.role)+' — '+esc(u.reg_no||'')+'</option>').join('');
+ const itemHtml=(m,kind,recipientRow)=>'<article class="module-item" style="margin:10px 0"><b>'+esc(m.subject)+'</b><div style="font-size:12px;color:#64748b">'+(kind==='inbox'?'From: ':'To self · ')+esc(m.sender_name)+' ('+esc(m.sender_role)+') · '+esc(m.created_at)+'</div>'+(m.sender_reg_no?'<div style="font-size:12px"><b>Student registration number:</b> '+esc(m.sender_reg_no)+'</div>':'')+'<p style="white-space:pre-wrap">'+esc(m.body)+'</p>'+(recipientRow&&!recipientRow.read_at?'<button class="btn btn-blue" data-read="'+esc(recipientRow.id)+'">Mark read</button> ':'')+'<button class="btn btn-blue" data-reply="'+esc(m.id)+'">Reply privately</button></article>';
+ host.innerHTML='<section class="card"><h4>Compose official mail</h4><p>Individual mail is private to the sender and chosen recipient. Group mail goes only to registered members of the selected course group. Student registration numbers are attached automatically from the signed-in student profile.</p><label>Mail type</label><select id="omType" style="width:100%;padding:10px"><option value="individual">Individual mail (private)</option><option value="group">Group mail</option></select><label>Recipient registration number / official ID</label><input id="omRecipient" list="omDirectory" placeholder="Enter one recipient registration number or official ID" style="width:100%;padding:10px"><label>Course group (group mail only)</label><select id="omGroup" style="width:100%;padding:10px"><option value="">Select course group</option>'+groupOptions+'</select><datalist id="omDirectory">'+directoryOptions+'</datalist><label>Subject</label><input id="omSubject" style="width:100%;padding:10px" placeholder="Subject"><label>Message</label><textarea id="omBody" style="width:100%;min-height:140px;padding:10px" placeholder="Write your message"></textarea><button id="omSend" class="btn btn-blue">Send mail</button><p id="omStatus"></p></section><section class="card"><h4>Inbox</h4>'+((inbox||[]).length?inbox.map(r=>r.mail_messages?itemHtml(r.mail_messages,'inbox',r):'').join(''):'<p>No incoming mail.</p>')+'</section><section class="card"><h4>Sent mail</h4>'+((sent||[]).length?sent.map(m=>itemHtml(m,'sent',null)).join(''):'<p>No sent mail.</p>')+'</section><section class="card" id="omReplyPanel" style="display:none"><h4>Reply to conversation</h4><textarea id="omReplyBody" style="width:100%;min-height:120px;padding:10px" placeholder="Write your reply"></textarea><button class="btn btn-blue" id="omReplySend">Send private reply</button><button class="btn" id="omReplyCancel">Cancel</button><p id="omReplyStatus"></p></section>';
+ $('omType').onchange=()=>{const g=$('omType').value==='group';$('omGroup').disabled=!g;$('omRecipient').disabled=g};
+ $('omType').dispatchEvent(new Event('change'));
+ $('omSend').onclick=async()=>{
+  const type=$('omType').value,subject=$('omSubject').value.trim(),body=$('omBody').value.trim(),status=$('omStatus');
+  if(!subject||!body){status.textContent='Enter a subject and message.';return}
+  let ids=[];
+  if(type==='individual'){
+   const key=$('omRecipient').value.trim().toLowerCase(),u=candidates.find(x=>String(x.reg_no||'').toLowerCase()===key);
+   if(!u){status.textContent='Select a valid recipient from the directory.';return}
+   ids=[u.id];
+  }else{
+   const group=$('omGroup').value;
+   if(!group){status.textContent='Select a course group.';return}
+   if(isStudent){status.textContent='Students cannot send group mail; use an individual message to an authorised official.';return}
+   ids=all.filter(u=>role(u)==='student'&&groups(u).some(g=>g.toLowerCase()===group.toLowerCase())).map(u=>u.id);
+   if(!ids.length){status.textContent='No registered students are currently assigned to that group.';return}
+  }
+  $('omSend').disabled=true;status.textContent='Sending…';
+  const {data,error}=await sup.rpc('mclass_mail_send',{p_subject:subject,p_body:body,p_recipient_user_ids:ids,p_mail_type:type,p_reply_to:null});
+  $('omSend').disabled=false;
+  if(error){status.textContent='Not sent: '+error.message;return}
+  status.textContent='Mail sent successfully.';window.loadMclassMail();
  };
+ let replyId=null;
+ host.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{replyId=b.dataset.reply;$('omReplyPanel').style.display='block';$('omReplyBody').focus();$('omReplyPanel').scrollIntoView({behavior:'smooth',block:'center'})});
+ $('omReplyCancel').onclick=()=>{$('omReplyPanel').style.display='none';replyId=null};
+ $('omReplySend').onclick=async()=>{const body=$('omReplyBody').value.trim();if(!replyId||!body)return;const b=$('omReplySend');b.disabled=true;$('omReplyStatus').textContent='Sending reply…';const {error}=await sup.rpc('mclass_mail_send',{p_subject:'Re: Official mail',p_body:body,p_recipient_user_ids:[],p_mail_type:'individual',p_reply_to:replyId});b.disabled=false;if(error){$('omReplyStatus').textContent='Reply not sent: '+error.message;return}$('omReplyStatus').textContent='Reply sent privately to the conversation participants.';window.loadMclassMail()};
+ host.querySelectorAll('[data-read]').forEach(b=>b.onclick=async()=>{const {error}=await sup.from('mail_recipients').update({read_at:new Date().toISOString()}).eq('id',b.dataset.read);if(error)alert(error.message);else window.loadMclassMail()});
 };
 })();
