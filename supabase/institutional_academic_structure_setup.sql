@@ -82,7 +82,7 @@ begin
 end $function$
 
 
-revoke all on function public.mclass_admin_save_faculty(text,text,uuid) from public;
+revoke all on function public.mclass_admin_save_faculty(text,text,uuid) from anon,public;
 revoke all on function public.mclass_admin_save_department(uuid,text,text,uuid) from public;
 revoke all on function public.mclass_academic_registrar_map_programme(text,uuid,uuid) from public;
 grant execute on function public.mclass_admin_save_faculty(text,text,uuid) to authenticated;
