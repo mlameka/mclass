@@ -73,3 +73,16 @@ drop policy if exists vc_supervisor_read on public.requests;
 create policy vc_supervisor_read on public.requests
 for select to authenticated
 using (public.mc_has_role('vc'));
+
+
+-- Lock down request SECURITY DEFINER helpers and fee-processing RPCs.
+-- Trigger functions are invoked by their table triggers, not by API callers.
+revoke all on function public.mclass_bursar_process_request_fee(uuid) from public,anon;
+grant execute on function public.mclass_bursar_process_request_fee(uuid) to authenticated;
+revoke all on function public.mclass_can_read_routed_request(uuid) from public,anon;
+grant execute on function public.mclass_can_read_routed_request(uuid) to authenticated;
+revoke all on function public.mclass_route_academic_request() from public,anon,authenticated;
+revoke all on function public.mclass_route_additional_request() from public,anon,authenticated;
+revoke all on function public.mclass_request_dean_for_faculty(uuid) from public,anon,authenticated;
+revoke all on function public.mclass_request_stage_assignee(text,uuid) from public,anon,authenticated;
+revoke all on function public.mclass_request_stage_assignee(text,uuid,uuid) from public,anon,authenticated;
