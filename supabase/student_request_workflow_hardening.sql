@@ -143,13 +143,18 @@ begin
   if not exists (
     select 1 from public.user_role_assignments a join public.users u on u.id=a.user_id
     where u.auth_id=auth.uid() and a.role_key=v_stage.role_key and a.status='active'
-      and ((v_stage.role_key in ('academic_registrar','admissions_officer','librarian') and a.faculty_id is null)
-        or (v_stage.role_key not in ('academic_registrar','admissions_officer','librarian') and a.faculty_id=v_stage.faculty_id))
-  ) then raise exception 'An active assignment for this approval stage is required'; end if;
-  if exists (select 1 from public.request_stage_approvals prior
-    where prior.request_id=v_stage.request_id and prior.sequence_no<v_stage.sequence_no and prior.status<>'approved') then
-    raise exception 'The previous approval stage must be completed first';
-  end if;
+      and (
+        (v_stage.role_key in ('academic_registrar','admissions_officer','librarian')
+          and a.faculty_id is null and a.department_id is null)
+        or
+        (a.faculty_id=v_stage.faculty_id
+          and (v_stage.role_key<>'hod' or a.department_id=v_stage.department_id))
+      )
+  ) then raise exception 'An active assignment for this approval stage and scope is required'; end if;
+  if exists (
+    select 1 from public.request_stage_approvals prior
+    where prior.request_id=v_stage.request_id and prior.sequence_no<v_stage.sequence_no and prior.status<>'approved'
+  ) then raise exception 'The previous approval stage must be completed first'; end if;
   select * into v_request from public.requests where id=v_stage.request_id for update;
   if not found or v_request.status<>'pending' then raise exception 'The student request is no longer pending'; end if;
   select reg_no into v_staff_reg from public.users where auth_id=auth.uid() limit 1;
@@ -207,9 +212,6 @@ begin
   return 'approved';
 end;
 $function$
-
-
-revoke all on function public.mclass_decide_request_approval(uuid,text,text) from anon,public;
-grant execute on function public.mclass_decide_request_approval(uuid,text,text) to authenticated;
-revoke all on function public.mclass_decide_request_stage(uuid,text,text) from public;
+;
+revoke all on function public.mclass_decide_request_stage(uuid,text,text) from anon,public;
 grant execute on function public.mclass_decide_request_stage(uuid,text,text) to authenticated;
