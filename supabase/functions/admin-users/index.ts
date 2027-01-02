@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
           const history = await db.from('user_role_assignment_history').insert([{
             assignment_id: assignment.data.id, user_id: inserted.id, role_key: role,
             event_type: 'assigned', previous_status: null, new_status: 'active',
-            faculty_id: facultyId, department_id: role === 'hod' ? null : departmentId, changed_by: me.id,
+            faculty_id: facultyId, department_id: departmentId, changed_by: me.id,
           }])
           if (history.error) {
             await db.from('user_role_assignments').delete().eq('id', assignment.data.id)
