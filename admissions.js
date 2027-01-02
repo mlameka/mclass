@@ -69,6 +69,8 @@ async function registrationDesk(){
  const host=$('admRegistrationQueue');if(!host)return;
  const {data,error}=await sup.from('admissions_student_conversion_queue').select('*,admissions_applications(application_no,full_name,email,phone)').order('created_at',{ascending:false}).limit(100);
  if(error){host.innerHTML='<p>Could not load registration queue: '+esc(error.message)+'</p>';return;}
+ const {data:groups}=await sup.from('course_groups').select('name').order('name');
+ const groupOptions=(groups||[]).map(g=>'<option value=\"'+esc(g.name)+'\">'+esc(g.name)+'</option>').join('');
  const rows=data||[];
  host.innerHTML=rows.length?rows.map(q=>{
   const app=q.admissions_applications||{};
@@ -76,7 +78,7 @@ async function registrationDesk(){
   if(hasRole('faculty_registrar')&&q.status==='awaiting_faculty_verification'){
    action='<label>Assigned student registration number</label><input id="reg_'+q.id+'" placeholder="Enter approved student ID"><button class="btn btn-green" data-facverify="'+q.id+'">Complete faculty verification</button>';
   }else if(hasRole('academic_registrar')&&q.status==='awaiting_academic_registrar'){
-   action='<button class="btn btn-green" data-academicapprove="'+q.id+'">Approve final registration</button>';
+   action='<label>Assign student course group</label><select id="cg_'+q.id+'"><option value="">Select course group</option>'+groupOptions+'</select><button class="btn btn-green" data-academicapprove="'+q.id+'">Approve final registration</button>';
   }else if(hasRole('academic_registrar')&&q.status==='ready_for_account'){
    action='<button class="btn btn-green" data-completereg="'+q.id+'">Create student account and complete registration</button>';
   }
@@ -95,7 +97,7 @@ async function registrationDesk(){
  });
  host.querySelectorAll('[data-academicapprove]').forEach(b=>b.onclick=async()=>{
   b.disabled=true;
-  const {error}=await sup.rpc('admissions_academic_approve_registration',{p_queue_id:b.dataset.academicapprove});
+  const courseGroup=$('cg_'+b.dataset.academicapprove).value;if(!courseGroup){b.disabled=false;return alert('Select the student's course group.');}const {error}=await sup.rpc('admissions_academic_approve_registration',{p_queue_id:b.dataset.academicapprove,p_course_group:courseGroup});
   if(error){b.disabled=false;return alert(error.message);}
   alert('Final registration approved. The student account is ready to be created.');
   registrationDesk();
