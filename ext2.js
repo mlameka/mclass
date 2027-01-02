@@ -29,7 +29,7 @@ function buildAcademic(){
  if($('t-academic')||!hasRole('student'))return;
  var c=document.querySelector('.content');if(!c)return;
  var d=document.createElement('div');d.id='t-academic';d.className='card';d.style.display='none';
- var labs={exams:'EXAMS',coursework:'COURSEWORK',assign:'ASSIGNMENTS',progress:'ACADEMIC PROGRESS'};
+ var labs={exams:'EXAMS',coursework:'COURSEWORK',assign:'ASSIGNMENTS',progress:'ACADEMIC PROGRESS',grading:'GRADING SCALE'};
  d.innerHTML='<h3>ACADEMIC</h3><div class="ac-tabs" id="acTabs">'+Object.keys(labs).map(function(p){return '<button data-p="'+p+'">'+labs[p]+'</button>'}).join('')+'</div>'+
   Object.keys(labs).map(function(p){return '<div class="ac-pane" id="ac-'+p+'" style="display:none"></div>'}).join('');
  c.appendChild(d);
@@ -52,6 +52,7 @@ function openPane(p){
  if(p==='coursework'){loadCoursework();loadMarksBox('coursework')}
  if(p==='assign'){applyAssignmentExpiry();loadMarksBox('assignment')}
  if(p==='progress')renderProgress();
+ if(p==='grading')renderGradeScale();
 }
 
 /* ---------- marks tables (one per kind) ---------- */
@@ -116,6 +117,17 @@ async function uploadCw(){
  alert('Uploaded!');$('cwFile').value='';loadCoursework();
 }
 
+/* ---------- student grading scale: visible to every student ---------- */
+async function renderGradeScale(){
+ var box=$('ac-grading');if(!box)return;
+ box.innerHTML='<h4>UNIVERSITY GRADING SCALE</h4><p>Use this scale to understand how marks translate into grades and grade points. It is provided for academic preparation; official results remain subject to university approval.</p><div class="tbl-scroll"><table><thead><tr><th>Minimum mark</th><th>Maximum mark</th><th>Grade</th><th>Grade points</th><th>Classification</th></tr></thead><tbody><tr><td colspan="5">Loading grading scale…</td></tr></tbody></table></div>';
+ await loadSettings();
+ var body=box.querySelector('tbody');
+ if(!SCALE.length){body.innerHTML='<tr><td colspan="5">The grading scale is currently unavailable. Please contact the Academic Registrar.</td></tr>';return;}
+ body.innerHTML=SCALE.slice().sort(function(a,b){return Number(b.min_score)-Number(a.min_score)}).map(function(g){
+  return '<tr><td>'+esc(g.min_score)+'</td><td>'+esc(g.max_score)+'</td><td><b>'+esc(g.grade)+'</b></td><td>'+esc(Number(g.points).toFixed(1))+'</td><td>'+esc(g.comment||'')+'</td></tr>';
+ }).join('');
+}
 /* ---------- academic progress ---------- */
 async function computeProgress(reg){
  var r=await sup.from('marks').select('*').eq('reg_no',reg);var rows=r.data||[];
