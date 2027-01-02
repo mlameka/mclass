@@ -417,3 +417,50 @@ grant execute on function public.admissions_verify_payment(uuid,boolean,text) to
 grant execute on function public.admissions_issue_offer(uuid,text,text,text,timestamptz) to authenticated;
 grant execute on function public.admissions_respond_offer(uuid,boolean) to authenticated;
 grant execute on function public.admissions_queue_student_registration(uuid) to authenticated;
+
+-- Final role-separation hardening: Main Admin manages system accounts only.
+-- Admissions decisions, payment verification and student registration belong
+-- to the designated Admissions, Bursar and Registrar offices.
+drop policy if exists admissions_application_read on public.admissions_applications;
+create policy admissions_application_read on public.admissions_applications
+ for select to authenticated
+ using(applicant_auth_id=auth.uid()
+   or public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar','bursar','faculty_registrar','dean','hod']));
+
+drop policy if exists admissions_application_staff_update on public.admissions_applications;
+create policy admissions_application_staff_update on public.admissions_applications
+ for update to authenticated
+ using(public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar']))
+ with check(public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar']));
+
+drop policy if exists admissions_offer_read on public.admissions_offers;
+create policy admissions_offer_read on public.admissions_offers
+ for select to authenticated
+ using(exists(select 1 from public.admissions_applications a where a.id=application_id and a.applicant_auth_id=auth.uid())
+   or public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar','faculty_registrar','dean','hod']));
+drop policy if exists admissions_offer_staff on public.admissions_offers;
+create policy admissions_offer_staff on public.admissions_offers
+ for all to authenticated
+ using(public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar']))
+ with check(public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar']));
+
+drop policy if exists admissions_payment_read on public.admissions_fee_payments;
+create policy admissions_payment_read on public.admissions_fee_payments
+ for select to authenticated
+ using(exists(select 1 from public.admissions_applications a where a.id=application_id and a.applicant_auth_id=auth.uid())
+   or public.admissions_has_any_role(array['bursar','admissions','admissions_officer','academic_registrar']));
+drop policy if exists admissions_payment_bursar on public.admissions_fee_payments;
+create policy admissions_payment_bursar on public.admissions_fee_payments
+ for update to authenticated
+ using(public.admissions_has_any_role(array['bursar']))
+ with check(public.admissions_has_any_role(array['bursar']));
+
+drop policy if exists admissions_conversion_read on public.admissions_student_conversion_queue;
+create policy admissions_conversion_read on public.admissions_student_conversion_queue
+ for select to authenticated
+ using(public.admissions_has_any_role(array['academic_registrar','faculty_registrar','bursar']));
+drop policy if exists admissions_conversion_staff on public.admissions_student_conversion_queue;
+create policy admissions_conversion_staff on public.admissions_student_conversion_queue
+ for update to authenticated
+ using(public.admissions_has_any_role(array['academic_registrar','faculty_registrar']))
+ with check(public.admissions_has_any_role(array['academic_registrar','faculty_registrar']));
