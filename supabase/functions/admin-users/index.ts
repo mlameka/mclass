@@ -77,10 +77,17 @@ Deno.serve(async (req) => {
       if (departmentId && !facultyId) return reply({ ok: false, message: 'A department requires a faculty' }, 400)
       if (['dean','faculty_registrar'].includes(role) && (!facultyId || departmentId))
         return reply({ ok: false, message: 'This role must be assigned to one faculty only' }, 400)
-      if (role === 'hod' && (!facultyId || departmentId))
-        return reply({ ok: false, message: 'A Head of Department must be assigned to one faculty only; department scope is not supported' }, 400)
+      if (role === 'hod' && (!facultyId || !departmentId))
+        return reply({ ok: false, message: 'A Head of Department must be assigned to a specific faculty and department' }, 400)
       if (['academic_registrar','admissions_officer','librarian','bursar','dvc_academic','dvc_finance_admin','vc','chancellor','university_secretary','hr_director','procurement_officer','legal_counsel'].includes(role) && (facultyId || departmentId))
         return reply({ ok: false, message: 'This role is institution-wide and must not have faculty or department scope' }, 400)
+
+      if (departmentId) {
+        const { data: department, error: departmentError } = await db.from('mclass_departments')
+          .select('id').eq('id', departmentId).eq('faculty_id', facultyId).eq('is_active', true).maybeSingle()
+        if (departmentError) return reply({ ok: false, message: 'Could not validate the selected department: ' + departmentError.message }, 500)
+        if (!department) return reply({ ok: false, message: 'The selected department does not belong to the selected active faculty' }, 400)
+      }
 
       const esc = reg.replace(/[\\%_]/g, '\\$&')
       const { data: dup, error: de } = await db.from('users').select('id').ilike('reg_no', esc).limit(1)
@@ -109,7 +116,7 @@ Deno.serve(async (req) => {
       if (role !== 'student') {
         const assignment = await db.from('user_role_assignments').insert([{
           user_id: inserted.id, role_key: role, faculty_id: facultyId,
-          department_id: role === 'hod' ? null : departmentId, is_primary: true, status: 'active', assigned_by: me.id,
+          department_id: departmentId, is_primary: true, status: 'active', assigned_by: me.id,
         }]).select('id').single()
         // Existing legacy registration can continue before the additive migration
         // is applied. New institutional roles require the migration to be present.
