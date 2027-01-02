@@ -89,3 +89,23 @@ end;
 $$;
 revoke all on function public.mclass_mail_send(text,text,uuid[],text,uuid) from public,anon;
 grant execute on function public.mclass_mail_send(text,text,uuid[],text,uuid) to authenticated;
+
+-- Active elected student leaders may initiate individual mail to students.
+-- Ordinary students remain unable to browse or message other students.
+create or replace function public.mclass_is_active_student_leader()
+returns boolean
+language sql stable security definer
+set search_path=public
+set row_security=off
+as $$
+ select exists(
+  select 1 from public.users u
+  join public.election_candidates c on c.candidate_user_id=u.id
+  join public.election_winners w on w.winner_candidate_id=c.id
+  where u.auth_id=auth.uid()
+   and w.result_status='winner'
+   and w.leader_active=true
+ );
+$$;
+revoke all on function public.mclass_is_active_student_leader() from public,anon;
+grant execute on function public.mclass_is_active_student_leader() to authenticated;
