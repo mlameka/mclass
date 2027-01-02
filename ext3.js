@@ -228,10 +228,7 @@ async function loadGeneralNotifications(){
  qa('.mclass-notif-read',box).forEach(function(bt){bt.onclick=async function(){bt.disabled=true;var u=await sup.from('admissions_notifications').update({read_at:new Date().toISOString()}).eq('id',bt.dataset.id).is('read_at',null);if(u.error){bt.disabled=false;return alert('Could not mark notification as read: '+u.error.message)}await loadGeneralNotifications()}});
 }
 function ensureGeneralNotificationHost(){
- var hosts=[];
- if($('t-home'))hosts.push($('t-home'));
- if($('t-requests'))hosts.push($('t-requests'));
- hosts.forEach(function(parent){if(!parent||parent.querySelector('#mclassGeneralNotifications'))return;var box=document.createElement('div');box.id='mclassGeneralNotifications';box.style.margin='12px 0';var heading=parent.querySelector('h3');if(heading&&heading.parentNode)heading.parentNode.insertBefore(box,heading.nextSibling);else parent.insertBefore(box,parent.firstChild)});
+ var target=hasRole('student')?'t-requests':'t-home';var parent=$(target);if(!parent||parent.querySelector('#mclassGeneralNotifications'))return;var box=document.createElement('div');box.id='mclassGeneralNotifications';box.style.margin='12px 0';var heading=parent.querySelector('h3');if(heading&&heading.parentNode)heading.parentNode.insertBefore(box,heading.nextSibling);else parent.insertBefore(box,parent.firstChild);
 }
 async function loadRequestNotifications(targetId){
  var box=$(targetId);if(!box)return;
