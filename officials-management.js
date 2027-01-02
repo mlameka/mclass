@@ -207,18 +207,23 @@
       const u = users.find(x => x.id === assignment.user_id) || {};
       return esc(u.name || u.reg_no || 'Account unavailable');
     };
-    const cell = (role, facultyId, institutionWideOnly) => {
-      const matches = active.filter(a => a.role_key === role &&
-        (institutionWideOnly ? !a.faculty_id && !a.department_id :
-          a.faculty_id === facultyId));
+    const cell = (role, facultyId) => {
+      const matches = active.filter(a => a.role_key === role && a.faculty_id === facultyId);
       if (!matches.length) return '<span style="color:#b91c1c;font-weight:700">NOT ASSIGNED</span>';
-      const names = matches.map(person).join(', ');
-      if (role === 'hod' && matches.length > 1) {
-        return '<span style="color:#b45309;font-weight:700">MULTIPLE ACTIVE HODs</span><br><small>' +
-          names + ' — requests for this faculty will be blocked until only one active HOD remains.</small>';
-      }
-      return '<span style="color:#166534;font-weight:700">ASSIGNED</span><br><small>' + names + '</small>';
+      return '<span style="color:#166534;font-weight:700">ASSIGNED</span><br><small>' + matches.map(person).join(', ') + '</small>';
     };
+    const departmentRows = [];
+    faculties.forEach(f => {
+      const deps = (window.mclassOfficialsCache.departments || []).filter(d => d.faculty_id === f.id);
+      if (!deps.length) departmentRows.push('<tr><td>' + esc(f.name) + '</td><td>—</td><td><span style="color:#b91c1c;font-weight:700">NO DEPARTMENTS</span></td></tr>');
+      deps.forEach(d => {
+        const matches = active.filter(a => a.role_key === 'hod' && a.faculty_id === f.id && a.department_id === d.id);
+        const status = !matches.length ? '<span style="color:#b91c1c;font-weight:700">NOT ASSIGNED</span>' :
+          matches.length > 1 ? '<span style="color:#b45309;font-weight:700">MULTIPLE ACTIVE HODs</span><br><small>' + matches.map(person).join(', ') + '</small>' :
+          '<span style="color:#166534;font-weight:700">ASSIGNED</span><br><small>' + person(matches[0]) + '</small>';
+        departmentRows.push('<tr><td>' + esc(f.name) + '</td><td>' + esc(d.name) + '</td><td>' + status + '</td></tr>');
+      });
+    });
     const centralCell = role => {
       const matches = active.filter(a => a.role_key === role && !a.faculty_id && !a.department_id);
       return matches.length ? '<span style="color:#166534;font-weight:700">ASSIGNED</span><br><small>' +
@@ -226,9 +231,8 @@
         '<span style="color:#b91c1c;font-weight:700">NOT ASSIGNED</span>';
     };
     const rows = faculties.map(f => '<tr><td>' + esc(f.name) + '</td>' +
-      '<td>' + cell('hod', f.id, false) + '</td>' +
-      '<td>' + cell('dean', f.id, false) + '</td>' +
-      '<td>' + cell('faculty_registrar', f.id, false) + '</td></tr>').join('');
+      '<td>' + cell('dean', f.id) + '</td>' +
+      '<td>' + cell('faculty_registrar', f.id) + '</td></tr>').join('');
     const admissions = active.filter(a => a.role_key === 'admissions_officer');
     host.innerHTML = '<div style="padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:10px"><b>Central approval offices</b><table><thead><tr><th>Admissions Officer</th><th>Librarian</th><th>Academic Registrar</th></tr></thead><tbody><tr><td>' +
       (admissions.length ? '<span style="color:#166534;font-weight:700">ASSIGNED</span><br><small>' + admissions.map(person).join(', ') + '</small>' : '<span style="color:#b91c1c;font-weight:700">NOT ASSIGNED</span>') +
@@ -279,14 +283,13 @@
     if (!faculty || !department) return;
     const institutionWide = ['academic_registrar','admissions_officer','librarian','bursar','dvc_academic','dvc_finance_admin','vc','chancellor','university_secretary','hr_director','procurement_officer','legal_counsel'].includes(roleKey);
     const facultyOnly = ['dean','faculty_registrar'].includes(roleKey);
-    // HOD routing is faculty-level until programme mappings identify departments.
-    const facultyRequired = facultyOnly || roleKey === 'hod';
+    const isHod = roleKey === 'hod';
     faculty.disabled = institutionWide;
-    department.disabled = institutionWide || facultyOnly || roleKey === 'hod';
-    faculty.required = facultyRequired;
-    department.required = false;
+    department.disabled = institutionWide || facultyOnly || !isHod && !faculty.value;
+    faculty.required = facultyOnly || isHod;
+    department.required = isHod;
     if (institutionWide) { faculty.value = ''; department.value = ''; }
-    if (facultyOnly || roleKey === 'hod') department.value = '';
+    if (facultyOnly || !isHod) department.value = '';
     refreshNewOfficialDepartments();
   }
 
@@ -302,7 +305,8 @@
     if (!name || !reg || !email || !password || !role) return alert('Complete the official name, Staff ID, email, password and position.');
     if (password.length < 4) return alert('The temporary password must contain at least 4 characters.');
     if (departmentId && !facultyId) return alert('Choose a faculty before choosing a department.');
-    if (['dean','faculty_registrar','hod'].includes(role) && (!facultyId || departmentId)) return alert('This position must be assigned to one faculty only. HOD routing currently supports one HOD per faculty.');
+    if (['dean','faculty_registrar'].includes(role) && (!facultyId || departmentId)) return alert('This position must be assigned to one faculty only.');
+    if (role === 'hod' && (!facultyId || !departmentId)) return alert('A Head of Department must be assigned to a specific faculty and department.');
     if (['academic_registrar','admissions_officer','librarian','bursar','dvc_academic','dvc_finance_admin','vc','chancellor','university_secretary','hr_director','procurement_officer','legal_counsel'].includes(role) && (facultyId || departmentId)) return alert('This position is institution-wide and must not have a faculty or department.');
     const btn = $('mclassCreateOfficial');
     btn.disabled = true;
@@ -338,16 +342,13 @@
     if (!faculty || !department) return;
     const institutionWide = ['academic_registrar','admissions_officer','librarian','bursar','dvc_academic','dvc_finance_admin','vc','chancellor','university_secretary','hr_director','procurement_officer','legal_counsel'].includes(roleKey);
     const facultyOnly = ['dean','faculty_registrar'].includes(roleKey);
-    // Request routing currently resolves one HOD per faculty because student
-    // programme mappings identify the faculty, not an individual department.
-    const departmentRequired = false;
-    const facultyRequired = facultyOnly || roleKey === 'hod';
+    const isHod = roleKey === 'hod';
     faculty.disabled = institutionWide;
-    department.disabled = institutionWide || facultyOnly || roleKey === 'hod';
-    faculty.required = facultyRequired;
-    department.required = false;
+    department.disabled = institutionWide || facultyOnly || !isHod && !faculty.value;
+    faculty.required = facultyOnly || isHod;
+    department.required = isHod;
     if (institutionWide) { faculty.value = ''; department.value = ''; }
-    if (facultyOnly || roleKey === 'hod') department.value = '';
+    if (facultyOnly || !isHod) department.value = '';
     refreshDepartmentChoices();
   }
 
@@ -370,7 +371,8 @@
     const facultyId = $('mclassOfficialFaculty').value || null;
     const departmentId = $('mclassOfficialDepartment').value || null;
     if (departmentId && !facultyId) return alert('Choose the faculty before assigning a department.');
-    if (['dean','faculty_registrar','hod'].includes(roleKey) && (!facultyId || departmentId)) return alert('This role must be assigned to one faculty only. HOD routing currently supports one HOD per faculty.');
+    if (['dean','faculty_registrar'].includes(roleKey) && (!facultyId || departmentId)) return alert('This role must be assigned to one faculty only.');
+    if (roleKey === 'hod' && (!facultyId || !departmentId)) return alert('A Head of Department must be assigned to a specific faculty and department.');
     if (['academic_registrar','admissions_officer','librarian','bursar','dvc_academic','dvc_finance_admin','vc','chancellor','university_secretary','hr_director','procurement_officer','legal_counsel'].includes(roleKey) && (facultyId || departmentId)) return alert('This role is institution-wide and must not have a faculty or department.');
     const activePrimary = cache.assignments.some(a => a.user_id === userId && a.status === 'active' && a.is_primary);
     const makePrimary = $('mclassOfficialPrimary').checked || !activePrimary;
