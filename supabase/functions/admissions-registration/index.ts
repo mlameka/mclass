@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
       email: app.email,
       phone: app.phone,
       contact: app.phone,
-      university: 'Gulu',
+      university:'PEARLBRIDGE UNIVERSITY',
       auth_id: app.applicant_auth_id,
       password: 'MIGRATED',
       tuition_pct: 0,
