@@ -102,6 +102,7 @@
       <div id="mclassOfficialsHistory" style="overflow-x:auto"></div>
     `;
     host.insertBefore(card, host.firstChild);
+    Array.from(host.children).forEach(child => { if (child !== card) { child.style.display = 'none'; child.setAttribute('aria-hidden', 'true'); } });
     $('mclassCreateOfficial').addEventListener('click', createOfficial);
     $('mclassSuspendOfficial').addEventListener('click', () => changeOfficialLogin('deactivate'));
     $('mclassRestoreOfficial').addEventListener('click', () => changeOfficialLogin('reactivate'));
