@@ -1,6 +1,7 @@
 -- MCLASS request HOD routing is department-scoped.
--- Academic Registrar maintains programme -> faculty -> department mappings.
--- mclass_departments already has a unique (id, faculty_id) constraint.
+-- Programme-to-faculty/department mappings are maintained by the Academic Registrar.
+-- Global fallback is permitted only for Academic Registrar, Admissions Officer and Librarian.
+-- HOD and Faculty Registrar assignments must be explicitly scoped to the relevant faculty/department.
 alter table public.mclass_programme_faculties add column if not exists department_id uuid;
 alter table public.mclass_programme_faculties add constraint mclass_programme_faculties_department_faculty_fk
   foreign key(department_id,faculty_id) references public.mclass_departments(id,faculty_id) on delete restrict;
@@ -41,6 +42,10 @@ begin
     return null;
   end if;
 
+  if p_role_key not in ('academic_registrar','admissions_officer','librarian') then
+    return null;
+  end if;
+
   select count(distinct u.auth_id),(array_agg(distinct u.auth_id))[1]
     into v_count,v_assignee
   from public.user_role_assignments a
@@ -52,8 +57,7 @@ begin
   return null;
 end;
 $function$
-
-
+;
 CREATE OR REPLACE FUNCTION public.mclass_route_additional_request()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -132,8 +136,7 @@ begin
   return new;
 end;
 $function$
-
-
+;
 CREATE OR REPLACE FUNCTION public.mclass_decide_request_stage(p_stage_approval_id uuid, p_decision text, p_decision_note text DEFAULT NULL::text)
  RETURNS text
  LANGUAGE plpgsql
@@ -156,8 +159,13 @@ begin
   if not exists (
     select 1 from public.user_role_assignments a join public.users u on u.id=a.user_id
     where u.auth_id=auth.uid() and a.role_key=v_stage.role_key and a.status='active'
-      and a.faculty_id=v_stage.faculty_id
-      and (case when v_stage.role_key='hod' then a.department_id=v_stage.department_id else true end)
+      and (
+        (v_stage.role_key in ('academic_registrar','admissions_officer','librarian')
+          and a.faculty_id is null and a.department_id is null)
+        or
+        (a.faculty_id=v_stage.faculty_id
+          and (v_stage.role_key<>'hod' or a.department_id=v_stage.department_id))
+      )
   ) then raise exception 'An active assignment for this approval stage and scope is required'; end if;
   if exists (
     select 1 from public.request_stage_approvals prior
@@ -220,7 +228,7 @@ begin
   return 'approved';
 end;
 $function$
-
+;
 
 revoke all on function public.mclass_request_stage_assignee(text,uuid,uuid) from anon,authenticated,public;
 revoke all on function public.mclass_request_stage_assignee(text,uuid) from anon,authenticated,public;
