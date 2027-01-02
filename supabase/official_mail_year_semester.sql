@@ -47,6 +47,27 @@ begin
   select array_agg(distinct x) into v_recipients from unnest(coalesce(p_recipient_user_ids,'{}'::uuid[])) x where x is not null and x<>v_sender.id;
   if coalesce(array_length(v_recipients,1),0)=0 then raise exception 'Select at least one recipient'; end if;
   if p_mail_type='individual' and array_length(v_recipients,1)<>1 then raise exception 'Individual mail must have exactly one recipient'; end if;
+  if p_mail_type='group' then
+   if v_is_student then raise exception 'Students cannot send group mail'; end if;
+   if (select count(*) from public.users u where u.id=any(v_recipients)) <> array_length(v_recipients,1) then
+    raise exception 'One or more group recipients could not be verified';
+   end if;
+   if exists (
+    select 1 from public.users u where u.id=any(v_recipients)
+     and not (lower(coalesce(u.role,''))='student' or exists (
+      select 1 from public.user_role_assignments ura
+      where ura.user_id=u.id and ura.role_key='student' and ura.is_active=true
+     ))
+   ) then raise exception 'Group mail recipients must all be registered students'; end if;
+   if exists (
+    select 1 from public.users u where u.id=any(v_recipients)
+     and (nullif(trim(coalesce(u.course_group,'')),'') is null or u.year_of_study is null or u.semester is null)
+   ) then raise exception 'Every group recipient must have a course group, year of study and semester'; end if;
+   if (select count(distinct lower(trim(u.course_group)) || '|' || u.year_of_study::text || '|' || u.semester::text)
+       from public.users u where u.id=any(v_recipients)) <> 1 then
+    raise exception 'Group mail recipients must belong to one exact course group, year and semester cohort';
+   end if;
+  end if;
   v_thread_id:=null;
  end if;
  insert into public.mail_messages(
