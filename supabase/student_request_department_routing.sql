@@ -1,6 +1,6 @@
 -- MCLASS request HOD routing is department-scoped.
 -- Academic Registrar maintains programme -> faculty -> department mappings.
-alter table public.mclass_departments add constraint mclass_departments_id_faculty_unique unique(id,faculty_id);
+-- mclass_departments already has a unique (id, faculty_id) constraint.
 alter table public.mclass_programme_faculties add column if not exists department_id uuid;
 alter table public.mclass_programme_faculties add constraint mclass_programme_faculties_department_faculty_fk
   foreign key(department_id,faculty_id) references public.mclass_departments(id,faculty_id) on delete restrict;
@@ -222,6 +222,8 @@ end;
 $function$
 
 
-revoke all on function public.mclass_request_stage_assignee(text,uuid,uuid) from public;
-revoke all on function public.mclass_decide_request_stage(uuid,text,text) from public;
+revoke all on function public.mclass_request_stage_assignee(text,uuid,uuid) from anon,authenticated,public;
+revoke all on function public.mclass_request_stage_assignee(text,uuid) from anon,authenticated,public;
+revoke all on function public.mclass_request_dean_for_faculty(uuid) from anon,authenticated,public;
+revoke all on function public.mclass_decide_request_stage(uuid,text,text) from anon,public;
 grant execute on function public.mclass_decide_request_stage(uuid,text,text) to authenticated;
