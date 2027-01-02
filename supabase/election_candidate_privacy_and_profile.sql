@@ -124,3 +124,25 @@ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
      OR public.mc_has_role('programme_admin')
      OR public.mc_has_role('program_admin');
 $$;
+
+-- Election managers can select primary or explicitly assigned student accounts.
+CREATE OR REPLACE FUNCTION public.mclass_list_election_student_candidates()
+RETURNS TABLE(id uuid,reg_no text,name text)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO 'public' AS $$
+BEGIN
+ IF auth.uid() IS NULL OR NOT public.mc_is_election_manager() THEN
+   RAISE EXCEPTION 'Only an authorized election manager can list candidate accounts';
+ END IF;
+ RETURN QUERY
+ SELECT u.id,u.reg_no,u.name
+ FROM public.users u
+ WHERE (lower(coalesce(u.role,''))='student' OR EXISTS(
+   SELECT 1 FROM public.user_role_assignments a
+   WHERE a.user_id=u.id AND a.role_key='student' AND a.status='active'
+ ))
+ AND nullif(trim(u.reg_no),'') IS NOT NULL
+ ORDER BY u.reg_no
+ LIMIT 3000;
+END; $$;
+REVOKE ALL ON FUNCTION public.mclass_list_election_student_candidates() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.mclass_list_election_student_candidates() TO authenticated;
