@@ -215,6 +215,24 @@ function buildAdmin(){
  }
  if(hasRole('bursar')&&b&&!$('rqBursarInbox')){var q=document.createElement('div');q.id='rqBursarInbox';q.style.marginTop='22px';b.appendChild(q)}
 }
+async function loadGeneralNotifications(){
+ var box=$('mclassGeneralNotifications');if(!box)return;
+ var auth=await sup.auth.getUser();
+ if(auth.error||!auth.data||!auth.data.user){box.innerHTML='';return}
+ var r=await sup.from('admissions_notifications').select('id,title,message,read_at,created_at,application_id').eq('recipient_auth_id',auth.data.user.id).order('created_at',{ascending:false}).limit(40);
+ if(r.error){box.innerHTML='<div class="mc-cap">MCLASS notifications could not be loaded: '+esc(r.error.message)+'</div>';return}
+ var rows=r.data||[],unread=rows.filter(function(x){return !x.read_at}).length;
+ box.innerHTML='<div class="rq-inbox-title">MCLASS NOTIFICATIONS <span class="rq-count">'+unread+' UNREAD</span><button class="btn" id="mclassNotifRefresh" style="margin-left:8px">REFRESH</button></div>'+
+ (rows.length?rows.map(function(x){return '<div class="rq-item" style="border-left:4px solid '+(x.read_at?'#cbd5e1':'#2563eb')+';opacity:'+(x.read_at?'.78':'1')+'"><div class="rq-head"><b>'+esc(x.title||'MCLASS update')+'</b><span class="rq-st">'+esc(fdt(x.created_at))+'</span></div><div class="rq-line">'+esc(x.message||'')+'</div>'+(x.application_id?'<div class="rq-line">Application reference: '+esc(x.application_id)+'</div>':'')+(x.read_at?'':'<button class="btn mclass-notif-read" data-id="'+esc(x.id)+'">MARK AS READ</button>')+'</div>'}).join(''):'<div class="mc-cap">NO MCLASS NOTIFICATIONS</div>');
+ var refresh=$('mclassNotifRefresh');if(refresh)refresh.onclick=loadGeneralNotifications;
+ qa('.mclass-notif-read',box).forEach(function(bt){bt.onclick=async function(){bt.disabled=true;var u=await sup.from('admissions_notifications').update({read_at:new Date().toISOString()}).eq('id',bt.dataset.id).is('read_at',null);if(u.error){bt.disabled=false;return alert('Could not mark notification as read: '+u.error.message)}await loadGeneralNotifications()}});
+}
+function ensureGeneralNotificationHost(){
+ var hosts=[];
+ if($('t-home'))hosts.push($('t-home'));
+ if($('t-requests'))hosts.push($('t-requests'));
+ hosts.forEach(function(parent){if(!parent||parent.querySelector('#mclassGeneralNotifications'))return;var box=document.createElement('div');box.id='mclassGeneralNotifications';box.style.margin='12px 0';var heading=parent.querySelector('h3');if(heading&&heading.parentNode)heading.parentNode.insertBefore(box,heading.nextSibling);else parent.insertBefore(box,parent.firstChild)});
+}
 async function loadRequestNotifications(targetId){
  var box=$(targetId);if(!box)return;
  var auth=await sup.auth.getUser();
@@ -335,10 +353,10 @@ function wrapTab3(){
    try{pauseMoris()}catch(e){}
    qa('.content > div').forEach(function(d){d.style.display='none'});$('t-requests').style.display='block';
    qa('.sidebar button').forEach(function(b){b.classList.remove('active')});if($('trq'))$('trq').classList.add('active');
-   if(CURT)openPanel(CURT);else showHome();setTimeout(function(){loadRequestNotifications('rqStudentNotifications')},100);return;
+   if(CURT)openPanel(CURT);else showHome();ensureGeneralNotificationHost();setTimeout(loadGeneralNotifications,100);setTimeout(function(){loadRequestNotifications('rqStudentNotifications')},100);return;
   }
   var r=t0.apply(this,arguments);
-  if((hasRole('dean')||hasRole('bursar')||hasRole('academic_registrar')||hasRole('hod')||hasRole('admissions_officer')||hasRole('faculty_registrar')||hasRole('librarian'))&&n==='home')setTimeout(function(){loadRequestNotifications('rqOfficialNotifications')},150);if(hasRole('student')&&n==='requests')setTimeout(function(){loadRequestNotifications('rqStudentNotifications')},150);if(hasStageRole()&&n==='home')setTimeout(loadStageInbox,150);if(hasRole('dean')&&n==='home')setTimeout(loadDeanInbox,150);if(hasRole('bursar')&&n==='bursar'){setTimeout(loadFeeRows,150);setTimeout(loadBursarRequests,180)}
+  if(n==='home'||n==='requests'){ensureGeneralNotificationHost();setTimeout(loadGeneralNotifications,150)}if((hasRole('dean')||hasRole('bursar')||hasRole('academic_registrar')||hasRole('hod')||hasRole('admissions_officer')||hasRole('faculty_registrar')||hasRole('librarian'))&&n==='home')setTimeout(function(){loadRequestNotifications('rqOfficialNotifications')},150);if(hasRole('student')&&n==='requests')setTimeout(function(){loadRequestNotifications('rqStudentNotifications')},150);if(hasStageRole()&&n==='home')setTimeout(loadStageInbox,150);if(hasRole('dean')&&n==='home')setTimeout(loadDeanInbox,150);if(hasRole('bursar')&&n==='bursar'){setTimeout(loadFeeRows,150);setTimeout(loadBursarRequests,180)}
   return r;
  };
  window.tab._m3=1;
@@ -347,7 +365,7 @@ function wrapInit3(){
  var i0=window.init;if(typeof i0!=='function'||i0._m3)return;
  window.init=async function(){
   var r=await i0.apply(this,arguments);
-  try{buildStudent();buildAdmin();if(hasRole('student'))loadRequestNotifications('rqStudentNotifications');if(hasRole('dean')||hasRole('bursar')||hasRole('academic_registrar')||hasRole('hod')||hasRole('admissions_officer')||hasRole('faculty_registrar')||hasRole('librarian')){loadRequestNotifications('rqOfficialNotifications');setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadRequestNotifications('rqOfficialNotifications')},45000)}if(hasRole('student'))setInterval(function(){if($('t-requests')&&$('t-requests').style.display!=='none')loadRequestNotifications('rqStudentNotifications')},45000);if(hasStageRole()){loadStageInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadStageInbox()},45000)}if(hasRole('dean')){loadDeanInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadDeanInbox()},45000)}if(hasRole('bursar')){loadFeeRows();loadBursarRequests();setInterval(function(){if($('t-bursar')&&$('t-bursar').style.display!=='none')loadBursarRequests()},60000)}}catch(e){console.error('ext3 init',e)}
+  try{buildStudent();buildAdmin();ensureGeneralNotificationHost();loadGeneralNotifications();setInterval(function(){if(($('t-home')&&$('t-home').style.display!=='none')||($('t-requests')&&$('t-requests').style.display!=='none'))loadGeneralNotifications()},45000);if(hasRole('student'))loadRequestNotifications('rqStudentNotifications');if(hasRole('dean')||hasRole('bursar')||hasRole('academic_registrar')||hasRole('hod')||hasRole('admissions_officer')||hasRole('faculty_registrar')||hasRole('librarian')){loadRequestNotifications('rqOfficialNotifications');setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadRequestNotifications('rqOfficialNotifications')},45000)}if(hasRole('student'))setInterval(function(){if($('t-requests')&&$('t-requests').style.display!=='none')loadRequestNotifications('rqStudentNotifications')},45000);if(hasStageRole()){loadStageInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadStageInbox()},45000)}if(hasRole('dean')){loadDeanInbox();setInterval(function(){if($('t-home')&&$('t-home').style.display!=='none')loadDeanInbox()},45000)}if(hasRole('bursar')){loadFeeRows();loadBursarRequests();setInterval(function(){if($('t-bursar')&&$('t-bursar').style.display!=='none')loadBursarRequests()},60000)}}catch(e){console.error('ext3 init',e)}
   return r;
  };
  window.init._m3=1;
