@@ -39,6 +39,11 @@ async function handleIpn(req: Request) {
     .select("*,payment:admissions_fee_payments(id,application_id,fee_type,payment_reference,amount,currency,status)")
     .eq("merchant_reference", merchant).maybeSingle();
   if (error || !order || order.order_tracking_id !== tracking) return json({ status: "error", message: "Order not found." }, 404);
+  if (order.provider_status === "completed") return json({ status: "ok", duplicate: true });
+  if (!order.payment || order.payment.status !== "prn_issued") {
+    await admin.from("admissions_payment_gateway_orders").update({ provider_status: "payment_state_changed", updated_at: new Date().toISOString() }).eq("id", order.id);
+    return json({ status: "ok", ignored: true });
+  }
   const token = await pesapalToken();
   const vr = await fetch(base + "/api/Transactions/GetTransactionStatus?orderTrackingId=" + encodeURIComponent(tracking), {
     headers: { Accept: "application/json", Authorization: "Bearer " + token },
