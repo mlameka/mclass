@@ -464,3 +464,39 @@ create policy admissions_conversion_staff on public.admissions_student_conversio
  for update to authenticated
  using(public.admissions_has_any_role(array['academic_registrar','faculty_registrar']))
  with check(public.admissions_has_any_role(array['academic_registrar','faculty_registrar']));
+
+-- Admissions review decisions are recorded through a role-checked function
+-- and the applicant is notified at every decision stage.
+create or replace function public.admissions_record_review(
+ p_application_id uuid,p_status text,p_note text default null
+) returns void language plpgsql security definer set search_path=public as $$
+declare v_app public.admissions_applications%rowtype; v_user_id uuid; v_title text; v_message text;
+begin
+ if not public.admissions_has_any_role(array['admissions','admissions_officer','academic_registrar']) then
+  raise exception 'Only Admissions or Academic Registrar can record application decisions';
+ end if;
+ if p_status not in ('under_review','selected','waiting_list','not_selected') then
+  raise exception 'Invalid admissions review status';
+ end if;
+ select * into v_app from public.admissions_applications where id=p_application_id for update;
+ if not found then raise exception 'Application not found'; end if;
+ if v_app.status not in ('submitted','under_review','selected','waiting_list') then
+  raise exception 'Application is not open for review';
+ end if;
+ select id into v_user_id from public.users where auth_id=auth.uid() limit 1;
+ update public.admissions_applications set status=p_status,
+  selection_notes=nullif(trim(coalesce(p_note,'')),''),
+  reviewed_by=v_user_id,reviewed_at=now(),updated_at=now()
+ where id=v_app.id;
+ v_title:=case p_status when 'selected' then 'Application selected for admission'
+  when 'waiting_list' then 'Application placed on waiting list'
+  when 'not_selected' then 'Application not selected'
+  else 'Application review updated' end;
+ v_message:='Application '||v_app.application_no||' status: '||replace(p_status,'_',' ')||'. '||
+  coalesce(nullif(trim(p_note),''),'Please check your applicant portal for the next step.');
+ if v_app.applicant_auth_id is not null then
+  insert into public.admissions_notifications(recipient_auth_id,application_id,title,message)
+  values(v_app.applicant_auth_id,v_app.id,v_title,v_message);
+ end if;
+end $$;
+grant execute on function public.admissions_record_review(uuid,text,text) to authenticated;
