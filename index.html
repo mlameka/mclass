@@ -763,9 +763,12 @@ async function loadFees(){
 function pickFee(id){
  let x=feeCache.find(q=>String(q.id)===String(id));if(!x)return;
  document.getElementById('feeReg').value=x.reg_no;
- let t=document.getElementById('feeTotal');t.value=x.tuition_amount==null?'':x.tuition_amount;t.disabled=!mclassHasRole('bursar');
- document.getElementById('feePaid').value=x.amount_paid==null?'':x.amount_paid;
- document.getElementById('feePrev').value=x.prev_balance==null?'':x.prev_balance;
+ document.getElementById('feeAcademicYear').value='';
+ document.getElementById('feeSemester').value='1';
+ document.getElementById('feeTotal').value='';
+ document.getElementById('feeFunctional').value='';
+ document.getElementById('feePaid').value='';
+ document.getElementById('feePrev').value=x.prev_balance==null?'0':x.prev_balance;
  showBalance();
 }
 function showBalance(){let fee=parseFloat(document.getElementById('feeTotal').value)||0,paid=parseFloat(document.getElementById('feePaid').value)||0;document.getElementById('feeBalanceShow').innerText='Balance: '+Math.max(0,fee-paid).toLocaleString()}
