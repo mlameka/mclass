@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
     }
 
     const { data: studentRole, error: studentRoleError } = await db.from('user_role_assignments').insert({
-      user_id: student.id, role_key: 'student', is_primary: true, status: 'active'
+      user_id: student.id, role_key: 'student', is_primary: true, status: 'active', assigned_by: registrar.id
     }).select('id').single()
     if (studentRoleError || !studentRole) {
       await db.from('users').delete().eq('id', student.id)
