@@ -181,7 +181,7 @@ function buildLecturer(){
  if($('t-lmarks')||!hasRole('lecturer'))return;
  var c=document.querySelector('.content');if(!c)return;
  var d=pane('<h3>MARKS AND COURSEWORK</h3>'+
-  '<h4>POST COURSEWORK</h4><input id="lcT" placeholder="Title"><input id="lcM" placeholder="Module"><input id="lcD" placeholder="Description"><label>Opens</label><input id="lcS" type="datetime-local"><label>Closes (students cannot upload after this time)</label><input id="lcE" type="datetime-local"><select id="lcG"><option value="">All groups</option></select><div class="file-box"><input type="file" id="lcF"></div><button class="btn btn-green" id="lcBtn">POST COURSEWORK</button>'+
+  '<h4>POST COURSEWORK</h4><input id="lcT" placeholder="Title"><input id="lcM" placeholder="Module"><input id="lcD" placeholder="Description"><label>Course group</label><select id="lcG"><option value="">Select course group</option></select><label>Year of study</label><select id="lcYear"><option value="">Select year</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option></select><label>Semester</label><select id="lcSem"><option value="">Select semester</option><option value="1">Semester 1</option><option value="2">Semester 2</option></select><label>Opens</label><input id="lcS" type="datetime-local"><label>Closes (students cannot upload after this time)</label><input id="lcE" type="datetime-local"><div class="file-box"><input type="file" id="lcF"></div><button class="btn btn-green" id="lcBtn">POST COURSEWORK</button>'+
   '<h4 style="margin-top:22px">ENTER MARKS (CANNOT BE CHANGED AFTER SAVING - ONLY THE ACADEMIC REGISTRAR CAN CORRECT THEM)</h4>'+
   '<input id="lmReg" list="lmStud" placeholder="Student reg number"><div id="lmName" class="mc-cap" style="font-size:12px;min-height:16px"></div><input id="lmMod" list="lmMods" placeholder="Module code"><div id="lmModName" class="mc-cap" style="font-size:12px;min-height:16px"></div>'+
   '<select id="lmKind"><option value="exam">EXAM (OUT OF 60)</option><option value="coursework">COURSEWORK (OUT OF 30)</option><option value="assignment">ASSIGNMENT (OUT OF 10)</option></select>'+
@@ -197,7 +197,7 @@ function buildLecturer(){
 var STUD={},MODS={};
 async function openLecturer(){
  await loadSettings();$('lmYear').value=$('lmYear').value||ST.academic_year;
- var ag=$('ag');if(ag)$('lcG').innerHTML=ag.innerHTML;
+ var ag=$('ag');if(ag)$('lcG').innerHTML=ag.innerHTML.replace('All Groups','Select course group');
  var s=await sup.from('users').select('reg_no,name,course_group').eq('role','student');
  var my=[];try{my=getMyGroups()}catch(e){}
  var studs=(s.data||[]).filter(function(x){return !my.length||!x.course_group||my.indexOf(x.course_group)>-1});
@@ -230,11 +230,11 @@ async function saveMark(){
  $('lmScore').value='';$('lmAbs').checked=false;$('lmCom').value='';loadMyEntered();
 }
 async function postCoursework(){
- var t=$('lcT').value.trim(),e=$('lcE').value;if(!t||!e)return alert('Enter the title and the closing time');
+ var t=$('lcT').value.trim(),e=$('lcE').value,g=$('lcG').value,yr=Number($('lcYear').value),sem=Number($('lcSem').value);if(!t||!e||!g||!yr||!sem)return alert('Enter title, closing time, course group, year of study and semester.');
  var fl=null;if($('lcF').files.length){fl=await upFile($('lcF'));if(!fl)return}
- var r=await sup.from('coursework').insert([{title:t,module:$('lcM').value.trim(),description:$('lcD').value.trim(),file_link:fl,course_group:$('lcG').value||null,start_at:$('lcS').value?new Date($('lcS').value).toISOString():null,deadline:new Date(e).toISOString(),university:'PEARLBRIDGE UNIVERSITY'}]);
+ var r=await sup.from('coursework').insert([{title:t,module:$('lcM').value.trim(),description:$('lcD').value.trim(),file_link:fl,course_group:g,year_of_study:yr,semester:sem,start_at:$('lcS').value?new Date($('lcS').value).toISOString():null,deadline:new Date(e).toISOString(),university:'PEARLBRIDGE UNIVERSITY'}]);
  if(r.error)return alert('Could not post: '+r.error.message);
- alert('Coursework posted');$('lcT').value='';$('lcM').value='';$('lcD').value='';$('lcE').value='';$('lcS').value='';
+ alert('Coursework posted for '+g+' · Year '+yr+' · Semester '+sem);$('lcT').value='';$('lcM').value='';$('lcD').value='';$('lcE').value='';$('lcS').value='';
 }
 
 /* ---------- Academic Registrar: academic settings, grades and marks corrections ---------- */
