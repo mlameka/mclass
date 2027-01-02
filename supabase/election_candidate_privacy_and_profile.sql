@@ -115,3 +115,12 @@ BEGIN
  VALUES(p_candidate_id,p_candidate_user_id,u.reg_no,auth.uid())
  ON CONFLICT(candidate_id) DO UPDATE SET candidate_user_id=excluded.candidate_user_id,registration_number=excluded.registration_number,recorded_by=excluded.recorded_by;
 END; $$;
+
+-- Election managers are authorized through explicit role assignments.
+CREATE OR REPLACE FUNCTION public.mc_is_election_manager()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $$
+ SELECT public.mc_has_role('admin')
+     OR public.mc_has_role('padmin')
+     OR public.mc_has_role('programme_admin')
+     OR public.mc_has_role('program_admin');
+$$;
