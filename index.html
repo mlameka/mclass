@@ -96,8 +96,8 @@
 <hr style="margin:14px 0;border:0;border-top:1px solid #bbf7d0">
 <h4>ADD CANDIDATE</h4>
 <select id="eCandidateElection" style="width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px"><option value="">Select election</option></select>
-<select id="eCandidateAccount" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px"><option value="">Select candidate MCLASS student account ID</option></select>
-<input id="eCandidateName" placeholder="Candidate full name" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
+<select id="eCandidateAccount" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px"><option value="">Select registered student candidate</option></select>
+<input id="eCandidateName" placeholder="Candidate name is taken from the student record" disabled style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
 <select id="eCandidateHonorific" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px"><option value="">Select title (required)</option><option value="MR.">Mr.</option><option value="MS.">Ms.</option></select>
 <input id="eCandidatePosition" placeholder="Position being contested" style="width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
 <label style="font-size:12px;font-weight:800">Candidate photo</label><input id="eCandidatePhoto" type="file" accept="image/*" style="width:100%;padding:8px;margin:5px 0">
@@ -635,17 +635,17 @@ async function loadElections(){
   let ids=electionCache.map(e=>e.id),winners=[];
   if(ids.length){let wr=await sup.from('election_winners').select('*').in('election_id',ids);if(wr.error)throw wr.error;winners=wr.data||[];}
   let active=electionCache.filter(e=>isElectionManager()||electionIsOpen(e)||winners.some(w=>w.election_id===e.id));
-  let activeIds=active.map(e=>e.id),candidates=[];
+  let activeIds=active.map(e=>e.id),candidates=[],candidatePrivate={};
   if(activeIds.length){
    let cr=await sup.from('election_candidates').select('*').in('election_id',activeIds).order('created_at');
-   if(cr.error)throw cr.error;candidates=cr.data||[];
+   if(cr.error)throw cr.error;candidates=cr.data||[];if(isElectionManager()&&candidates.length){let pr=await sup.from('election_candidate_private').select('candidate_id,registration_number').in('candidate_id',candidates.map(c=>c.id));if(pr.error)throw pr.error;(pr.data||[]).forEach(x=>candidatePrivate[x.candidate_id]=x.registration_number);}
   }
   if(isElectionManager()){
    let opts='<option value="">Select election</option>'+electionCache.map(e=>'<option value="'+e.id+'">'+escapeElectionText(e.title)+'</option>').join('');
    document.getElementById('eCandidateElection').innerHTML=opts;
    let {data:studentAccounts,error:studentAccountError}=await sup.from('users').select('id,reg_no,name').eq('role','student').order('reg_no').limit(3000);
    if(studentAccountError)throw studentAccountError;
-   let accountOptions='<option value="">Select candidate MCLASS account ID</option>'+(studentAccounts||[]).map(u=>'<option value="'+u.id+'">'+escapeElectionText(u.reg_no)+' · '+escapeElectionText(u.name||'Student')+'</option>').join('');
+   let accountOptions='<option value="">Select registered student candidate</option>'+(studentAccounts||[]).map(u=>'<option value="'+u.id+'">'+escapeElectionText(u.reg_no)+' · '+escapeElectionText(u.name||'Student')+'</option>').join('');
    document.getElementById('eCandidateAccount').innerHTML=accountOptions;
    document.getElementById('eLinkAccount').innerHTML=accountOptions;
    document.getElementById('eLinkCandidate').innerHTML='<option value="">Select existing candidate</option>'+candidates.map(c=>'<option value="'+c.id+'">'+escapeElectionText(c.name)+' · '+escapeElectionText(c.position)+'</option>').join('');
@@ -678,7 +678,7 @@ async function loadElections(){
    cs.forEach(c=>{
     out+='<article class="el-candidate">';
     out+='<div class="el-candidate-photo">'+(c.photo_url?'<img src="'+escapeElectionAttr(c.photo_url)+'" alt="Photograph of '+escapeElectionAttr(c.name)+'">':'<div class="el-photo-placeholder">👤</div>')+'</div>';
-    out+='<div class="el-candidate-body"><div class="el-candidate-label">CANDIDATE</div><b class="el-candidate-name">'+escapeElectionText(c.name)+'</b><div class="el-candidate-position">'+escapeElectionText(c.position)+'</div>';
+    out+='<div class="el-candidate-body"><div class="el-candidate-label">CANDIDATE</div><b class="el-candidate-name">'+escapeElectionText(c.name)+'</b><div class="el-candidate-position">'+escapeElectionText(c.position)+'</div><div class="el-candidate-profile"><span>Year: '+escapeElectionText(c.candidate_year??'Not provided')+'</span><span>Programme: '+escapeElectionText(c.programme_of_study||'Not provided')+'</span><span>Block: '+escapeElectionText(c.candidate_block||'Not provided')+'</span><span>Group: '+escapeElectionText(c.candidate_group||'Not provided')+'</span></div>'+(isElectionManager()&&candidatePrivate[c.id]?'<div class="el-candidate-private">Registration number (official only): '+escapeElectionText(candidatePrivate[c.id])+'</div>':'');
     if(open)out+=voted?'<div class="el-voted">✓ Your vote has been recorded for this election.</div>':'<button class="el-vote-btn" onclick="castElectionVote(\''+e.id+'\',\''+c.id+'\')">🗳️ Vote for this candidate</button>';
     if(isElectionManager()||e.results_public)out+='<div class="el-vote-count">Votes recorded: <b>'+Number(votes[c.id]||0)+'</b>'+(isElectionManager()?' <button class="btn btn-red" onclick="deleteElectionCandidate(\''+c.id+'\')">Delete candidate</button>':'')+'</div>';
     out+='</div></article>';
@@ -706,20 +706,21 @@ async function createElection(){
 }
 async function addElectionCandidate(){
  if(!cur||!isElectionManager())return alert('Admin or Programme Admin only');
- let election_id=document.getElementById('eCandidateElection').value,candidate_user_id=document.getElementById('eCandidateAccount').value,name=document.getElementById('eCandidateName').value.trim(),honorific=document.getElementById('eCandidateHonorific').value,position=document.getElementById('eCandidatePosition').value.trim(),file=document.getElementById('eCandidatePhoto').files[0],st=document.getElementById('eCandidateStatus');
- if(!election_id||!candidate_user_id||!name||!honorific||!position)return alert('Select an election, candidate MCLASS account ID, title and position');
- st.innerText='Saving candidate...';let photo_url=null;
+ let election_id=document.getElementById('eCandidateElection').value,candidate_user_id=document.getElementById('eCandidateAccount').value,honorific=document.getElementById('eCandidateHonorific').value,position=document.getElementById('eCandidatePosition').value.trim(),file=document.getElementById('eCandidatePhoto').files[0],st=document.getElementById('eCandidateStatus');
+ if(!election_id||!candidate_user_id||!honorific||!position)return alert('Select an election, registered student, title and position');
+ st.innerText='Verifying student record and saving candidate...';let photo_url=null;
  if(file){if(!file.type.startsWith('image/'))return alert('Choose an image file');if(file.size>5*1024*1024)return alert('Candidate photo must be 5 MB or smaller');let path='election-candidates/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');let up=await sup.storage.from('mclass-files').upload(path,file,{upsert:false});if(up.error){st.innerText='Photo upload failed: '+up.error.message;return}photo_url=sup.storage.from('mclass-files').getPublicUrl(path).data.publicUrl}
- let {error}=await sup.from('election_candidates').insert([{election_id,candidate_user_id,name,honorific,position,photo_url}]);
+ let {error}=await sup.rpc('mclass_register_election_candidate',{p_election_id:election_id,p_candidate_user_id:candidate_user_id,p_honorific:honorific,p_position:position,p_photo_url:photo_url});
  if(error){st.innerText='Could not add candidate: '+error.message;return}
- st.innerText='Candidate added.';['eCandidateAccount','eCandidateName','eCandidateHonorific','eCandidatePosition','eCandidatePhoto'].forEach(id=>{let el=document.getElementById(id);if(el.type==='file')el.value='';else el.value=''});await loadElections();
+ st.innerText='Candidate registered using the verified student record. Registration number is private to election managers.';
+ ['eCandidateAccount','eCandidateName','eCandidateHonorific','eCandidatePosition','eCandidatePhoto'].forEach(id=>{let el=document.getElementById(id);if(el.type==='file')el.value='';else el.value=''});await loadElections();
 }
 async function linkElectionCandidateAccount(){
  if(!cur||!isElectionManager())return alert('Admin or Programme Admin only');
  let candidate_id=document.getElementById('eLinkCandidate').value,candidate_user_id=document.getElementById('eLinkAccount').value,st=document.getElementById('eLinkCandidateStatus');
  if(!candidate_id||!candidate_user_id)return alert('Select the existing candidate and their MCLASS student account ID');
  st.innerText='Saving account link...';
- let {error}=await sup.from('election_candidates').update({candidate_user_id}).eq('id',candidate_id);
+ let {error}=await sup.rpc('mclass_link_election_candidate_account',{p_candidate_id:candidate_id,p_candidate_user_id:candidate_user_id});
  if(error){st.innerText='Could not link account: '+error.message;return}
  st.innerText='Candidate account linked. The elected leader will appear in the MCLASS Mail Directory.';
  await loadElections();
