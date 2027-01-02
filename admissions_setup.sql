@@ -599,3 +599,32 @@ end $$;
 
 grant execute on function public.admissions_faculty_verify_registration(uuid,text) to authenticated;
 grant execute on function public.admissions_academic_approve_registration(uuid) to authenticated;
+
+-- The Academic Registrar records the approved programme cohort/course group.
+alter table public.admissions_student_conversion_queue add column if not exists course_group text;
+drop function if exists public.admissions_academic_approve_registration(uuid);
+create or replace function public.admissions_academic_approve_registration(p_queue_id uuid,p_course_group text)
+returns void language plpgsql security definer set search_path=public as $$
+declare v_q public.admissions_student_conversion_queue%rowtype; v_app public.admissions_applications%rowtype;
+begin
+ if not public.admissions_has_any_role(array['academic_registrar']) then raise exception 'Only the Academic Registrar can approve final student registration'; end if;
+ if nullif(trim(p_course_group),'') is null or not exists(select 1 from public.course_groups where name=trim(p_course_group)) then
+  raise exception 'Select a valid course group for the student';
+ end if;
+ select * into v_q from public.admissions_student_conversion_queue where id=p_queue_id for update;
+ if not found or v_q.status<>'awaiting_academic_registrar' or nullif(trim(v_q.assigned_reg_no),'') is null then
+  raise exception 'Faculty verification and an assigned registration number are required first';
+ end if;
+ select * into v_app from public.admissions_applications where id=v_q.application_id;
+ if not exists(select 1 from public.admissions_fee_payments where id=v_q.registration_payment_id and status='verified' and fee_type='registration') then
+  raise exception 'Verified registration payment is required';
+ end if;
+ update public.admissions_student_conversion_queue set status='ready_for_account',course_group=trim(p_course_group),
+  verified_by=auth.uid(),verified_at=now() where id=v_q.id;
+ if v_app.applicant_auth_id is not null then
+  insert into public.admissions_notifications(recipient_auth_id,application_id,title,message)
+  values(v_app.applicant_auth_id,v_app.id,'Final registration approved',
+   'Your academic registration has been approved for course group '||trim(p_course_group)||'. MCLASS is preparing your student account.');
+ end if;
+end $$;
+grant execute on function public.admissions_academic_approve_registration(uuid,text) to authenticated;
