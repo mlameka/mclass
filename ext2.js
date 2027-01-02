@@ -111,8 +111,10 @@ async function loadCoursework(){
 }
 async function uploadCw(){
  var id=$('cwSel').value;if(!id)return alert('Select coursework');
+ var q=await sup.from('coursework').select('course_group,year_of_study,semester').eq('id',id).single();var item=q.data;if(q.error||!item)return alert('Could not verify the coursework cohort.');
+ if(Number(item.year_of_study)!==Number(cur.year_of_study)||Number(item.semester)!==Number(cur.semester)||!studentGroupNames(cur).includes(item.course_group))return alert('This coursework is not assigned to your year and semester.');
  var fl=await upFile($('cwFile'));if(!fl)return;
- var r=await sup.from('coursework_answers').insert([{coursework_id:id,reg_no:cur.reg_no,name:cur.name,course_group:cur.course_group,answer_link:fl,university:'PEARLBRIDGE UNIVERSITY'}]);
+ var r=await sup.from('coursework_answers').insert([{coursework_id:id,reg_no:cur.reg_no,name:cur.name,course_group:item.course_group,answer_link:fl,university:'PEARLBRIDGE UNIVERSITY'}]);
  if(r.error){alert('Could not upload: '+r.error.message);return}
  alert('Uploaded!');$('cwFile').value='';loadCoursework();
 }
