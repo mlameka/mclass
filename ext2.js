@@ -112,7 +112,7 @@ async function loadCoursework(){
 async function uploadCw(){
  var id=$('cwSel').value;if(!id)return alert('Select coursework');
  var fl=await upFile($('cwFile'));if(!fl)return;
- var r=await sup.from('coursework_answers').insert([{coursework_id:id,reg_no:cur.reg_no,name:cur.name,course_group:cur.course_group,answer_link:fl,university:'Gulu'}]);
+ var r=await sup.from('coursework_answers').insert([{coursework_id:id,reg_no:cur.reg_no,name:cur.name,course_group:cur.course_group,answer_link:fl,university:'PEARLBRIDGE UNIVERSITY'}]);
  if(r.error){alert('Could not upload: '+r.error.message);return}
  alert('Uploaded!');$('cwFile').value='';loadCoursework();
 }
@@ -232,7 +232,7 @@ async function saveMark(){
 async function postCoursework(){
  var t=$('lcT').value.trim(),e=$('lcE').value;if(!t||!e)return alert('Enter the title and the closing time');
  var fl=null;if($('lcF').files.length){fl=await upFile($('lcF'));if(!fl)return}
- var r=await sup.from('coursework').insert([{title:t,module:$('lcM').value.trim(),description:$('lcD').value.trim(),file_link:fl,course_group:$('lcG').value||null,start_at:$('lcS').value?new Date($('lcS').value).toISOString():null,deadline:new Date(e).toISOString(),university:'Gulu'}]);
+ var r=await sup.from('coursework').insert([{title:t,module:$('lcM').value.trim(),description:$('lcD').value.trim(),file_link:fl,course_group:$('lcG').value||null,start_at:$('lcS').value?new Date($('lcS').value).toISOString():null,deadline:new Date(e).toISOString(),university:'PEARLBRIDGE UNIVERSITY'}]);
  if(r.error)return alert('Could not post: '+r.error.message);
  alert('Coursework posted');$('lcT').value='';$('lcM').value='';$('lcD').value='';$('lcE').value='';$('lcS').value='';
 }
