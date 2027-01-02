@@ -60,7 +60,7 @@
         <select id="mclassOfficialRole" style="width:100%;padding:10px;margin:5px 0 9px"></select>
         <label for="mclassOfficialFaculty">Faculty (optional)</label>
         <select id="mclassOfficialFaculty" style="width:100%;padding:10px;margin:5px 0 9px"><option value="">Institution-wide / not assigned</option></select>
-        <label for="mclassOfficialDepartment">Department (optional)</label>
+        <label for="mclassOfficialDepartment">Department (required for HOD)</label>
         <select id="mclassOfficialDepartment" style="width:100%;padding:10px;margin:5px 0 9px"><option value="">Not assigned</option></select>
         <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="mclassOfficialPrimary" type="checkbox"> Set as this person's primary role</label>
         <button type="button" class="btn btn-blue" id="mclassAssignRole">Assign role</button>
