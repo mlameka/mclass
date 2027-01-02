@@ -107,7 +107,7 @@ async function addModule(){
  var bid=$('mdBlock').value,code=$('mdCode').value.trim(),name=$('mdName').value.trim(),cu=parseInt($('mdCu').value);
  if(!bid)return alert('Add a block first');if(!code||!name||isNaN(cu)||cu<1)return alert('Enter the module code, name and credit units');
  var b=BL.filter(function(x){return String(x.id)===bid})[0];
- var r=await sup.from('modules').insert([{code:code,title:name,name:name,credit_units:cu,lecturer:$('mdLec').value.trim()||null,course_group:cur.course_group,university:'Gulu',block_id:bid,year_of_study:b.year_of_study,semester:b.semester}]);
+ var r=await sup.from('modules').insert([{code:code,title:name,name:name,credit_units:cu,lecturer:$('mdLec').value.trim()||null,course_group:cur.course_group,university:'PEARLBRIDGE UNIVERSITY',block_id:bid,year_of_study:b.year_of_study,semester:b.semester}]);
  if(r.error)return alert(r.error.message);openPaModules();
 }
 async function renderModList(){
@@ -124,7 +124,7 @@ async function renderModList(){
  qa('[data-up]',box).forEach(function(b){b.onclick=async function(){
   var id=b.dataset.up,fi=box.querySelector('[data-nf="'+id+'"]'),ti=box.querySelector('[data-nt="'+id+'"]').value.trim();
   if(!fi.files.length)return alert('Choose the notes file');var link=await upFile(fi);if(!link)return;
-  var r=await sup.from('module_files').insert([{module_id:id,file_title:ti||fi.files[0].name,file_link:link,course_group:cur.course_group,university:'Gulu'}]);
+  var r=await sup.from('module_files').insert([{module_id:id,file_title:ti||fi.files[0].name,file_link:link,course_group:cur.course_group,university:'PEARLBRIDGE UNIVERSITY'}]);
   if(r.error)return alert(r.error.message);openPaModules()}});
  qa('[data-fd]',box).forEach(function(b){b.onclick=async function(){if(!confirm('Delete this file?'))return;await sup.from('module_files').delete().eq('id',b.dataset.fd);openPaModules()}});
  qa('[data-md]',box).forEach(function(b){b.onclick=async function(){if(!confirm('Delete this module and its notes?'))return;await sup.from('module_files').delete().eq('module_id',b.dataset.md);await sup.from('modules').delete().eq('id',b.dataset.md);openPaModules()}});
@@ -150,7 +150,7 @@ async function ttAdd(){
  var bid=$('ttBlock').value,mid=$('ttMod').value,t=$('ttTime').value.trim();
  if(!bid||!mid)return alert('Choose a block and a module');if(!t)return alert('Enter the time');
  var b=BL.filter(function(x){return String(x.id)===bid})[0],m=MODS.filter(function(x){return String(x.id)===mid})[0];
- var r=await sup.from('timetable').insert([{day:$('ttDay').value,time:t,subject:m.name||m.title,module:m.code+' '+(m.name||m.title),room:$('ttRoom').value.trim(),course_group:cur.course_group,course:'',university:'Gulu',block_id:bid,year_of_study:b.year_of_study,semester:b.semester}]);
+ var r=await sup.from('timetable').insert([{day:$('ttDay').value,time:t,subject:m.name||m.title,module:m.code+' '+(m.name||m.title),room:$('ttRoom').value.trim(),course_group:cur.course_group,course:'',university:'PEARLBRIDGE UNIVERSITY',block_id:bid,year_of_study:b.year_of_study,semester:b.semester}]);
  if(r.error)return alert(r.error.message);$('ttTime').value='';ttFill();
 }
 
