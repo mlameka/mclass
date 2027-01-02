@@ -37,3 +37,6 @@ BEGIN
   PERFORM public.mclass_write_attendance(v_reg,v_user.name,v_l.id,'Physical QR');
 END;
 $function$;
+
+REVOKE ALL ON FUNCTION public.mark_physical_attendance(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.mark_physical_attendance(text) TO authenticated;
