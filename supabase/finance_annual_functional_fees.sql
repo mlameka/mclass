@@ -38,17 +38,13 @@ drop policy if exists finance_semester_charges_read on public.finance_student_se
 create policy finance_semester_charges_read on public.finance_student_semester_charges for select to authenticated
  using(student_user_id=public.finance_current_user_id() or public.mc_has_role('bursar')
   or public.mc_has_role('internal_auditor') or public.mc_has_role('vc') or public.mc_has_role('chancellor'));
-drop policy if exists finance_semester_charges_bursar on public.finance_student_semester_charges;
-create policy finance_semester_charges_bursar on public.finance_student_semester_charges for all to authenticated
- using(public.mc_has_role('bursar')) with check(public.mc_has_role('bursar'));
+-- Writes are available only through the security-definer Bursar RPC below.
 
 drop policy if exists finance_annual_functional_read on public.finance_annual_functional_fee_charges;
 create policy finance_annual_functional_read on public.finance_annual_functional_fee_charges for select to authenticated
  using(student_user_id=public.finance_current_user_id() or public.mc_has_role('bursar')
   or public.mc_has_role('internal_auditor') or public.mc_has_role('vc') or public.mc_has_role('chancellor'));
-drop policy if exists finance_annual_functional_bursar on public.finance_annual_functional_fee_charges;
-create policy finance_annual_functional_bursar on public.finance_annual_functional_fee_charges for all to authenticated
- using(public.mc_has_role('bursar')) with check(public.mc_has_role('bursar'));
+-- Annual functional-fee history is append-only through the Bursar RPC.
 
 create or replace function public.finance_set_student_semester_fees(
  p_reg_no text,p_academic_year text,p_semester integer,p_semester_tuition numeric,
