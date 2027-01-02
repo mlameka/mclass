@@ -136,13 +136,13 @@
       const departments = deptRes.data || [], assignments = assignmentsRes.data || [], history = historyRes.data || [];
       window.mclassOfficialsCache = { users, roles, faculties, departments, assignments };
       $('mclassOfficialUser').innerHTML = '<option value="">Choose an existing account</option>' +
-        users.filter(u => u.role !== 'student').map(u => '<option value="' + esc(u.id) + '">' +
+        users.filter(u => !['student','vc','chancellor'].includes(String(u.role||'').toLowerCase())).map(u => '<option value="' + esc(u.id) + '">' +
           esc(u.name || u.reg_no) + ' · ' + esc(u.reg_no) + ' (' + esc(u.role || 'no legacy role') + ')</option>').join('');
       $('mclassAccountLifecycleUser').innerHTML = '<option value="">Choose an official account</option>' +
-        users.filter(u => u.role !== 'student' && u.role !== 'admin').map(u =>
+        users.filter(u => !['student','admin','vc','chancellor'].includes(String(u.role||'').toLowerCase())).map(u =>
           '<option value="' + esc(u.id) + '">' + esc(u.name || u.reg_no) + ' · ' + esc(u.reg_no) + '</option>').join('');
       $('mclassOfficialRole').innerHTML = '<option value="">Choose a role</option>' +
-        roles.filter(r => !['student','admin'].includes(r.role_key)).map(r =>
+        roles.filter(r => !['student','admin','vc','chancellor'].includes(r.role_key)).map(r =>
           '<option value="' + esc(r.role_key) + '">' + esc(r.display_name) + '</option>').join('');
       $('mclassNewOfficialRole').innerHTML = '<option value="">Choose an official position</option>' +
         roles.filter(r => !['student','admin','vc','chancellor'].includes(r.role_key)).map(r =>
