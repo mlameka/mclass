@@ -120,12 +120,12 @@ async function uploadCw(){
 /* ---------- student grading scale: visible to every student ---------- */
 async function renderGradeScale(){
  var box=$('ac-grading');if(!box)return;
- box.innerHTML='<h4>UNIVERSITY GRADING SCALE</h4><p>Use this scale to understand how marks translate into grades and grade points. It is provided for academic preparation; official results remain subject to university approval.</p><div class="tbl-scroll"><table><thead><tr><th>Minimum mark</th><th>Maximum mark</th><th>Grade</th><th>Grade points</th><th>Classification</th></tr></thead><tbody><tr><td colspan="5">Loading grading scale…</td></tr></tbody></table></div>';
+ box.innerHTML='<h4>UNIVERSITY GRADING SCALE</h4><p>Use this scale to understand how marks translate into grades and grade points. It is provided for academic preparation; official results remain subject to university approval.</p><div class="tbl-scroll"><table><thead><tr><th>Minimum mark</th><th>Maximum mark</th><th>Grade</th><th>Grade points</th></tr></thead><tbody><tr><td colspan="4">Loading grading scale…</td></tr></tbody></table></div>';
  await loadSettings();
  var body=box.querySelector('tbody');
- if(!SCALE.length){body.innerHTML='<tr><td colspan="5">The grading scale is currently unavailable. Please contact the Academic Registrar.</td></tr>';return;}
+ if(!SCALE.length){body.innerHTML='<tr><td colspan="4">The grading scale is currently unavailable. Please contact the Academic Registrar.</td></tr>';return;}
  body.innerHTML=SCALE.slice().sort(function(a,b){return Number(b.min_score)-Number(a.min_score)}).map(function(g){
-  return '<tr><td>'+esc(g.min_score)+'</td><td>'+esc(g.max_score)+'</td><td><b>'+esc(g.grade)+'</b></td><td>'+esc(Number(g.points).toFixed(1))+'</td><td>'+esc(g.comment||'')+'</td></tr>';
+  return '<tr><td>'+esc(g.min_score)+'</td><td>'+esc(g.max_score)+'</td><td><b>'+esc(g.grade)+'</b></td><td>'+esc(Number(g.points).toFixed(1))+'</td></tr>';
  }).join('');
 }
 /* ---------- academic progress ---------- */
