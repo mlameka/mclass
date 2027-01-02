@@ -60,3 +60,38 @@ create trigger mclass_request_history_log
 after update of status,fee,charged on public.requests
 for each row execute function public.mclass_log_request_history();
 revoke all on function public.mclass_log_request_history() from public,anon,authenticated;
+
+
+-- Record initial submission as well as subsequent status, fee and charge changes.
+alter table public.request_history drop constraint if exists request_history_event_type_check;
+alter table public.request_history add constraint request_history_event_type_check
+check (event_type in ('submitted','status_changed','fee_changed','charge_changed'));
+create or replace function public.mclass_log_request_history()
+returns trigger
+language plpgsql security definer
+set search_path=public set row_security=off as $$
+begin
+  if tg_op='INSERT' then
+    insert into public.request_history(request_id,event_type,new_status,new_fee,new_charged,changed_by)
+    values(new.id,'submitted',new.status,new.fee,new.charged,auth.uid());
+    return new;
+  end if;
+  if new.status is distinct from old.status then
+    insert into public.request_history(request_id,event_type,old_status,new_status,changed_by)
+    values(new.id,'status_changed',old.status,new.status,auth.uid());
+  end if;
+  if new.fee is distinct from old.fee then
+    insert into public.request_history(request_id,event_type,old_fee,new_fee,changed_by)
+    values(new.id,'fee_changed',old.fee,new.fee,auth.uid());
+  end if;
+  if new.charged is distinct from old.charged then
+    insert into public.request_history(request_id,event_type,old_charged,new_charged,changed_by)
+    values(new.id,'charge_changed',old.charged,new.charged,auth.uid());
+  end if;
+  return new;
+end $$;
+drop trigger if exists mclass_request_history_log on public.requests;
+create trigger mclass_request_history_log
+after insert or update of status,fee,charged on public.requests
+for each row execute function public.mclass_log_request_history();
+revoke all on function public.mclass_log_request_history() from public,anon,authenticated;
