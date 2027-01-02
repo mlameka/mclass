@@ -500,3 +500,102 @@ begin
  end if;
 end $$;
 grant execute on function public.admissions_record_review(uuid,text,text) to authenticated;
+
+-- Registration routing: after the Bursar verifies the registration fee, the
+-- queue is created automatically and the scoped Faculty Registrar is notified.
+create or replace function public.admissions_verify_payment(p_payment_id uuid,p_approve boolean,p_note text default null)
+returns void language plpgsql security definer set search_path=public as $$
+declare
+ v_pay public.admissions_fee_payments%rowtype;
+ v_app public.admissions_applications%rowtype;
+ v_offer public.admissions_offers%rowtype;
+ v_queue uuid;
+begin
+ if not public.admissions_has_any_role(array['bursar']) then
+  raise exception 'Only the university Bursar can verify admissions payments';
+ end if;
+ select * into v_pay from public.admissions_fee_payments where id=p_payment_id for update;
+ if not found or v_pay.status<>'awaiting_verification' then raise exception 'Payment is not awaiting verification'; end if;
+ select * into v_app from public.admissions_applications where id=v_pay.application_id;
+ if v_pay.fee_type='registration' and p_approve then
+  select * into v_offer from public.admissions_offers where application_id=v_app.id and offer_status='accepted' limit 1;
+  if not found then raise exception 'An accepted admission offer is required before registration payment can be verified'; end if;
+ end if;
+ update public.admissions_fee_payments set status=case when p_approve then 'verified' else 'failed' end,
+  verified_by=auth.uid(),verified_at=now(),bursar_note=p_note where id=v_pay.id;
+ if v_pay.fee_type='application' and p_approve then
+  update public.admissions_applications set application_fee_status='paid',updated_at=now() where id=v_app.id;
+ end if;
+ if p_approve and v_pay.fee_type='registration' then
+  insert into public.admissions_student_conversion_queue(application_id,offer_id,registration_payment_id,faculty,department,programme)
+  values(v_app.id,v_offer.id,v_pay.id,v_offer.faculty,v_offer.department,v_offer.programme)
+  on conflict(application_id) do update set registration_payment_id=excluded.registration_payment_id
+  returning id into v_queue;
+ end if;
+ if v_app.applicant_auth_id is not null then
+  insert into public.admissions_notifications(recipient_auth_id,application_id,title,message)
+  values(v_app.applicant_auth_id,v_app.id,
+   case when p_approve then 'Payment verified' else 'Payment claim rejected' end,
+   case when p_approve and v_pay.fee_type='registration'
+    then 'Your registration fee has been verified. Your file has automatically moved to faculty and Academic Registrar checks.'
+    when p_approve then v_pay.fee_type||' fee payment '||v_pay.payment_reference||' has been verified. You may continue to the next step.'
+    else 'Payment claim '||v_pay.payment_reference||' was not verified. '||coalesce(p_note,'Please check the details and submit a new claim if appropriate.') end);
+ end if;
+ if p_approve and v_pay.fee_type='application' then
+  perform public.mclass_admissions_notify_role(array['admissions','admissions_officer']::text[],v_app.id,
+   'Application fee verified','Application '||v_app.application_no||' for '||v_app.full_name||' has a verified application fee and is ready for admissions processing.');
+ elsif p_approve and v_pay.fee_type='registration' then
+  perform public.mclass_admissions_notify_role(array['faculty_registrar']::text[],v_app.id,
+   'Registration awaiting faculty verification','A paid registration file is ready in your faculty-scoped MCLASS registration queue. Open the queue to review the applicant and assign the student registration number.');
+ end if;
+end $$;
+
+create or replace function public.admissions_faculty_verify_registration(p_queue_id uuid,p_assigned_reg_no text)
+returns void language plpgsql security definer set search_path=public as $$
+declare v_q public.admissions_student_conversion_queue%rowtype; v_app public.admissions_applications%rowtype;
+begin
+ if not public.admissions_has_any_role(array['faculty_registrar']) then raise exception 'Only a Faculty Registrar can perform faculty registration verification'; end if;
+ if nullif(trim(p_assigned_reg_no),'') is null then raise exception 'Enter the approved student registration number'; end if;
+ select * into v_q from public.admissions_student_conversion_queue where id=p_queue_id for update;
+ if not found or v_q.status<>'awaiting_faculty_verification' then raise exception 'This registration is not awaiting faculty verification'; end if;
+ if not exists(select 1 from public.users u join public.user_role_assignments a on a.user_id=u.id
+  join public.mclass_faculties f on f.id=a.faculty_id
+  where u.auth_id=auth.uid() and a.role_key='faculty_registrar' and a.status='active'
+   and lower(trim(f.name))=lower(trim(v_q.faculty))) then raise exception 'This registration belongs to another faculty'; end if;
+ if exists(select 1 from public.users where lower(trim(reg_no))=lower(trim(p_assigned_reg_no))) then raise exception 'That student registration number is already in use'; end if;
+ select * into v_app from public.admissions_applications where id=v_q.application_id;
+ update public.admissions_student_conversion_queue set status='awaiting_academic_registrar',
+  assigned_reg_no=trim(p_assigned_reg_no),verified_by=auth.uid(),verified_at=now() where id=v_q.id;
+ perform public.mclass_admissions_notify_role(array['academic_registrar']::text[],v_app.id,
+  'Registration awaiting Academic Registrar approval','Faculty verification is complete for '||v_app.application_no||
+  ' ('||v_app.full_name||'). Proposed student number: '||trim(p_assigned_reg_no)||'. Review and complete registration.');
+ if v_app.applicant_auth_id is not null then
+  insert into public.admissions_notifications(recipient_auth_id,application_id,title,message)
+  values(v_app.applicant_auth_id,v_app.id,'Faculty registration check completed',
+   'Your faculty registration checks are complete. Your file is now with the Academic Registrar for final registration.');
+ end if;
+end $$;
+
+create or replace function public.admissions_academic_approve_registration(p_queue_id uuid)
+returns void language plpgsql security definer set search_path=public as $$
+declare v_q public.admissions_student_conversion_queue%rowtype; v_app public.admissions_applications%rowtype;
+begin
+ if not public.admissions_has_any_role(array['academic_registrar']) then raise exception 'Only the Academic Registrar can approve final student registration'; end if;
+ select * into v_q from public.admissions_student_conversion_queue where id=p_queue_id for update;
+ if not found or v_q.status<>'awaiting_academic_registrar' or nullif(trim(v_q.assigned_reg_no),'') is null then
+  raise exception 'Faculty verification and an assigned registration number are required first';
+ end if;
+ select * into v_app from public.admissions_applications where id=v_q.application_id;
+ if not exists(select 1 from public.admissions_fee_payments where id=v_q.registration_payment_id and status='verified' and fee_type='registration') then
+  raise exception 'Verified registration payment is required';
+ end if;
+ update public.admissions_student_conversion_queue set status='ready_for_account',verified_by=auth.uid(),verified_at=now() where id=v_q.id;
+ if v_app.applicant_auth_id is not null then
+  insert into public.admissions_notifications(recipient_auth_id,application_id,title,message)
+  values(v_app.applicant_auth_id,v_app.id,'Final registration approved',
+   'Your academic registration has been approved. MCLASS is preparing your student account.');
+ end if;
+end $$;
+
+grant execute on function public.admissions_faculty_verify_registration(uuid,text) to authenticated;
+grant execute on function public.admissions_academic_approve_registration(uuid) to authenticated;
