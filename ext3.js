@@ -133,7 +133,7 @@ async function renderMine(types){
  var history={};
  if(rows.length){
   try{
-   var hr=await sup.from('request_history').select('request_id,event_type,old_status,new_status,old_fee,new_fee,changed_at').in('request_id',rows.map(function(x){return x.id})).order('changed_at',{ascending:true});
+   var hr=await sup.from('request_history').select('request_id,event_type,old_status,new_status,old_fee,new_fee,old_charged,new_charged,changed_at').in('request_id',rows.map(function(x){return x.id})).order('changed_at',{ascending:true});
    (hr.data||[]).forEach(function(e){(history[e.request_id]=history[e.request_id]||[]).push(e)});
   }catch(e){}
  }
