@@ -6,3 +6,12 @@ on public.admissions_fee_payments
 to authenticated
 using (public.mc_has_role('bursar'))
 with check (public.mc_has_role('bursar'));
+
+-- These RPCs require a signed-in applicant or an explicitly assigned Bursar.
+-- Remove the default PUBLIC grant so anonymous callers cannot execute them.
+revoke execute on function public.admissions_submit_payment_claim(uuid,text,text,text,text) from public;
+revoke execute on function public.admissions_verify_payment(uuid,boolean,text) from public;
+revoke execute on function public.finance_set_student_semester_fees(text,text,integer,numeric,numeric,numeric) from public;
+grant execute on function public.admissions_submit_payment_claim(uuid,text,text,text,text) to authenticated;
+grant execute on function public.admissions_verify_payment(uuid,boolean,text) to authenticated;
+grant execute on function public.finance_set_student_semester_fees(text,text,integer,numeric,numeric,numeric) to authenticated;
