@@ -124,7 +124,7 @@ async function renderModList(){
  qa('[data-up]',box).forEach(function(b){b.onclick=async function(){
   var id=b.dataset.up,fi=box.querySelector('[data-nf="'+id+'"]'),ti=box.querySelector('[data-nt="'+id+'"]').value.trim();
   if(!fi.files.length)return alert('Choose the notes file');var link=await upFile(fi);if(!link)return;
-  var r=await sup.from('module_files').insert([{module_id:id,file_title:ti||fi.files[0].name,file_link:link,course_group:cur.course_group,university:'PEARLBRIDGE UNIVERSITY'}]);
+  var moduleRow=MODS.filter(function(m){return String(m.id)===String(id)})[0];if(!moduleRow||!moduleRow.year_of_study||!moduleRow.semester)return alert('This module is missing its year or semester. Edit the module/block before uploading notes.');var r=await sup.from('module_files').insert([{module_id:id,file_title:ti||fi.files[0].name,file_link:link,course_group:moduleRow.course_group,year_of_study:moduleRow.year_of_study,semester:moduleRow.semester,university:'PEARLBRIDGE UNIVERSITY'}]);
   if(r.error)return alert(r.error.message);openPaModules()}});
  qa('[data-fd]',box).forEach(function(b){b.onclick=async function(){if(!confirm('Delete this file?'))return;await sup.from('module_files').delete().eq('id',b.dataset.fd);openPaModules()}});
  qa('[data-md]',box).forEach(function(b){b.onclick=async function(){if(!confirm('Delete this module and its notes?'))return;await sup.from('module_files').delete().eq('module_id',b.dataset.md);await sup.from('modules').delete().eq('id',b.dataset.md);openPaModules()}});
