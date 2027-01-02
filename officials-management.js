@@ -107,12 +107,12 @@
     $('mclassSuspendOfficial').addEventListener('click', () => changeOfficialLogin('deactivate'));
     $('mclassRestoreOfficial').addEventListener('click', () => changeOfficialLogin('reactivate'));
     $('mclassNewOfficialRole').addEventListener('change', applyNewOfficialScopeRules);
-    $('mclassNewOfficialFaculty').addEventListener('change', refreshNewOfficialDepartments);
+    $('mclassNewOfficialFaculty').addEventListener('change', function(){ refreshNewOfficialDepartments(); applyNewOfficialScopeRules(); });
     $('mclassAssignRole').addEventListener('click', assignRole);
     $('mclassAddFaculty').addEventListener('click', addFaculty);
     $('mclassAddDepartment').addEventListener('click', addDepartment);
     $('mclassRefreshOfficials').addEventListener('click', loadOfficialsManagement);
-    $('mclassOfficialFaculty').addEventListener('change', refreshDepartmentChoices);
+    $('mclassOfficialFaculty').addEventListener('change', function(){ refreshDepartmentChoices(); applyRoleScopeRules(); });
     $('mclassOfficialRole').addEventListener('change', applyRoleScopeRules);
     loadOfficialsManagement();
   }
@@ -246,9 +246,10 @@
       '<td>' + centralCell('university_secretary') + '</td><td>' + centralCell('hr_director') +
       '</td><td>' + centralCell('procurement_officer') + '</td><td>' + centralCell('legal_counsel') +
       '</td></tr></tbody></table><small>Assignment status only; operational access remains governed by each role's separately defined permissions.</small></div>' +
-      (faculties.length ? '<table><thead><tr><th>Faculty</th><th>Head of Department</th><th>Dean</th><th>Faculty Registrar</th></tr></thead><tbody>' + rows + '</tbody></table>' :
+      (faculties.length ? '<table><thead><tr><th>Faculty</th><th>Dean</th><th>Faculty Registrar</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<h4>Department-level HOD coverage</h4><table><thead><tr><th>Faculty</th><th>Department</th><th>Head of Department</th></tr></thead><tbody>' + departmentRows.join('') + '</tbody></table>' :
         '<p>No active faculties are registered yet. Add faculties before assigning faculty-based officials.</p>') +
-      '<p style="font-size:11px;color:#92400e;margin-top:8px">Note: HOD assignments are currently resolved at faculty level by the request workflow. If several active HODs are assigned within one faculty, the earliest active assignment is selected; confirm the intended routing before accepting requests.</p>';
+      '<p style="font-size:11px;color:#92400e;margin-top:8px">Each department must have exactly one active HOD assignment before requests for its programmes can be submitted. Dean and Faculty Registrar assignments remain faculty-scoped.</p>';
   }
 
   async function changeOfficialLogin(action) {
@@ -285,7 +286,7 @@
     const facultyOnly = ['dean','faculty_registrar'].includes(roleKey);
     const isHod = roleKey === 'hod';
     faculty.disabled = institutionWide;
-    department.disabled = institutionWide || facultyOnly || !isHod && !faculty.value;
+    department.disabled = institutionWide || facultyOnly || !faculty.value;
     faculty.required = facultyOnly || isHod;
     department.required = isHod;
     if (institutionWide) { faculty.value = ''; department.value = ''; }
