@@ -209,7 +209,7 @@ end;
 $function$
 
 
-revoke all on function public.mclass_decide_request_approval(uuid,text,text) from public;
+revoke all on function public.mclass_decide_request_approval(uuid,text,text) from anon,public;
 grant execute on function public.mclass_decide_request_approval(uuid,text,text) to authenticated;
 revoke all on function public.mclass_decide_request_stage(uuid,text,text) from public;
 grant execute on function public.mclass_decide_request_stage(uuid,text,text) to authenticated;
