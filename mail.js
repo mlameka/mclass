@@ -8,10 +8,10 @@ window.loadMclassMail=async function(){
  const host=$('mailContent');if(!host)return;
  if(!cur){host.innerHTML='<p>Please sign in to use Official Mail.</p>';return}
  host.innerHTML='<p>Loading secure mail…</p>';
- const me=cur,isStudent=role(me)==='student';
+ const me=cur,isStudent=(typeof mclassHasRole==='function'?mclassHasRole('student'):role(me)==='student');
  const [{data:inbox,error:ie},{data:sent,error:se},{data:directory,error:de}]=await Promise.all([
   sup.from('mail_recipients').select('id,read_at,message_id,recipient_type,mail_messages(id,sender_user_id,sender_name,sender_role,sender_reg_no,sender_year_of_study,sender_semester,subject,body,document_type,created_at,mail_type,thread_id)').eq('recipient_user_id',me.id).order('id',{ascending:false}).limit(100),
-  sup.from('mail_messages').select('id,sender_user_id,sender_name,sender_role,sender_reg_no,subject,body,document_type,created_at,mail_type,thread_id').eq('sender_user_id',me.id).order('created_at',{ascending:false}).limit(100),
+  sup.from('mail_messages').select('id,sender_user_id,sender_name,sender_role,sender_reg_no,sender_year_of_study,sender_semester,subject,body,document_type,created_at,mail_type,thread_id').eq('sender_user_id',me.id).order('created_at',{ascending:false}).limit(100),
   sup.from('users').select('id,reg_no,name,role,course_group,year_of_study,semester').limit(3000)
  ]);
  if(ie||se||de){host.innerHTML='<p class="warn">Official Mail could not load: '+esc((ie||se||de).message)+'</p>';return}
