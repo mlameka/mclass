@@ -628,3 +628,15 @@ begin
  end if;
 end $$;
 grant execute on function public.admissions_academic_approve_registration(uuid,text) to authenticated;
+
+-- Route admissions notifications to every active explicit role assignment,
+-- not only the legacy primary role stored in public.users.role.
+create or replace function public.mclass_admissions_notify_role(
+ p_roles text[],p_application_id uuid,p_title text,p_message text
+) returns void language plpgsql security definer set search_path=public as $$
+begin
+ insert into public.admissions_notifications(recipient_auth_id,application_id,title,message)
+ select distinct u.auth_id,p_application_id,p_title,p_message
+ from public.users u join public.user_role_assignments a on a.user_id=u.id
+ where a.status='active' and a.role_key=any(p_roles) and u.auth_id is not null;
+end $$;
