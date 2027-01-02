@@ -643,7 +643,7 @@ async function loadElections(){
   if(isElectionManager()){
    let opts='<option value="">Select election</option>'+electionCache.map(e=>'<option value="'+e.id+'">'+escapeElectionText(e.title)+'</option>').join('');
    document.getElementById('eCandidateElection').innerHTML=opts;
-   let {data:studentAccounts,error:studentAccountError}=await sup.from('users').select('id,reg_no,name').eq('role','student').order('reg_no').limit(3000);
+   let {data:studentAccounts,error:studentAccountError}=await sup.rpc('mclass_list_election_student_candidates');
    if(studentAccountError)throw studentAccountError;
    let accountOptions='<option value="">Select registered student candidate</option>'+(studentAccounts||[]).map(u=>'<option value="'+u.id+'">'+escapeElectionText(u.reg_no)+' · '+escapeElectionText(u.name||'Student')+'</option>').join('');
    document.getElementById('eCandidateAccount').innerHTML=accountOptions;
