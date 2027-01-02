@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
     if (!queueId) return reply({ ok: false, message: 'Registration queue reference is required' }, 400)
 
     const { data: queue, error: queueError } = await db.from('admissions_student_conversion_queue')
-      .select('id,application_id,registration_payment_id,status,programme,assigned_reg_no')
+      .select('id,application_id,registration_payment_id,status,programme,assigned_reg_no,course_group')
       .eq('id', queueId).maybeSingle()
     if (queueError || !queue) return reply({ ok: false, message: 'Registration queue item not found' }, 404)
     if (queue.status !== 'ready_for_account' || !queue.assigned_reg_no)
@@ -81,6 +81,7 @@ Deno.serve(async (req) => {
       reg_no_lower: regNo.toLowerCase(),
       name: app.full_name,
       course: queue.programme,
+      course_group: queue.course_group,
       role: 'student',
       email: app.email,
       phone: app.phone,
