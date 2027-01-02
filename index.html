@@ -353,7 +353,7 @@ async function openModule(id,name,cardEl){
  moduleList.insertAdjacentElement('afterend',box);
  box.style.display='block';
  list.innerHTML='<p>Loading module files...</p>';
- const canUploadModuleFile=!!(cur&&(mclassHasRole('admin')||mclassHasRole('lecturer')||isProgrammeAdmin()));
+ const canUploadModuleFile=!!(cur&&(mclassHasRole('lecturer')||isProgrammeAdmin()));
  ['mft','mfg','mf'].forEach(k=>{const el=document.getElementById(k);if(el){const wrap=el.closest('.file-box')||el;wrap.style.display=canUploadModuleFile?'':'none';el.disabled=!canUploadModuleFile;}});
  const uploadBtn=box.querySelector('button[onclick="uploadModFile()"]');
  if(uploadBtn){uploadBtn.style.display=canUploadModuleFile?'':'none';uploadBtn.disabled=!canUploadModuleFile;}
@@ -947,7 +947,7 @@ boot();
 </script>
 <script>(function(){var b=document.getElementById("loginBtn"),m=document.getElementById("err");if(!b)return;b.addEventListener("click",function(e){e.preventDefault();if(b.disabled)return;if(typeof window.doLogin!=="function"){if(m)m.textContent="Login could not start because the login script did not load. Refresh the page and try again.";return;}window.doLogin();});})();</script>
 <script src="ext.js?v=23"></script>
-<script src="ext2.js?v=9"></script>
+<script src="ext2.js?v=10"></script>
 <script src="ext3.js?v=10"></script>
 <script src="ext4.js?v=12"></script>
 <script src="news.js?v=18"></script>
